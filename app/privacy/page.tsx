@@ -24,12 +24,16 @@ export default function Privacy() {
           <strong>Sign-in cookies</strong>: needed to keep you signed in. We use no advertising or tracking cookies.
         </li>
         <li>
+          <strong>Your workspace and projects</strong>: a private &quot;Personal&quot; workspace created when you sign
+          up, and the project names and descriptions you type in.
+        </li>
+        <li>
           <strong>Your theme choice</strong> (light or dark) is saved only in your own browser and never sent to us.
         </li>
       </ul>
       <p>
-        Features still being built (projects, uploaded documents, AI keys and AI usage records) will be added to
-        this list, with details, before they launch. AI keys will always be stored encrypted.
+        Features still being built (uploaded documents, AI keys and AI usage records) will be added to this list,
+        with details, before they launch. AI keys will always be stored encrypted.
       </p>
 
       <h2>How we use it</h2>
@@ -57,9 +61,8 @@ export default function Privacy() {
 
       <h2>Deleting your data</h2>
       <p>
-        A &quot;Delete my account&quot; button that removes all your data is coming in the next update. Until then,
-        ask through our <a href={contact}>contact page</a> (don&apos;t post personal details there; we&apos;ll reach
-        out to you).
+        Use <strong>Delete my account</strong> at the bottom of your dashboard. It immediately and permanently
+        deletes your account, your workspace and all your projects. You can also delete single projects at any time.
       </p>
 
       <h2>Children</h2>

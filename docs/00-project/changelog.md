@@ -2,6 +2,14 @@
 
 Newest first. One entry per phase or per notable change.
 
+## 2026-12-21: Phase 3, workspaces & projects (dev done)
+- Migration: `workspaces`, `workspace_members`, `projects` with grants + RLS; signup trigger creates a
+  "Personal" workspace; `delete_my_account()` (ADR-011). Applied via SQL Editor (ADR-012).
+- `supabase/tests/rls_isolation.sql` passes on dev.
+- Dashboard: list, create and delete projects; "Delete my account".
+- Zod validation + Vitest (7 tests). Privacy page updated.
+- Updated `@types/node` to v24 (needed by Vitest; matches Node 24).
+
 ## 2026-12-21: Phase 2, Google sign-in ✅
 - Live on https://forgespaceai.vercel.app with the `forgespace-prod` Supabase project; Google app published.
 - Hit `redirect_uri_mismatch` twice (dev, then prod): each Supabase project's `/auth/v1/callback` must be in

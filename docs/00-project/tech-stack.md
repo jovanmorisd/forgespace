@@ -30,6 +30,14 @@ and written here.
 | eslint | 10.x | Phase 1 |
 | @supabase/supabase-js | 2.120.1 | Phase 2 |
 | @supabase/ssr | 0.12.7 | Phase 2 |
+| zod | 4.6.7 | Phase 3 |
+| vitest (dev) | 5.1.2 | Phase 3 |
+| @types/node (dev) | 24.x (matches Node 24) | Phase 3 |
+
+## Database changes
+
+SQL migrations live in `supabase/migrations/` and are pasted into the Supabase SQL Editor, once per project
+(dev first, then prod). `supabase/tests/rls_isolation.sql` proves data isolation and can be re-run any time.
 
 ## Free providers we point users to (for their own keys)
 

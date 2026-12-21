@@ -63,8 +63,8 @@ erDiagram
 
 | Table | Phase | Holds |
 |---|---|---|
-| `workspaces`, `workspace_members` | 3 | Each user's private space and who's in it |
-| `projects` | 3 | Ideas and projects |
+| `workspaces`, `workspace_members` | 3 ✅ | Each user's private space and who's in it |
+| `projects` | 3 ✅ | Name and description (see `docs/phase-03-workspaces-projects/design.md`) |
 | `api_keys` | 4 | Provider name, **encrypted** key, last 4 characters for display, optional base URL (OpenAI-compatible) |
 | `model_calls` | 5 | Model, tokens in/out, time taken, success/error (for the Control Center later) |
 | `chats`, `messages` | 5 | Chat history |

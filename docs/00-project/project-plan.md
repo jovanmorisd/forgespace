@@ -53,7 +53,7 @@ free) an AI API key.
 |---|---|---|---|
 | 1 | Setup & first deploy | Open a blank ForgeSpace on `*.vercel.app` | ✅ Done: live at https://forgespaceai.vercel.app |
 | 2 | Google sign-in | Sign in and out with Google; read Privacy & Terms; Google app published for everyone | ✅ Done: live sign-in works, Google app published |
-| 3 | Workspaces, projects & account deletion | Create projects; delete your account and all data; Privacy page updated for projects | Not started |
+| 3 | Workspaces, projects & account deletion | Create projects; delete your account and all data; Privacy page updated for projects | Dev done (isolation test passes); prod pending |
 | 4 | BYOK key vault | Add, test and delete an AI key, stored encrypted; or connect any OpenAI-compatible URL (FreeLLMAPI, Groq, OpenRouter, Ollama via tunnel), with SSRF protection | Not started |
 | 5 | AI chat & usage log | Chat with your chosen model; see tokens and speed per call | Not started |
 | 6 | Project Planner: generate | Describe an idea and get requirements, tasks and a design | Not started |

@@ -63,6 +63,21 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
   included), a code walkthrough, design, the prompt used, tests and a quiz.
 - **Why:** The owner's goal is to understand and explain everything, and to be able to review it later.
 
+### ADR-011: Account deletion through a database function, not a service key
+- **Date:** 2026-12-21 · **Status:** Accepted
+- **Decision:** `public.delete_my_account()` (security definer) deletes only the caller's `auth.users` row, and
+  cascades remove everything else. The app calls it with the user's own session.
+- **Why:** The alternative, Supabase's admin API, needs the secret service key on our server: one powerful
+  secret that bypasses all security. This way, no such key exists anywhere.
+- **Trade-off:** Security definer functions need care (`search_path = ''`, revoke from anon, one fixed action).
+  The isolation test checks this.
+
+### ADR-012: Migrations applied by hand in the SQL Editor (for now)
+- **Date:** 2026-12-21 · **Status:** Accepted
+- **Decision:** SQL files in `supabase/migrations/`, pasted into each project's SQL Editor (dev, then prod).
+- **Why:** No CLI login or database password needed, and the owner sees every change happen.
+- **Trade-off:** Easy to forget one environment. Revisit (Supabase CLI) once there are several migrations.
+
 ### ADR-010: Custom OpenAI-compatible endpoints in Phase 4
 - **Date:** 2026-12-21 · **Status:** Accepted (moves this item from the post-MVP backlog)
 - **Decision:** Besides native OpenAI, Anthropic and Gemini keys, users can connect **any OpenAI-compatible
