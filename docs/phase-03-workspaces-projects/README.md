@@ -25,6 +25,17 @@ There's no command-line tool for this yet. You paste SQL into **Supabase → SQL
 1. The migration file, **once per project** (dev first, then prod).
 2. The isolation test, any time. It cleans up after itself and ends with `ALL ISOLATION TESTS PASSED`.
 
+## Troubleshooting (what actually happened to us)
+
+**Live dashboard: "Your workspace wasn't found"** while everything worked locally. Your PC uses **dev** and the
+live site uses **prod**, and the migration had only been run on dev. Check in the prod SQL Editor:
+```sql
+select to_regclass('public.workspaces'), to_regclass('public.workspace_members'), to_regclass('public.projects');
+```
+`NULL` = table missing → run the migration on that project. This is the risk ADR-012 warned about.
+Since then, real database errors are written to **Vercel → Logs** (`[db] …` lines, via `lib/log.ts`), so the cause
+shows up right away instead of hiding behind a friendly message.
+
 ## Run the tests
 
 ```powershell
@@ -35,9 +46,9 @@ npm test
 
 - [x] `npm run lint`, `npm test` (7 tests) and `npm run build` pass
 - [x] Dev: migration applied, isolation test passes
-- [ ] Locally: create a project, see it listed, delete it
-- [ ] Prod: migration applied, isolation test passes
-- [ ] Live: create and delete a project on https://forgespaceai.vercel.app
+- [x] Locally: create a project, see it listed, delete it
+- [x] Prod: migration applied, isolation test passes
+- [x] Live: create and delete a project on https://forgespaceai.vercel.app
 
 ## Files in this folder
 

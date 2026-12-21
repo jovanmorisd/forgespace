@@ -2,7 +2,9 @@
 
 Newest first. One entry per phase or per notable change.
 
-## 2026-12-21: Phase 3, workspaces & projects (dev done)
+## 2026-12-21: Phase 3, workspaces & projects ✅
+- Live. The first deploy showed "workspace wasn't found" because the migration had only been run on dev;
+  after running it on prod, everything worked. Added `lib/log.ts` so database errors appear in Vercel → Logs.
 - Migration: `workspaces`, `workspace_members`, `projects` with grants + RLS; signup trigger creates a
   "Personal" workspace; `delete_my_account()` (ADR-011). Applied via SQL Editor (ADR-012).
 - `supabase/tests/rls_isolation.sql` passes on dev.

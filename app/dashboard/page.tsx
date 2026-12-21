@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { logDbError } from "@/lib/log";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { DeleteAccountForm, DeleteProjectButton, NewProjectForm } from "./forms";
@@ -31,10 +32,11 @@ async function Account() {
   if (!claims) redirect("/");
 
   // RLS returns only projects in the user's own workspaces: no filter needed, and none can be forgotten.
-  const { data: rows } = await supabase
+  const { data: rows, error } = await supabase
     .from("projects")
     .select("id, name, description, created_at")
     .order("created_at", { ascending: false });
+  if (error) logDbError("dashboard: list projects", error);
   const projects = rows as Project[] | null;
 
   // Name comes from Google. Display only: never use user_metadata to decide permissions.

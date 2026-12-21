@@ -96,6 +96,17 @@ It doesn't fail loudly, so it doesn't reveal whether that project exists.
 
 ---
 
+## `lib/log.ts`
+
+```ts
+export function logDbError(where: string, error: { code?: string; message: string }) {
+  console.error(`[db] ${where}: ${error.code ?? "?"} ${error.message}`);
+}
+```
+Users see a friendly message, and **we** see the real cause in Vercel → Logs. We log only the error code and
+message, never what the user typed, and never keys or tokens. Logs are data too, and they must not leak.
+Added after the "workspace wasn't found" bug (see README → Troubleshooting).
+
 ## `app/dashboard/forms.tsx`
 
 `"use client"`, because these forms need `useActionState` (state + pending) and `confirm()` (a browser pop-up).
