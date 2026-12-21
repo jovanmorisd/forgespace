@@ -43,8 +43,8 @@ Open http://localhost:3000. Edit any text in `app/page.tsx`, save, and watch the
 - [x] http://localhost:3000 shows the ForgeSpace landing page
 - [x] The theme button switches light ↔ dark, and the choice survives a page refresh
 - [x] The page fits a phone screen (375 px wide) with no sideways scrolling
-- [ ] The code is on GitHub
-- [ ] The site is live on `*.vercel.app`, with no credit card on file anywhere
+- [x] The code is on GitHub: github.com/jovanmorisd/forgespace
+- [x] The site is live at https://forgespaceai.vercel.app (Hobby plan, no credit card)
 
 ## Files in this folder
 

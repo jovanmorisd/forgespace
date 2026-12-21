@@ -3,6 +3,8 @@
 Your project's brain: turn software ideas into clear plans, and keep the plan, tasks and documents in one
 place so every AI answer knows your project. Free for everyone; users bring their own AI key.
 
+**Live:** https://forgespaceai.vercel.app
+
 ## Run it on your computer
 
 ```powershell
