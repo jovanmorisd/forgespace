@@ -12,7 +12,8 @@ flowchart LR
     N -->|Google sign-in| A[Supabase Auth]
     A --> G[Google]
     N -->|uploads| S[Supabase Storage]
-    N -->|user's own key| P[AI providers<br/>OpenAI / Anthropic / Gemini / Groq / OpenRouter]
+    N -->|user's own key| P[AI providers<br/>OpenAI / Anthropic / Gemini]
+    N -->|user's URL + key,<br/>SSRF-guarded| C[Any OpenAI-compatible server<br/>Groq / OpenRouter / FreeLLMAPI / Ollama]
 ```
 
 **One app, one database.** Everything runs inside the Next.js app. Only the server part of the app ever
@@ -64,7 +65,7 @@ erDiagram
 |---|---|---|
 | `workspaces`, `workspace_members` | 3 | Each user's private space and who's in it |
 | `projects` | 3 | Ideas and projects |
-| `api_keys` | 4 | Provider name, **encrypted** key, last 4 characters for display |
+| `api_keys` | 4 | Provider name, **encrypted** key, last 4 characters for display, optional base URL (OpenAI-compatible) |
 | `model_calls` | 5 | Model, tokens in/out, time taken, success/error (for the Control Center later) |
 | `chats`, `messages` | 5 | Chat history |
 | `requirements`, `tasks`, `designs` | 6–7 | The generated, editable plan |

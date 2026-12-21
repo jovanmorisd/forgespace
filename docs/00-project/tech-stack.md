@@ -13,7 +13,7 @@ and written here.
 | Login | **Supabase Auth** (Google) | Google sign-in without writing auth code; the database knows who is logged in. |
 | Vector search | **pgvector** (inside Supabase) | Stores embeddings in the same database, so there's no extra service. |
 | File storage | **Supabase Storage** | Temporary home for uploaded PDFs while they're processed. |
-| AI calls | **Vercel AI SDK** + provider packages | One way of calling OpenAI, Anthropic, Google Gemini, Groq and OpenRouter, using the user's key. |
+| AI calls | **Vercel AI SDK** + provider packages | One way of calling OpenAI, Anthropic and Google Gemini with the user's key, plus `@ai-sdk/openai-compatible` for any OpenAI-compatible URL (Groq, OpenRouter, FreeLLMAPI, Ollama). |
 | Input checking | **Zod** | Checks that data coming in from users (or from AI) has the right shape. |
 | Tests | **Vitest** (+ Playwright on Day 10) | Automatic checks that features still work. |
 | Hosting | **Vercel Hobby** | Free for non-commercial projects. Deploys automatically on every push to GitHub. |
@@ -28,6 +28,8 @@ and written here.
 | tailwindcss | 4.3.3 | Phase 1 |
 | typescript | 5.x | Phase 1 |
 | eslint | 10.x | Phase 1 |
+| @supabase/supabase-js | 2.120.1 | Phase 2 |
+| @supabase/ssr | 0.12.7 | Phase 2 |
 
 ## Free providers we point users to (for their own keys)
 

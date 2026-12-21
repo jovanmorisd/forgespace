@@ -62,3 +62,17 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
 - **Decision:** After each phase is built, write `docs/phase-NN-name/` with concepts (JavaScript
   included), a code walkthrough, design, the prompt used, tests and a quiz.
 - **Why:** The owner's goal is to understand and explain everything, and to be able to review it later.
+
+### ADR-010: Custom OpenAI-compatible endpoints in Phase 4
+- **Date:** 2026-12-21 · **Status:** Accepted (moves this item from the post-MVP backlog)
+- **Decision:** Besides native OpenAI, Anthropic and Gemini keys, users can connect **any OpenAI-compatible
+  server** with a base URL + key, using `@ai-sdk/openai-compatible`. Groq, OpenRouter, FreeLLMAPI, LM Studio
+  and Ollama (exposed via a tunnel) all go through this one path.
+- **Why:** The owner uses FreeLLMAPI (a self-hosted pool of free-tier models) to test everything at $0. One
+  generic path is also simpler than special code for each provider.
+- **Safety (SSRF):** In production, only `https://` URLs are allowed. The server resolves the hostname and
+  blocks private, loopback, link-local and cloud-metadata addresses. Requests have a timeout and don't
+  follow redirects. The guard plugs into the SDK's `fetch` option. `localhost` is allowed only in development.
+- **Trade-off:** A local FreeLLMAPI (`http://localhost:3001`) works only with local development. To use it
+  with the live site, the user has to give it a public `https://` address, by hosting it or through a free tunnel.
+

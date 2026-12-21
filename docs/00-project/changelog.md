@@ -2,6 +2,17 @@
 
 Newest first. One entry per phase or per notable change.
 
+## 2026-12-21: Phase 2, Google sign-in (code done)
+- Supabase Auth with Google (PKCE): sign-in Server Action, `/auth/callback`, `/auth/error`, private `/dashboard`, sign-out.
+- `proxy.ts` refreshes the session and guards `/dashboard` only; the landing page stays static.
+- Added `/privacy` and `/terms` (moved forward from Phase 3: Google needs them to publish the sign-in app).
+- Added `.env.example`; pinned `@supabase/supabase-js` 2.120.1 and `@supabase/ssr` 0.12.7.
+- Wrote `docs/phase-02-google-sign-in/`, including the account setup guide.
+
+## 2026-12-21: Plan change
+- Moved "custom OpenAI-compatible endpoints" from after the MVP into Phase 4 (ADR-010), so FreeLLMAPI,
+  Groq, OpenRouter and Ollama all connect through one URL + key path, with SSRF protection.
+
 ## 2026-12-21: Phase 1, setup ✅
 - Live at https://forgespaceai.vercel.app (Vercel Hobby, auto-deploys on push to `main`).
 - Renamed the free address from `forgespace-nine.vercel.app` to `forgespaceai.vercel.app` (the final address; Google sign-in in Phase 2 will be registered to it).

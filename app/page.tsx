@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { signInWithGoogle } from "@/app/auth/actions";
 
 const features = [
   {
@@ -31,15 +33,14 @@ export default function Home() {
           ForgeSpace turns software ideas into clear plans and keeps your plan, tasks and documents in one
           place, so every AI answer knows your project.
         </p>
-        <div>
+        <form action={signInWithGoogle}>
           <button
-            type="button"
-            disabled
-            className="h-12 cursor-not-allowed rounded-full bg-foreground px-6 font-medium text-background opacity-60"
+            type="submit"
+            className="h-12 rounded-full bg-foreground px-6 font-medium text-background hover:opacity-90"
           >
-            Sign in with Google (coming soon)
+            Sign in with Google
           </button>
-        </div>
+        </form>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-3">
@@ -54,8 +55,10 @@ export default function Home() {
         ))}
       </section>
 
-      <footer className="mt-auto pt-16 text-sm text-zinc-500">
-        Free for everyone. Under construction: phase 1 of 10.
+      <footer className="mt-auto flex flex-wrap gap-x-4 gap-y-2 pt-16 text-sm text-zinc-500">
+        <span>Free for everyone. Under construction: phase 2 of 10.</span>
+        <Link href="/privacy" className="underline underline-offset-4">Privacy</Link>
+        <Link href="/terms" className="underline underline-offset-4">Terms</Link>
       </footer>
     </main>
   );
