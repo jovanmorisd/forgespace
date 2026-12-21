@@ -19,6 +19,16 @@ and written here.
 | Hosting | **Vercel Hobby** | Free for non-commercial projects. Deploys automatically on every push to GitHub. |
 | Code hosting | **GitHub** | Version history and backup; triggers deploys. |
 
+## Installed versions (pinned in package-lock.json)
+
+| Package | Version | Added in |
+|---|---|---|
+| next | 16.5.3 | Phase 1 |
+| react, react-dom | 19.3.1 | Phase 1 |
+| tailwindcss | 4.3.3 | Phase 1 |
+| typescript | 5.x | Phase 1 |
+| eslint | 10.x | Phase 1 |
+
 ## Free providers we point users to (for their own keys)
 
 - Google AI Studio (Gemini): free tier, and it supports embeddings, so it works for the Knowledge Hub too.

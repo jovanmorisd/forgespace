@@ -51,7 +51,7 @@ free) an AI API key.
 
 | # | Phase | You can… when it's done | Status |
 |---|---|---|---|
-| 1 | Setup & first deploy | Open a blank ForgeSpace on `*.vercel.app` | Not started |
+| 1 | Setup & first deploy | Open a blank ForgeSpace on `*.vercel.app` | Built locally; deploy waiting on GitHub/Vercel accounts |
 | 2 | Google sign-in | Sign in and out with Google | Not started |
 | 3 | Workspaces, projects & privacy | Create projects; read privacy/terms; delete your account | Not started |
 | 4 | BYOK key vault | Add, test and delete an AI key, stored encrypted | Not started |
