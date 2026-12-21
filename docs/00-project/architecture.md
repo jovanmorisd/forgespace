@@ -1,0 +1,80 @@
+# System Architecture
+
+> Diagrams use **Mermaid**. They render on GitHub automatically. In VS Code, install the extension
+> "Markdown Preview Mermaid Support", then open the preview with `Ctrl+Shift+V`.
+
+## The big picture
+
+```mermaid
+flowchart LR
+    U[User's browser] -->|HTTPS| N[Next.js app on Vercel<br/>pages + API routes]
+    N -->|SQL, guarded by RLS| DB[(Supabase Postgres<br/>+ pgvector)]
+    N -->|Google sign-in| A[Supabase Auth]
+    A --> G[Google]
+    N -->|uploads| S[Supabase Storage]
+    N -->|user's own key| P[AI providers<br/>OpenAI / Anthropic / Gemini / Groq / OpenRouter]
+```
+
+**One app, one database.** Everything runs inside the Next.js app. Only the server part of the app ever
+talks to the AI providers or reads keys. The browser never sees a key.
+
+## How an AI call works (BYOK)
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant S as Next.js server
+    participant D as Database
+    participant P as AI provider
+    B->>S: "Plan my idea" (no key sent)
+    S->>S: Who is logged in? Under their limit?
+    S->>D: Get this user's encrypted key
+    S->>S: Decrypt key in memory (master secret from Vercel env)
+    S->>P: Call model with user's key
+    P-->>S: Answer (streamed)
+    S->>D: Save usage: tokens, time taken, model (never the key)
+    S-->>B: Stream answer
+```
+
+## Data isolation (multi-tenancy)
+
+Every table holding user data has a `workspace_id`. Postgres **Row-Level Security (RLS)** adds an
+automatic rule to every query: *only rows from workspaces you're a member of*. Even if our code forgets a
+filter, the database refuses to return someone else's rows.
+
+Workspaces are solo for now, but membership is still stored in `workspace_members`, so teams can be
+added later without changing the rules.
+
+## Draft data model (finalized phase by phase)
+
+```mermaid
+erDiagram
+    users ||--o{ workspace_members : "belongs to"
+    workspaces ||--o{ workspace_members : has
+    workspaces ||--o{ projects : has
+    workspaces ||--o{ api_keys : has
+    workspaces ||--o{ model_calls : logs
+    projects ||--o{ requirements : has
+    projects ||--o{ tasks : has
+    projects ||--o{ documents : has
+    documents ||--o{ document_chunks : "split into"
+```
+
+| Table | Phase | Holds |
+|---|---|---|
+| `workspaces`, `workspace_members` | 3 | Each user's private space and who's in it |
+| `projects` | 3 | Ideas and projects |
+| `api_keys` | 4 | Provider name, **encrypted** key, last 4 characters for display |
+| `model_calls` | 5 | Model, tokens in/out, time taken, success/error (for the Control Center later) |
+| `chats`, `messages` | 5 | Chat history |
+| `requirements`, `tasks`, `designs` | 6–7 | The generated, editable plan |
+| `documents`, `document_chunks` | 8–9 | Uploaded files, text chunks and their vectors |
+
+## Security layers
+
+1. **Google sign-in** (Supabase Auth): we never handle passwords.
+2. **RLS** on every table: the database enforces data isolation.
+3. **Encrypted keys**: AES-256-GCM. The master secret lives only in Vercel environment variables.
+4. **Input checking** with Zod on every API route.
+5. **Per-user limits**: storage, project count, requests per minute.
+6. **Human approval** before AI output changes your data (Phase 7 onward).

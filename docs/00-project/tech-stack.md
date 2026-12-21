@@ -1,0 +1,32 @@
+# Tech Stack
+
+Every piece is free and needs no credit card. Exact versions are pinned when they're installed (Phase 1)
+and written here.
+
+| Layer | Choice | Why (in plain words) |
+|---|---|---|
+| Language | **TypeScript** | JavaScript plus "types": the editor catches many mistakes before you run the code. |
+| Web framework | **Next.js** (App Router) | The pages (what you see) and the server code (the API) live in one project, so there's only one thing to learn and deploy. |
+| UI library | **React** (comes with Next.js) | Builds screens out of reusable pieces called components. |
+| Styling | **Tailwind CSS** + **shadcn/ui** | Ready-made, accessible buttons, forms and dialogs, so time goes into features instead of CSS. |
+| Database | **Supabase Postgres** | A real SQL database. Free plan, 2 projects (one for development, one for real users). |
+| Login | **Supabase Auth** (Google) | Google sign-in without writing auth code; the database knows who is logged in. |
+| Vector search | **pgvector** (inside Supabase) | Stores embeddings in the same database, so there's no extra service. |
+| File storage | **Supabase Storage** | Temporary home for uploaded PDFs while they're processed. |
+| AI calls | **Vercel AI SDK** + provider packages | One way of calling OpenAI, Anthropic, Google Gemini, Groq and OpenRouter, using the user's key. |
+| Input checking | **Zod** | Checks that data coming in from users (or from AI) has the right shape. |
+| Tests | **Vitest** (+ Playwright on Day 10) | Automatic checks that features still work. |
+| Hosting | **Vercel Hobby** | Free for non-commercial projects. Deploys automatically on every push to GitHub. |
+| Code hosting | **GitHub** | Version history and backup; triggers deploys. |
+
+## Free providers we point users to (for their own keys)
+
+- Google AI Studio (Gemini): free tier, and it supports embeddings, so it works for the Knowledge Hub too.
+- Groq: free tier, very fast, chat only.
+- OpenRouter: some models marked "free".
+
+Limits and prices change, so check them before telling users.
+
+## Local tools (already on the owner's machine, checked 2026-12-21)
+
+- Node.js v24.12.0, npm 11.6.2, Git 2.51.1

@@ -1,0 +1,80 @@
+# ForgeSpace – Project Plan & Status
+
+_Last updated: 2026-12-21_
+
+## What ForgeSpace is
+
+A free, public web app where anyone signs in with Google, describes a software idea, and gets a
+structured project plan (requirements, tasks, technical design). They can then upload documents and ask
+questions about them, with every answer citing its sources.
+
+**The big idea: ForgeSpace is the "project brain".** The plan, the tasks, the documents and the decisions
+live in one place, and every AI call gets that shared context. ForgeSpace doesn't try to edit code like
+Cursor or Claude Code. It plans and remembers, and later hands well-written task briefs to those coding
+tools.
+
+## Who it is for
+
+Students and solo developers who want help turning ideas into clear plans, and who have (or can get for
+free) an AI API key.
+
+## Goals
+
+- Release a working, public MVP in 10 phases (one phase per day).
+- The owner understands and can explain every part. Each phase ends with learning docs.
+- Safe for strangers to use: data isolation, encrypted keys, per-user limits.
+
+## Non-goals (not now)
+
+- Making money: no billing and no paid plans.
+- Teams: workspaces are solo for now (the database is ready for teams later).
+- Editing or running code. Coding tools already do this well, and running code safely needs sandboxes.
+
+## Anti-goals (failure, even if the app "works")
+
+- The owner gets a bill. **No credit card on any service, ever.**
+- One user can see another user's data.
+- A user's API key leaks (in logs, the browser, or the database in plain text).
+- Code nobody understands.
+
+## Hard constraints
+
+| Constraint | What it means |
+|---|---|
+| Zero cost | Vercel Hobby, Supabase Free, `*.vercel.app` address, no paid services |
+| BYOK only | Every AI call, embeddings included, uses the user's own key. There is no backup key. |
+| Shared free limits | Per-user quotas (storage, projects, requests per minute) |
+| Owner hardware | Windows 11, RTX 3050 4 GB, 16 GB RAM: no large local models; real AI goes through APIs |
+| Public release | Privacy page, terms page, "delete my account" button |
+
+## Phases (1 phase ≈ 1 day)
+
+| # | Phase | You can… when it's done | Status |
+|---|---|---|---|
+| 1 | Setup & first deploy | Open a blank ForgeSpace on `*.vercel.app` | Not started |
+| 2 | Google sign-in | Sign in and out with Google | Not started |
+| 3 | Workspaces, projects & privacy | Create projects; read privacy/terms; delete your account | Not started |
+| 4 | BYOK key vault | Add, test and delete an AI key, stored encrypted | Not started |
+| 5 | AI chat & usage log | Chat with your chosen model; see tokens and speed per call | Not started |
+| 6 | Project Planner: generate | Describe an idea and get requirements, tasks and a design | Not started |
+| 7 | Project Planner: edit & approve | Edit and approve the plan and move tasks on a board; limits apply | Not started |
+| 8 | Knowledge Hub: upload | Upload a PDF; it gets split into chunks and indexed | Not started |
+| 9 | Knowledge Hub: ask | Ask questions; answers cite the document and page | Not started |
+| 10 | Safety review & launch | Tests pass, security checklist done, public link shared | Not started |
+
+**MVP = phases 1–10.**
+
+## After the MVP (version 1 backlog, in order)
+
+1. GitHub workspace: connect a repo (read-only), ask questions about the code, link tasks to issues.
+2. Agent Studio: custom agents, tool calling, approval before any action that changes something, run history.
+3. MCP: remote MCP servers only, with an allowlist and protection against internal addresses.
+4. Project Intelligence: progress summaries, auto-updated docs, "export task brief for Claude Code".
+5. Custom OpenAI-compatible endpoints (for self-hosted Ollama), with SSRF protection.
+
+## Definition of done for every phase
+
+1. The feature works on the live site.
+2. Its tests pass.
+3. `docs/phase-NN-name/` is written (see [docs/README.md](../README.md)).
+4. This status table, [changelog.md](changelog.md) and [learning-progress.md](learning-progress.md) are updated.

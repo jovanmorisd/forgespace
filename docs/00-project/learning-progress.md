@@ -1,0 +1,23 @@
+# Learning Progress
+
+After each phase, read that phase's `learn.md` and `code-walkthrough.md`, then answer its `quiz.md`.
+Mark a topic ✅ when you can explain it out loud without looking.
+
+Starting point (2026-12-21): new to JavaScript and React.
+
+| Phase | Topics | Status |
+|---|---|---|
+| 1 | How websites work, JavaScript basics, TypeScript types, Node/npm, Git, deploying | ⬜ |
+| 2 | OAuth, sessions & cookies, environment variables, React components | ⬜ |
+| 3 | SQL tables & relations, Row-Level Security, multi-tenancy, forms in React | ⬜ |
+| 4 | Encryption (AES-GCM), secrets handling, API routes, input checking with Zod | ⬜ |
+| 5 | How LLM APIs work, tokens, streaming, async/await, logging | ⬜ |
+| 6 | Prompt design, structured output, JSON schemas | ⬜ |
+| 7 | Human-in-the-loop, React state, rate limiting | ⬜ |
+| 8 | Embeddings, vectors, chunking, file uploads | ⬜ |
+| 9 | RAG, similarity search, citations | ⬜ |
+| 10 | Testing, security review, deployment & monitoring | ⬜ |
+
+## Notes and questions
+
+_Write down anything that confused you here, so we can revisit it._

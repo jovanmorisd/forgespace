@@ -1,0 +1,42 @@
+# ForgeSpace Docs: Start Here
+
+## How this folder is organized
+
+```
+docs/
+├── README.md                 ← you are here
+├── 00-project/               ← the whole project, kept up to date
+│   ├── project-plan.md       ← what we're building, the 10 phases, status
+│   ├── tech-stack.md         ← every tool we use and why
+│   ├── architecture.md       ← how the pieces connect (diagrams)
+│   ├── decisions.md          ← every big decision, why, and what we gave up
+│   ├── changelog.md          ← what changed and when
+│   └── learning-progress.md  ← your learning checklist
+├── phase-01-setup/           ← written after Phase 1 is built
+├── phase-02-google-sign-in/
+└── ...                       ← one folder per phase, up to phase-10
+```
+
+## What's inside every phase folder
+
+| File | What it gives you |
+|---|---|
+| `README.md` | What was built, how to run it, and the checklist that proves it works |
+| `learn.md` | The concepts behind the phase in plain words, **including the JavaScript/TypeScript you need for it** |
+| `code-walkthrough.md` | Every file that was added or changed, explained piece by piece |
+| `design.md` | Diagrams, database tables and API routes for this phase |
+| `claude-code-prompt.md` | The exact prompt used to build it, so you learn how to instruct an AI coding agent |
+| `quiz.md` | Code review notes, plus questions to test yourself (answers hidden until you click) |
+
+## How to learn from a phase
+
+1. Read `README.md` to see what you got.
+2. Read `learn.md` slowly and try the small examples.
+3. Open the code next to `code-walkthrough.md`.
+4. Answer `quiz.md` without peeking, then check.
+5. Tick the phase in `00-project/learning-progress.md`.
+
+## Viewing diagrams
+
+Diagrams are written in Mermaid. On GitHub they show up automatically. In VS Code, install the extension
+**"Markdown Preview Mermaid Support"** and press `Ctrl+Shift+V` on any `.md` file.
