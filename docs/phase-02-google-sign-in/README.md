@@ -126,10 +126,10 @@ list while the app is still in "Testing".
 - [x] The landing page stays static; only `/dashboard` uses the proxy
 - [x] Locally: Sign in with Google → dashboard shows your name → Sign out → back on the landing page
 - [x] Opening `/dashboard` while signed out sends you to the landing page
-- [ ] Same flow works on https://forgespaceai.vercel.app
+- [x] Same flow works on https://forgespaceai.vercel.app
 - [x] `/privacy` and `/terms` exist and are linked from the landing page footer
-- [ ] Google app published (anyone can sign in, not just test users)
-- [ ] The Google Client Secret exists only in the Supabase dashboard (not in code, chat or GitHub)
+- [x] Google app published (anyone can sign in, not just test users)
+- [x] The Google Client Secret exists only in the Supabase dashboard (not in code, chat or GitHub)
 
 ## Files in this folder
 

@@ -2,7 +2,10 @@
 
 Newest first. One entry per phase or per notable change.
 
-## 2026-12-21: Phase 2, Google sign-in (code done)
+## 2026-12-21: Phase 2, Google sign-in ✅
+- Live on https://forgespaceai.vercel.app with the `forgespace-prod` Supabase project; Google app published.
+- Hit `redirect_uri_mismatch` twice (dev, then prod): each Supabase project's `/auth/v1/callback` must be in
+  the Google client's Authorized redirect URIs.
 - Supabase Auth with Google (PKCE): sign-in Server Action, `/auth/callback`, `/auth/error`, private `/dashboard`, sign-out.
 - `proxy.ts` refreshes the session and guards `/dashboard` only; the landing page stays static.
 - Added `/privacy` and `/terms` (moved forward from Phase 3: Google needs them to publish the sign-in app).
