@@ -2,7 +2,18 @@
 
 Newest first. One entry per phase or per notable change.
 
-## 2026-12-23: Phase 6, Project Planner (generate)
+## 2026-12-23: Phase 7, edit & approve, board, limits
+- Edit a plan: change, add, remove and reorder everything. Saving makes a new version; the AI's version stays (ADR-019).
+- **Approve** puts a plan's tasks on the project's board. Approving an edited plan keeps the progress of tasks with the same title.
+- Board with To do / Doing / Done: buttons for keyboard and phone, dragging as an extra.
+- Project name and description can be edited.
+- Limits per user, enforced by the database (ADR-020): 20 AI requests per minute, 300 per day, 10 MB for chats and plans, and a
+  maximum number of projects, keys, chats, plans and tasks. The usage log keeps the newest 5000 calls.
+- A lost connection no longer replaces the page with an error. Every form keeps what you typed.
+- Migration `20261226000000_board_and_limits.sql`; the isolation test now also attacks tasks, approval and the limits.
+- Privacy and Terms updated. Tests: 122 (the new rules live in the database and are tested there). No new packages.
+
+## 2026-12-23: Phase 6, Project Planner (generate) ✅
 - New page for every project: **Make a plan** turns its name, description and your notes into requirements, a design and
   ordered tasks. You see the plan while it's being written.
 - Every plan is kept as its own version. You can open and delete earlier ones.

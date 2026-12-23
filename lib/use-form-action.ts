@@ -1,5 +1,14 @@
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition, type SubmitEvent } from "react";
 import type { ActionResult } from "./action-result";
+
+// Waits for a Server Action. If the connection drops on the way, React would replace the whole page with an error,
+// and everything typed would be gone. This turns it into a normal message.
+export const reach = (action: Promise<ActionResult>) =>
+  action.catch((error): ActionResult => {
+    unstable_rethrow(error); // a redirect also arrives as an "error", and Next.js needs it back
+    return { ok: false, message: "Couldn't reach ForgeSpace. Check your internet connection and try again." };
+  });
 
 // Sends a form to a Server Action, and empties the form only when it worked.
 // A plain <form action={...}> is emptied by React even after a problem. Then the user's text is lost, and a key form
@@ -12,7 +21,7 @@ export function useFormAction(action: (data: FormData) => Promise<ActionResult>)
     event.preventDefault();
     const form = event.currentTarget;
     startTransition(async () => {
-      const result = await action(new FormData(form));
+      const result = await reach(action(new FormData(form)));
       startTransition(() => setResult(result)); // after an "await", React needs to be told again
       if (result.ok) form.reset();
     });

@@ -4,8 +4,8 @@ import { refresh } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
 import { encrypt } from "@/lib/crypto";
 import { listModels } from "@/lib/list-models";
-import { logDbError } from "@/lib/log";
-import { unlockKey } from "@/lib/saved-keys";
+import { explainDbError, logDbError } from "@/lib/log";
+import { overLimit, unlockKey } from "@/lib/saved-keys";
 import { getWorkspaceId, requireUser } from "@/lib/supabase/server";
 import { testKey } from "@/lib/test-key";
 import { keyId, keyInput } from "@/lib/validation";
@@ -26,6 +26,8 @@ export async function addKey(formData: FormData): Promise<ActionResult> {
   const workspaceId = await getWorkspaceId(supabase);
   if (!workspaceId) return { ok: false, message: "Your workspace wasn't found. Try signing out and in again." };
 
+  const limit = await overLimit(supabase, { willSave: false });
+  if (limit) return { ok: false, message: limit };
   const check = await testKey(provider, key, baseUrl);
   if (!check.ok) return check;
 
@@ -44,10 +46,7 @@ export async function addKey(formData: FormData): Promise<ActionResult> {
     encrypted_key: encryptedKey,
     last_four: key.length < 12 ? "" : key.slice(-4), // four characters would give away most of a short key
   });
-  if (error) {
-    logDbError("addKey", error);
-    return { ok: false, message: "Couldn't save the key. Please try again." };
-  }
+  if (error) return { ok: false, message: explainDbError("addKey", error, "Couldn't save the key. Please try again.") };
 
   refresh();
   return { ok: true, message: `Saved. ${check.message}` };
@@ -59,7 +58,7 @@ export async function testSavedKey(_prev: ActionResult | undefined, formData: Fo
 
   const { supabase } = await requireUser();
   const saved = await unlockKey(supabase, id.data);
-  return saved.ok ? testKey(saved.provider, saved.key, saved.baseUrl) : saved;
+  return saved.ok ? testKey(saved.provider, saved.key, saved.baseUrl) : { ok: false, message: saved.message };
 }
 
 export async function deleteKey(formData: FormData) {

@@ -35,6 +35,10 @@ export default function Terms() {
         <li>Don&apos;t use ForgeSpace for anything illegal or harmful.</li>
         <li>Don&apos;t try to access other users&apos; data, break security, or overload the service.</li>
         <li>Don&apos;t upload content you don&apos;t have the right to share.</li>
+        <li>
+          There are limits per user, so the free service lasts for everyone: for example 20 AI requests per minute, 300 per
+          day, and 10 MB for chats and plans. They can change.
+        </li>
       </ul>
       <p>Accounts that break these rules can be suspended or removed.</p>
 

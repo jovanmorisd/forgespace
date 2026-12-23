@@ -28,7 +28,8 @@ sequenceDiagram
     participant D as Database
     participant P as AI provider
     B->>S: "Plan my idea" (no key sent)
-    S->>S: Who is logged in? Under their limit?
+    S->>S: Who is logged in?
+    S->>D: Count this request. Under the limit?
     S->>D: Get this user's encrypted key
     S->>S: Decrypt key in memory (master secret from Vercel env)
     S->>P: Call model with user's key
@@ -57,6 +58,7 @@ erDiagram
     workspaces ||--o{ model_calls : logs
     projects ||--o{ plans : has
     projects ||--o{ tasks : has
+    plans |o--o{ tasks : "approved as"
     projects ||--o{ documents : has
     documents ||--o{ document_chunks : "split into"
 ```
@@ -69,7 +71,8 @@ erDiagram
 | `model_calls` | 5 ✅ | Every AI call: model, tokens, time, result (see `docs/phase-05-chat-and-usage/design.md`) |
 | `chats`, `messages` | 5 ✅ | Chat history |
 | `plans` | 6 ✅ | Every generated plan, as one JSON value (see `docs/phase-06-project-planner/design.md`) |
-| `tasks` | 7 | The tasks of an approved plan, for the board |
+| `tasks` | 7 ✅ | The tasks of an approved plan, for the board (see `docs/phase-07-edit-approve-board/design.md`) |
+| `private.ai_requests` | 7 ✅ | How many AI requests a user made this minute and today. Users can't reach it |
 | `documents`, `document_chunks` | 8–9 | Uploaded files, text chunks and their vectors |
 
 ## Security layers
@@ -80,5 +83,5 @@ erDiagram
    environment variables.
 4. **SSRF guard** on every request to an AI provider or a user's own server: public `https://` addresses only.
 5. **Input checking** with Zod on every Server Action and API route.
-6. **Per-user limits**: storage, project count, requests per minute (Phase 7).
-7. **Human approval** before AI output changes your data (Phase 7 onward).
+6. **Per-user limits**: storage, number of rows, AI requests per minute and day. The database enforces them, so they can't be skipped.
+7. **Human approval** before AI output changes your data: a plan reaches the board only when you approve it.

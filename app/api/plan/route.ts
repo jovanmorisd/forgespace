@@ -1,5 +1,5 @@
 import { openKey, refuse, streamAnswer } from "@/lib/ask-model";
-import { logDbError } from "@/lib/log";
+import { explainDbError, logDbError } from "@/lib/log";
 import { readFinishedPlan } from "@/lib/plan";
 import { planInstructions, planRequest } from "@/lib/plan-prompt";
 import { planInput } from "@/lib/validation";
@@ -42,8 +42,8 @@ export async function POST(request: Request) {
         .from("plans")
         .insert({ project_id: projectId, workspace_id: project.workspace_id, notes, content: read.plan, model_call_id: call.id });
       if (error) {
-        logDbError("plan: save", error);
-        return "This plan couldn't be saved and will be gone when you leave the page. Copy it if you need it.";
+        const reason = explainDbError("plan: save", error, "Something went wrong on our side.");
+        return `This plan wasn't saved and will be gone when you leave the page. Copy it if you need it. ${reason}`;
       }
     },
   });

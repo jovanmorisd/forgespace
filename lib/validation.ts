@@ -62,6 +62,11 @@ export const planInput = z.object({
   notes: z.string().trim().max(2000, "That's too long. The limit is 2000 characters.").default(""),
 });
 
+export const taskStatus = z.enum(["todo", "doing", "done"]);
+export type TaskStatus = z.infer<typeof taskStatus>;
+
+export const taskMove = z.object({ id: z.int().positive(), status: taskStatus });
+
 export const chatInput = z.object({
   chatId,
   keyId,

@@ -13,7 +13,7 @@ Starting point (2026-12-21): new to JavaScript and React.
 | 4 | Encryption (AES-GCM), secrets handling, HTTP status codes, SSRF, Promises, custom hooks | ⬜ |
 | 5 | How language models work, tokens, streaming, generators, untrusted answers, logging | ⬜ |
 | 6 | JSON, prompt design, structured output, checking AI answers, React `key`, refactoring | ⬜ |
-| 7 | Human-in-the-loop, React state, rate limiting | ⬜ |
+| 7 | Human-in-the-loop, React state, `useOptimistic`, database functions & triggers, race conditions, rate limiting | ⬜ |
 | 8 | Embeddings, vectors, chunking, file uploads | ⬜ |
 | 9 | RAG, similarity search, citations | ⬜ |
 | 10 | Testing, security review, deployment & monitoring | ⬜ |

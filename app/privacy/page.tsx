@@ -33,7 +33,8 @@ export default function Privacy() {
           never shown again, and are only used for requests you ask for.
         </li>
         <li>
-          <strong>Your project plans</strong>: the plans an AI model writes for you, and what you asked it to consider.
+          <strong>Your project plans and tasks</strong>: the plans an AI model writes for you, what you asked it to
+          consider, your edited versions, and the tasks on your boards with their progress.
         </li>
         <li>
           <strong>Your chats</strong>: your questions, the answers, and which key and model you used last. They are
@@ -42,6 +43,10 @@ export default function Privacy() {
         <li>
           <strong>A usage log</strong>: for each AI call the provider, model, key used (not the key itself), time, speed,
           number of tokens and whether it worked. Your questions and answers aren&apos;t part of this log.
+        </li>
+        <li>
+          <strong>A request counter</strong>: how many AI requests you made in the current minute and day, so that everyone
+          gets a fair share of the free service.
         </li>
         <li>
           <strong>Your theme choice</strong> (light or dark) is saved only in your own browser and never sent to us.
@@ -81,8 +86,9 @@ export default function Privacy() {
       <h2>Deleting your data</h2>
       <p>
         Use <strong>Delete my account</strong> at the bottom of your dashboard. It immediately and permanently
-        deletes your account, your workspace, and all your projects, plans, chats, AI keys and usage. You can also delete
-        single projects, plans, chats and keys at any time. The usage log stays until you delete your account. Deleting a
+        deletes your account, your workspace, and all your projects, plans, tasks, chats, AI keys and usage. You can also delete
+        single projects, plans, chats and keys at any time. The usage log keeps about your newest 5,000 calls and is deleted
+        with your account. Deleting a
         key here doesn&apos;t switch it off at the provider: do that on the provider&apos;s website.
       </p>
 

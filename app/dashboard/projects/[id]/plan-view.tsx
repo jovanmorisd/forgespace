@@ -1,6 +1,6 @@
 import type { Plan } from "@/lib/plan";
 
-const priorities = { must: "Must have", should: "Should have", could: "Could have" };
+export const priorities = { must: "Must have", should: "Should have", could: "Could have" };
 
 // Shows a plan, finished or still being written. Everything in it is untrusted AI text, so it's only ever shown as plain text.
 export function PlanView({ plan }: { plan: Plan }) {

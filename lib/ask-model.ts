@@ -29,8 +29,8 @@ export async function openKey(keyId: string) {
   // So a login that's about to expire is renewed first.
   if (claims.exp * 1000 - Date.now() < 400_000) await supabase.auth.refreshSession();
 
-  const saved = await unlockKey(supabase, keyId);
-  return saved.ok ? { supabase, saved, keyId } : refuse(400, saved.message);
+  const saved = await unlockKey(supabase, keyId, { willSave: true });
+  return saved.ok ? { supabase, saved, keyId } : refuse(saved.status, saved.message);
 }
 
 // The second step: asks the model, streams its answer to the browser and logs the call.

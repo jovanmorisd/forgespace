@@ -1,5 +1,5 @@
 import { openKey, refuse, streamAnswer } from "@/lib/ask-model";
-import { logDbError } from "@/lib/log";
+import { explainDbError, logDbError } from "@/lib/log";
 import { chatInput } from "@/lib/validation";
 
 export const maxDuration = 300; // seconds: the most Vercel's free plan allows
@@ -53,8 +53,8 @@ export async function POST(request: Request) {
             { chat_id: chatId, workspace_id, role: "assistant", content: answer.slice(0, 200_000), model_call_id: call.id },
           ]);
       if (error) {
-        logDbError("chat: save", error);
-        return "This answer couldn't be saved and will be gone when you leave the page. Copy it if you need it.";
+        const reason = explainDbError("chat: save", error, "Something went wrong on our side.");
+        return `This answer wasn't saved and will be gone when you leave the page. Copy it if you need it. ${reason}`;
       }
     },
   });

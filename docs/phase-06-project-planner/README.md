@@ -56,7 +56,7 @@ Run the **same two files** again. Check the project name at the top of the page 
 - [x] Chat still passes all its Phase 5 tests after its code moved
 - [x] Dev: migration + isolation test, a real plan
 - [x] Prod: migration + isolation test
-- [ ] Live: a real plan on https://forgespaceai.vercel.app
+- [x] Live: a real plan on https://forgespaceai.vercel.app
 
 ## Files in this folder
 

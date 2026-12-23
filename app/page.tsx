@@ -56,7 +56,7 @@ export default function Home() {
       </section>
 
       <footer className="mt-auto flex flex-wrap gap-x-4 gap-y-2 pt-16 text-sm text-zinc-500">
-        <span>Free for everyone. Under construction: phase 6 of 10.</span>
+        <span>Free for everyone. Under construction: phase 7 of 10.</span>
         <Link href="/privacy" className="underline underline-offset-4">Privacy</Link>
         <Link href="/terms" className="underline underline-offset-4">Terms</Link>
       </footer>

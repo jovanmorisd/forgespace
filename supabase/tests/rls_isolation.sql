@@ -23,7 +23,7 @@ end $$;
 
 select set_config('test.alice_ws', (select id::text from public.workspaces where owner_id = '00000000-0000-4000-a000-00000000000a'), false);
 
--- 2. Act as Alice: create a project with a plan, save an AI key and have a chat.
+-- 2. Act as Alice: create a project with an approved plan, save an AI key and have a chat.
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000a","role":"authenticated"}', false);
 
@@ -37,8 +37,10 @@ values (current_setting('test.alice_ws')::uuid, 'google', 'isolation-test', 'ok'
 insert into public.messages (chat_id, workspace_id, role, content)
 values ('00000000-0000-4000-a000-0000000000c1', current_setting('test.alice_ws')::uuid, 'user', 'Alice secret message');
 insert into public.plans (project_id, workspace_id, content)
-select id, workspace_id, '{"summary":"Alice secret plan"}' from public.projects;
+select id, workspace_id, '{"milestones":[{"title":"First","tasks":[{"title":"Alice secret task"}]}]}' from public.projects;
 select set_config('test.alice_project', (select id::text from public.projects), false);
+select set_config('test.alice_plan', (select id::text from public.plans), false);
+select public.approve_plan(current_setting('test.alice_plan')::bigint);
 
 do $$
 begin
@@ -47,6 +49,29 @@ begin
   if (select count(*) from public.messages) <> 1 then raise exception 'FAIL: Alice cannot see her own message'; end if;
   if (select count(*) from public.model_calls) <> 1 then raise exception 'FAIL: Alice cannot see her own usage'; end if;
   if (select count(*) from public.plans) <> 1 then raise exception 'FAIL: Alice cannot see her own plan'; end if;
+  if (select count(*) from public.tasks) <> 1 then raise exception 'FAIL: approving a plan did not fill the board'; end if;
+
+  -- Progress stays when a plan is approved again.
+  update public.tasks set status = 'done';
+  perform public.approve_plan(current_setting('test.alice_plan')::bigint);
+  if (select string_agg(status, ',') from public.tasks) <> 'done' then raise exception 'FAIL: approving again lost progress'; end if;
+
+  -- The limits count.
+  begin
+    insert into public.projects (workspace_id, name) select current_setting('test.alice_ws')::uuid, 'x' from generate_series(1, 50);
+    raise exception 'FAIL: there is no limit on projects';
+  exception when sqlstate 'PT429' then null;
+  end;
+  begin
+    for i in 1..21 loop perform public.count_ai_request(true); end loop;
+    raise exception 'FAIL: there is no limit on AI requests';
+  exception when sqlstate 'PT429' then null;
+  end;
+  begin
+    perform 1 from private.ai_requests;
+    raise exception 'FAIL: users can reach the request counter';
+  exception when insufficient_privilege then null;
+  end;
 
   -- History can't be rewritten, not even by its owner.
   begin
@@ -62,6 +87,11 @@ begin
   begin
     update public.plans set content = '{}';
     raise exception 'FAIL: a plan can be overwritten';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.tasks set title = 'rewritten';
+    raise exception 'FAIL: more than the status of a task can be changed';
   exception when insufficient_privilege then null;
   end;
 
@@ -86,6 +116,7 @@ begin
   if exists (select 1 from public.messages)   then raise exception 'FAIL: Bob can see Alice''s message'; end if;
   if exists (select 1 from public.model_calls) then raise exception 'FAIL: Bob can see Alice''s usage'; end if;
   if exists (select 1 from public.plans)      then raise exception 'FAIL: Bob can see Alice''s plan'; end if;
+  if exists (select 1 from public.tasks)      then raise exception 'FAIL: Bob can see Alice''s task'; end if;
   if (select count(*) from public.workspaces) <> 1 then raise exception 'FAIL: Bob sees a workspace that is not his'; end if;
 
   update public.projects set name = 'hacked' where workspace_id = current_setting('test.alice_ws')::uuid;
@@ -111,6 +142,21 @@ begin
   delete from public.plans where workspace_id = current_setting('test.alice_ws')::uuid;
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL: Bob deleted Alice''s plan'; end if;
+
+  update public.tasks set status = 'todo' where workspace_id = current_setting('test.alice_ws')::uuid;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL: Bob moved Alice''s task'; end if;
+
+  delete from public.tasks where workspace_id = current_setting('test.alice_ws')::uuid;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL: Bob deleted Alice''s task'; end if;
+
+  begin
+    perform public.approve_plan(current_setting('test.alice_plan')::bigint);
+    raise exception 'FAIL: Bob approved Alice''s plan';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
 
   begin
     insert into public.projects (workspace_id, name) values (current_setting('test.alice_ws')::uuid, 'planted by Bob');
@@ -161,6 +207,19 @@ begin
   end;
 
   begin
+    insert into public.tasks (project_id, workspace_id, step, title, detail, size)
+    values (current_setting('test.alice_project')::uuid, current_setting('test.alice_ws')::uuid, '', 'planted by Bob', '', 'small');
+    raise exception 'FAIL: Bob added a task to Alice''s workspace';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.tasks (project_id, workspace_id, step, title, detail, size)
+    select current_setting('test.alice_project')::uuid, workspace_id, '', 'planted by Bob', '', 'small' from public.workspace_members;
+    raise exception 'FAIL: Bob attached a task to Alice''s project';
+  exception when foreign_key_violation then null;
+  end;
+
+  begin
     insert into public.model_calls (workspace_id, provider, model, status, total_ms)
     values (current_setting('test.alice_ws')::uuid, 'google', 'planted by Bob', 'ok', 1);
     raise exception 'FAIL: Bob added usage to Alice''s workspace';
@@ -186,6 +245,9 @@ select workspace_id, 'openai', 'isolation-test', 'ok', 1 from public.workspace_m
 insert into public.projects (workspace_id, name) select workspace_id, 'Bob project' from public.workspace_members;
 insert into public.plans (project_id, workspace_id, notes, content)
 select id, workspace_id, 'isolation-test', '{}' from public.projects;
+insert into public.tasks (project_id, workspace_id, step, title, detail, size)
+select id, workspace_id, 'isolation-test', 'Bob task', '', 'small' from public.projects;
+select public.count_ai_request(false);
 select public.delete_my_account();
 
 -- 5. Visitors who aren't signed in can't reach anything.
@@ -224,6 +286,13 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
+    perform 1 from public.tasks;
+    raise exception 'FAIL: signed-out visitors can read tasks';
+  exception when insufficient_privilege then null;
+  end;
+  if has_function_privilege('public.approve_plan(bigint)', 'execute') then raise exception 'FAIL: signed-out visitors can call approve_plan'; end if;
+  if has_function_privilege('public.count_ai_request(boolean)', 'execute') then raise exception 'FAIL: signed-out visitors can call count_ai_request'; end if;
+  begin
     perform public.delete_my_account();
     raise exception 'FAIL: signed-out visitors can call delete_my_account';
   exception when insufficient_privilege then null;
@@ -257,6 +326,13 @@ begin
   end if;
   if (select count(*) from public.plans where workspace_id = current_setting('test.alice_ws')::uuid) <> 1 then
     raise exception 'FAIL: Alice''s plan was harmed';
+  end if;
+  if exists (select 1 from public.tasks where step = 'isolation-test')
+     or exists (select 1 from private.ai_requests where user_id = '00000000-0000-4000-a000-00000000000b') then
+    raise exception 'FAIL: deleting Bob''s account should remove his tasks and request count';
+  end if;
+  if (select string_agg(status, ',') from public.tasks where workspace_id = current_setting('test.alice_ws')::uuid) <> 'done' then
+    raise exception 'FAIL: Alice''s task was harmed';
   end if;
 end $$;
 

@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
-import { logDbError } from "@/lib/log";
+import { explainDbError, logDbError } from "@/lib/log";
 import { getWorkspaceId, requireUser } from "@/lib/supabase/server";
 import { deleteConfirmation, projectId, projectInput } from "@/lib/validation";
 
@@ -21,13 +21,25 @@ export async function createProject(formData: FormData): Promise<ActionResult> {
   if (!workspaceId) return { ok: false, message: "Your workspace wasn't found. Try signing out and in again." };
 
   const { error } = await supabase.from("projects").insert({ workspace_id: workspaceId, ...parsed.data });
-  if (error) {
-    logDbError("createProject: insert", error);
-    return { ok: false, message: "Couldn't save the project. Please try again." };
-  }
+  if (error) return { ok: false, message: explainDbError("createProject", error, "Couldn't save the project. Please try again.") };
 
   refresh();
   return { ok: true, message: "Project created." };
+}
+
+export async function updateProject(formData: FormData): Promise<ActionResult> {
+  const id = projectId.safeParse(formData.get("id"));
+  const parsed = projectInput.safeParse({ name: formData.get("name"), description: formData.get("description") ?? "" });
+  if (!id.success) return { ok: false, message: id.error.issues[0].message };
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+
+  const { supabase } = await requireUser();
+  // RLS only lets this reach the user's own projects.
+  const { error } = await supabase.from("projects").update(parsed.data).eq("id", id.data);
+  if (error) return { ok: false, message: explainDbError("updateProject", error, "Couldn't save the project. Please try again.") };
+
+  refresh();
+  return { ok: true, message: "Saved." };
 }
 
 export async function deleteProject(formData: FormData) {

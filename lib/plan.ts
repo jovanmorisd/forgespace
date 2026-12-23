@@ -30,6 +30,8 @@ export const planShape = z.object({
 });
 export type Plan = z.infer<typeof planShape>;
 
+export const hasTasks = (plan: Plan) => plan.milestones.some(({ tasks }) => tasks.length);
+
 // Models like to add things around the JSON: their thoughts, "Here is your plan:", or ``` marks.
 function jsonIn(answer: string) {
   const text = answer.split("</think>").at(-1)!;
@@ -49,7 +51,7 @@ export async function readFinishedPlan(answer: string): Promise<{ plan: Plan } |
   const json = jsonIn(answer);
   const { value, state } = await parsePartialJson(json.slice(0, json.lastIndexOf("}") + 1));
   const plan = planShape.safeParse(value).data;
-  if (state === "successful-parse" && plan?.requirements.length && plan.milestones.some(({ tasks }) => tasks.length)) return { plan };
+  if (state === "successful-parse" && plan?.requirements.length && hasTasks(plan)) return { plan };
 
   return {
     problem: (await readUnfinishedPlan(answer))

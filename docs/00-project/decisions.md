@@ -139,3 +139,20 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
   One way for all providers is less code, and we can test it without having a key for each of them.
 - **Trade-off:** A weak model will sometimes write an unusable plan, which costs the user a call. If that turns out to be common, switch on
   schema mode where a provider supports it.
+
+### ADR-019: Editing makes a new version, and approving copies the tasks to a board
+- **Date:** 2026-12-23 · **Status:** Accepted (completes ADR-017)
+- **Decision:** An edited plan is saved as a new row without an AI call. `approve_plan()` replaces the project's tasks with the plan's, in one
+  step in the database. Tasks with the same title keep their status. On the board only the status can change.
+- **Why:** The plan stays the one place where tasks are described, so plan and board can't contradict each other. Nothing the AI writes
+  reaches the board without a person's click.
+- **Trade-off:** A task whose title you change starts again in "To do". Small changes to a task mean editing the plan and approving again.
+
+### ADR-020: Limits live in the database
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Decision:** Triggers limit rows and bytes per workspace. `count_ai_request()` counts AI requests per user, and `unlockKey` calls it, so
+  no AI feature can go around it. If counting fails, the request is refused.
+- **Why:** Signed-in users can reach the database without our website, so limits in our code could be skipped. Counting and checking in one
+  step also holds when many requests arrive at the same moment. No extra service (like Redis) is needed.
+- **Trade-off:** One more database call per AI request. Without the migration, AI features stop working. Someone with many Google
+  accounts gets many times the limit: the free plans could run out and the site could be paused, but without a credit card it never costs money.

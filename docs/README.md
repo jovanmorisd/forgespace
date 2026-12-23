@@ -18,6 +18,7 @@ docs/
 ├── phase-04-byok-key-vault/
 ├── phase-05-chat-and-usage/
 ├── phase-06-project-planner/
+├── phase-07-edit-approve-board/
 └── ...                       ← one folder per phase, up to phase-10
 ```
 

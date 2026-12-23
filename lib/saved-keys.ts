@@ -1,6 +1,6 @@
 import "server-only";
 import { decrypt } from "./crypto";
-import { logDbError } from "./log";
+import { explainDbError, logDbError } from "./log";
 import { providers, type Provider } from "./providers";
 import type { Supabase } from "./supabase/server";
 
@@ -20,8 +20,18 @@ export async function listKeys(supabase: Supabase) {
   }));
 }
 
+// Counts this request to an AI provider. Returns a message if the user has reached a limit.
+export async function overLimit(supabase: Supabase, { willSave }: { willSave: boolean }) {
+  const { error } = await supabase.rpc("count_ai_request", { will_save: willSave });
+  return error && explainDbError("overLimit", error, "Couldn't check your limits. Please try again.");
+}
+
 // Loads one of the user's keys and unlocks it. Use the result right away: never log it, store it or send it to the browser.
-export async function unlockKey(supabase: Supabase, id: string) {
+// Every use counts towards the user's limits. `willSave`: this request makes something that takes up space, like an answer.
+export async function unlockKey(supabase: Supabase, id: string, { willSave = false } = {}) {
+  const limit = await overLimit(supabase, { willSave });
+  if (limit) return { ok: false as const, message: limit, status: 429 };
+
   const { data, error } = await supabase
     .from("api_keys")
     .select("workspace_id, provider, base_url, encrypted_key")
@@ -29,9 +39,9 @@ export async function unlockKey(supabase: Supabase, id: string) {
     .maybeSingle();
   if (error) {
     logDbError("unlockKey", error);
-    return { ok: false as const, message: "Couldn't load the key. Please try again." };
+    return { ok: false as const, message: "Couldn't load the key. Please try again.", status: 500 };
   }
-  if (!data) return { ok: false as const, message: "This key isn't saved anymore. Refresh the page." };
+  if (!data) return { ok: false as const, message: "This key isn't saved anymore. Refresh the page.", status: 400 };
 
   try {
     return {
@@ -44,6 +54,6 @@ export async function unlockKey(supabase: Supabase, id: string) {
   } catch (error) {
     // The row was changed, or it was locked with a different KEY_ENCRYPTION_SECRET.
     console.error("[keys] can't decrypt:", (error as Error).message);
-    return { ok: false as const, message: "This key can't be unlocked anymore. Delete it and add it again." };
+    return { ok: false as const, message: "This key can't be unlocked anymore. Delete it and add it again.", status: 400 };
   }
 }
