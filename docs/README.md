@@ -17,6 +17,7 @@ docs/
 ├── phase-03-workspaces-projects/
 ├── phase-04-byok-key-vault/
 ├── phase-05-chat-and-usage/
+├── phase-06-project-planner/
 └── ...                       ← one folder per phase, up to phase-10
 ```
 

@@ -123,3 +123,19 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
 - **Why:** A tricked model could run code or leak a chat through an image address. The better-known `react-markdown` would have
   added 78 packages to keep an eye on.
 - **Trade-off:** Answers can't show pictures.
+
+### ADR-017: A generated plan is one JSON value, and every plan is a new version
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Decision:** `plans.content` holds the whole plan as `jsonb`. Nobody has permission to update a plan: making another one adds a row.
+  Tasks become rows of their own only when you approve a plan (Phase 7).
+- **Why:** AI output is a proposal. It should never overwrite something you already have, and a proposal doesn't need five tables.
+- **Trade-off:** The database can't check the inside of a plan. `lib/plan.ts` does, when saving and again when reading.
+
+### ADR-018: Ask for JSON in words and check it ourselves
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Decision:** The prompt shows the exact form of the answer. We forgive small mistakes, refuse incomplete plans, and show plans as plain
+  text (stricter than the Markdown used in chat). We don't use the providers' own schema modes.
+- **Why:** For custom servers our SDK leaves the schema out and only asks for "JSON", so we need the description and the checks anyway.
+  One way for all providers is less code, and we can test it without having a key for each of them.
+- **Trade-off:** A weak model will sometimes write an unusable plan, which costs the user a call. If that turns out to be common, switch on
+  schema mode where a provider supports it.

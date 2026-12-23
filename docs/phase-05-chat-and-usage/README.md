@@ -59,7 +59,7 @@ Run the **same two files** again. Check the project name at the top of the page 
 - [x] A hostile answer (hidden image, script, `javascript:` link) does nothing
 - [x] Dev: migration + isolation test, a real chat with FreeLLMAPI
 - [x] Prod: migration + isolation test
-- [ ] Live: a real chat on https://forgespaceai.vercel.app/dashboard/chat
+- [x] Live: a real chat on https://forgespaceai.vercel.app/dashboard/chat
 
 ## Files in this folder
 

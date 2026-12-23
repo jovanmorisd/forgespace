@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatInput, deleteConfirmation, keyInput, projectId, projectInput } from "./validation";
+import { chatInput, deleteConfirmation, keyInput, planId, planInput, projectId, projectInput } from "./validation";
 
 describe("projectInput", () => {
   it("accepts a normal project and trims spaces", () => {
@@ -95,6 +95,31 @@ describe("chatInput", () => {
     expect(message({ text: "x".repeat(32_001) })).toContain("too long");
     expect(message({ model: "my model" })).toContain("no spaces");
     expect(chatInput.safeParse(null).success).toBe(false);
+  });
+});
+
+describe("planInput", () => {
+  const id = "6f1c2a3e-1b2c-4d5e-8f90-123456789abc";
+  const good = { projectId: id, keyId: id, model: "gemini-flash" };
+
+  it("accepts a request with or without notes", () => {
+    expect(planInput.parse({ ...good, workspace_id: "someone else's" })).toEqual({ ...good, notes: "" });
+    expect(planInput.parse({ ...good, notes: " Python " })).toEqual({ ...good, notes: "Python" });
+  });
+
+  it("says what's missing", () => {
+    const message = (change: object) => planInput.safeParse({ ...good, ...change }).error?.issues[0].message;
+    expect(message({ projectId: "1" })).toBe("That project doesn't exist.");
+    expect(message({ keyId: undefined })).toBe("Choose a key first.");
+    expect(message({ model: "" })).toBe("Choose a model first.");
+    expect(message({ notes: "x".repeat(2001) })).toContain("too long");
+  });
+});
+
+describe("planId", () => {
+  it("only accepts a whole number above zero", () => {
+    expect(planId.parse("12")).toBe(12);
+    for (const bad of ["", "0", "-1", "1.5", "1 OR 1=1", ["1", "2"], null]) expect(planId.safeParse(bad).success).toBe(false);
   });
 });
 

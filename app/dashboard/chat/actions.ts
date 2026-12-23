@@ -3,11 +3,9 @@
 import { randomUUID } from "node:crypto";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { listModels } from "@/lib/list-models";
 import { logDbError } from "@/lib/log";
-import { unlockKey } from "@/lib/saved-keys";
 import { requireUser } from "@/lib/supabase/server";
-import { chatId, keyId } from "@/lib/validation";
+import { chatId } from "@/lib/validation";
 
 // Every action calls requireUser() itself: Server Actions are public endpoints anyone can call.
 
@@ -26,19 +24,4 @@ export async function deleteChat(formData: FormData) {
   const { error } = await supabase.from("chats").delete().eq("id", id.data);
   if (error) logDbError("deleteChat", error);
   refresh();
-}
-
-export async function loadModels(id: string): Promise<{ models: string[]; problem?: string }> {
-  const parsed = keyId.safeParse(id);
-  if (!parsed.success) return { models: [], problem: "Choose a key first." };
-
-  const { supabase } = await requireUser();
-  const saved = await unlockKey(supabase, parsed.data);
-  if (!saved.ok) return { models: [], problem: saved.message };
-  try {
-    return { models: await listModels(saved.provider, saved.key, saved.baseUrl) };
-  } catch {
-    // Don't show or log the technical error: it could repeat the request, key included.
-    return { models: [], problem: "Couldn't load the list of models. Type a model's name yourself, or test this key on the AI keys page." };
-  }
 }

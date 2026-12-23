@@ -41,6 +41,7 @@ and written here.
 New packages are installed only when that version has been public for at least a week, so a bad release has had time to be noticed.
 
 Phase 4 added no packages: encryption (`node:crypto`) and the SSRF guard (`node:https`, `node:net`) come with Node.js.
+Phase 6 added none either: the AI SDK and Zod already do what the planner needs.
 
 ## Secrets
 

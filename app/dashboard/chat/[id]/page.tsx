@@ -4,14 +4,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { CallStats } from "@/lib/call-stats";
 import { logDbError } from "@/lib/log";
-import { providers, type Provider } from "@/lib/providers";
+import type { Message } from "@/lib/messages";
+import { listKeys } from "@/lib/saved-keys";
 import { requireUser } from "@/lib/supabase/server";
 import { chatId } from "@/lib/validation";
-import { Conversation, type ChatMessage } from "./conversation";
+import { Conversation } from "./conversation";
 
 export const metadata: Metadata = { title: "Chat · ForgeSpace" };
 
-type KeyRow = { id: string; provider: Provider; base_url: string | null; last_four: string };
 type MessageRow = { id: number; role: "user" | "assistant"; content: string; model_calls: CallStats | null };
 
 export default function ChatPage({ params }: PageProps<"/dashboard/chat/[id]">) {
@@ -28,7 +28,7 @@ async function LoadedChat({ params }: Pick<PageProps<"/dashboard/chat/[id]">, "p
   const { supabase } = await requireUser();
 
   const [keys, lastChats, messages] = await Promise.all([
-    supabase.from("api_keys").select("id, provider, base_url, last_four").order("created_at", { ascending: false }),
+    listKeys(supabase),
     supabase.from("chats").select("id, api_key_id, model").order("updated_at", { ascending: false }).limit(100),
     supabase
       .from("messages")
@@ -37,14 +37,13 @@ async function LoadedChat({ params }: Pick<PageProps<"/dashboard/chat/[id]">, "p
       .order("id", { ascending: false })
       .limit(500),
   ]);
-  const error = keys.error ?? lastChats.error ?? messages.error;
-  if (error) {
-    logDbError("chat: open", error);
+  const error = lastChats.error ?? messages.error;
+  if (error) logDbError("chat: open", error);
+  if (error || !keys) {
     return <p role="alert" className="py-12 text-red-600 dark:text-red-400">Couldn&apos;t load this chat. Please refresh the page.</p>;
   }
 
-  const keyRows = keys.data as KeyRow[];
-  if (!keyRows.length) {
+  if (!keys.length) {
     return (
       <p className="py-12 leading-7">
         To chat you need an AI key. <Link href="/dashboard/keys" className="underline underline-offset-4">Connect one first</Link>, free ones work too.
@@ -54,20 +53,17 @@ async function LoadedChat({ params }: Pick<PageProps<"/dashboard/chat/[id]">, "p
 
   // Start with what this chat used last, or else what the newest chat used.
   const last = lastChats.data!.find((chat) => chat.id === id.data) ?? lastChats.data![0];
-  const lastKey = keyRows.find((key) => key.id === last?.api_key_id);
+  const lastKey = keys.find((key) => key.id === last?.api_key_id);
 
   return (
     <Conversation
       key={id.data}
       id={id.data}
-      keys={keyRows.map((key) => ({
-        id: key.id,
-        name: `${key.base_url ? new URL(key.base_url).host : providers[key.provider]}${key.last_four && ` (ends in ${key.last_four})`}`,
-      }))}
-      lastKeyId={(lastKey ?? keyRows[0]).id}
+      keys={keys}
+      lastKeyId={(lastKey ?? keys[0]).id}
       lastModel={lastKey ? last.model : ""}
       savedMessages={(messages.data as unknown as MessageRow[]).reverse().map(
-        (message): ChatMessage => ({
+        (message): Message => ({
           id: String(message.id),
           role: message.role,
           parts: [{ type: "text", text: message.content }],

@@ -1,8 +1,24 @@
 import "server-only";
 import { decrypt } from "./crypto";
 import { logDbError } from "./log";
-import type { Provider } from "./providers";
+import { providers, type Provider } from "./providers";
 import type { Supabase } from "./supabase/server";
+
+// The user's keys to choose from, the newest first. Null if they couldn't be loaded.
+export async function listKeys(supabase: Supabase) {
+  const { data, error } = await supabase
+    .from("api_keys")
+    .select("id, provider, base_url, last_four")
+    .order("created_at", { ascending: false });
+  if (error) {
+    logDbError("listKeys", error);
+    return null;
+  }
+  return (data as { id: string; provider: Provider; base_url: string | null; last_four: string }[]).map((key) => ({
+    id: key.id,
+    name: `${key.base_url ? new URL(key.base_url).host : providers[key.provider]}${key.last_four && ` (ends in ${key.last_four})`}`,
+  }));
+}
 
 // Loads one of the user's keys and unlocks it. Use the result right away: never log it, store it or send it to the browser.
 export async function unlockKey(supabase: Supabase, id: string) {

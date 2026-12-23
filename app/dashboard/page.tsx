@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { logDbError } from "@/lib/log";
 import { requireUser } from "@/lib/supabase/server";
@@ -54,7 +55,9 @@ async function Account() {
           <ul className="grid gap-3 sm:grid-cols-2">
             {projects.map((project) => (
               <li key={project.id} className="flex flex-col gap-2 rounded-2xl border border-black/10 p-5 dark:border-white/15">
-                <h3 className="font-semibold break-words">{project.name}</h3>
+                <h3 className="font-semibold break-words">
+                  <Link href={`/dashboard/projects/${project.id}`} className="underline underline-offset-4">{project.name}</Link>
+                </h3>
                 {project.description && (
                   <p className="text-sm leading-6 break-words whitespace-pre-line text-zinc-600 dark:text-zinc-400">
                     {project.description}

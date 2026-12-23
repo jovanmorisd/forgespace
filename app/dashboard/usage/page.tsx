@@ -39,7 +39,7 @@ async function Calls() {
     return <p role="alert" className="text-red-600 dark:text-red-400">Couldn&apos;t load your usage. Please refresh the page.</p>;
   }
   const calls = data as CallRow[];
-  if (!calls.length) return <p className="text-zinc-600 dark:text-zinc-400">No AI calls yet. They appear here once you start a chat.</p>;
+  if (!calls.length) return <p className="text-zinc-600 dark:text-zinc-400">No AI calls yet. They appear here once you make a plan or start a chat.</p>;
 
   const result = (call: CallRow) =>
     call.status === "ok" ? "OK" : call.status === "stopped" ? "Stopped" : `Failed${call.error_code ? ` (${call.error_code})` : ""}`;

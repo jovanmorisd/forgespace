@@ -23,7 +23,7 @@ end $$;
 
 select set_config('test.alice_ws', (select id::text from public.workspaces where owner_id = '00000000-0000-4000-a000-00000000000a'), false);
 
--- 2. Act as Alice: create a project, save an AI key and have a chat.
+-- 2. Act as Alice: create a project with a plan, save an AI key and have a chat.
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000a","role":"authenticated"}', false);
 
@@ -36,6 +36,9 @@ insert into public.model_calls (workspace_id, provider, model, status, total_ms)
 values (current_setting('test.alice_ws')::uuid, 'google', 'isolation-test', 'ok', 1);
 insert into public.messages (chat_id, workspace_id, role, content)
 values ('00000000-0000-4000-a000-0000000000c1', current_setting('test.alice_ws')::uuid, 'user', 'Alice secret message');
+insert into public.plans (project_id, workspace_id, content)
+select id, workspace_id, '{"summary":"Alice secret plan"}' from public.projects;
+select set_config('test.alice_project', (select id::text from public.projects), false);
 
 do $$
 begin
@@ -43,6 +46,7 @@ begin
   if (select count(*) from public.api_keys) <> 1 then raise exception 'FAIL: Alice cannot see her own key'; end if;
   if (select count(*) from public.messages) <> 1 then raise exception 'FAIL: Alice cannot see her own message'; end if;
   if (select count(*) from public.model_calls) <> 1 then raise exception 'FAIL: Alice cannot see her own usage'; end if;
+  if (select count(*) from public.plans) <> 1 then raise exception 'FAIL: Alice cannot see her own plan'; end if;
 
   -- History can't be rewritten, not even by its owner.
   begin
@@ -53,6 +57,11 @@ begin
   begin
     delete from public.model_calls;
     raise exception 'FAIL: the usage log can be erased';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.plans set content = '{}';
+    raise exception 'FAIL: a plan can be overwritten';
   exception when insufficient_privilege then null;
   end;
 
@@ -76,6 +85,7 @@ begin
   if exists (select 1 from public.chats)      then raise exception 'FAIL: Bob can see Alice''s chat'; end if;
   if exists (select 1 from public.messages)   then raise exception 'FAIL: Bob can see Alice''s message'; end if;
   if exists (select 1 from public.model_calls) then raise exception 'FAIL: Bob can see Alice''s usage'; end if;
+  if exists (select 1 from public.plans)      then raise exception 'FAIL: Bob can see Alice''s plan'; end if;
   if (select count(*) from public.workspaces) <> 1 then raise exception 'FAIL: Bob sees a workspace that is not his'; end if;
 
   update public.projects set name = 'hacked' where workspace_id = current_setting('test.alice_ws')::uuid;
@@ -97,6 +107,10 @@ begin
   delete from public.chats where id = '00000000-0000-4000-a000-0000000000c1';
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL: Bob deleted Alice''s chat'; end if;
+
+  delete from public.plans where workspace_id = current_setting('test.alice_ws')::uuid;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL: Bob deleted Alice''s plan'; end if;
 
   begin
     insert into public.projects (workspace_id, name) values (current_setting('test.alice_ws')::uuid, 'planted by Bob');
@@ -134,6 +148,19 @@ begin
   end;
 
   begin
+    insert into public.plans (project_id, workspace_id, content)
+    values (current_setting('test.alice_project')::uuid, current_setting('test.alice_ws')::uuid, '{}');
+    raise exception 'FAIL: Bob added a plan to Alice''s workspace';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.plans (project_id, workspace_id, content)
+    select current_setting('test.alice_project')::uuid, workspace_id, '{}' from public.workspace_members;
+    raise exception 'FAIL: Bob attached a plan to Alice''s project';
+  exception when foreign_key_violation then null;
+  end;
+
+  begin
     insert into public.model_calls (workspace_id, provider, model, status, total_ms)
     values (current_setting('test.alice_ws')::uuid, 'google', 'planted by Bob', 'ok', 1);
     raise exception 'FAIL: Bob added usage to Alice''s workspace';
@@ -147,7 +174,7 @@ begin
   end;
 end $$;
 
--- 4. Bob saves a key and has a chat of his own, then deletes his account: only his data goes.
+-- 4. Bob saves a key, has a chat and makes a plan of his own, then deletes his account: only his data goes.
 insert into public.api_keys (workspace_id, provider, encrypted_key, last_four)
 select workspace_id, 'openai', 'isolation-test', '' from public.workspace_members;
 insert into public.chats (id, workspace_id, title, model)
@@ -156,6 +183,9 @@ insert into public.messages (chat_id, workspace_id, role, content)
 select '00000000-0000-4000-a000-0000000000c2', workspace_id, 'user', 'Bob message' from public.workspace_members;
 insert into public.model_calls (workspace_id, provider, model, status, total_ms)
 select workspace_id, 'openai', 'isolation-test', 'ok', 1 from public.workspace_members;
+insert into public.projects (workspace_id, name) select workspace_id, 'Bob project' from public.workspace_members;
+insert into public.plans (project_id, workspace_id, notes, content)
+select id, workspace_id, 'isolation-test', '{}' from public.projects;
 select public.delete_my_account();
 
 -- 5. Visitors who aren't signed in can't reach anything.
@@ -189,6 +219,11 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
+    perform 1 from public.plans;
+    raise exception 'FAIL: signed-out visitors can read plans';
+  exception when insufficient_privilege then null;
+  end;
+  begin
     perform public.delete_my_account();
     raise exception 'FAIL: signed-out visitors can call delete_my_account';
   exception when insufficient_privilege then null;
@@ -216,6 +251,12 @@ begin
   end if;
   if (select count(*) from public.model_calls where model = 'isolation-test') <> 1 then
     raise exception 'FAIL: deleting Bob''s account should remove his usage and keep Alice''s';
+  end if;
+  if exists (select 1 from public.plans where notes = 'isolation-test') then
+    raise exception 'FAIL: deleting Bob''s account should remove his plans';
+  end if;
+  if (select count(*) from public.plans where workspace_id = current_setting('test.alice_ws')::uuid) <> 1 then
+    raise exception 'FAIL: Alice''s plan was harmed';
   end if;
 end $$;
 

@@ -2,20 +2,16 @@
 
 import { useChat } from "@ai-sdk/react";
 // shortcut: "ai" also brings server code this page never uses (130 KB zipped in all), switch to "ai/ui" once we update the package
-import { DefaultChatTransport, type UIMessage } from "ai";
+import { DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState } from "react";
 import { button, input } from "@/components/form-styles";
 import { FormattedAnswer } from "@/components/markdown";
-import { describeCall, type CallStats } from "@/lib/call-stats";
-import { loadModels } from "../actions";
-
-export type ChatMessage = UIMessage<CallStats>;
-
-const textOf = (message?: ChatMessage) =>
-  message?.parts.map((part) => (part.type === "text" ? part.text : "")).join("") ?? "";
+import { AnswerProblem, ModelPicker, useModelChoice, type KeyChoice } from "@/components/model-picker";
+import { describeCall } from "@/lib/call-stats";
+import { textOf, type Message } from "@/lib/messages";
 
 // Only the new message is sent. The server knows the rest of the chat.
-const transport = new DefaultChatTransport<ChatMessage>({
+const transport = new DefaultChatTransport<Message>({
   api: "/api/chat",
   prepareSendMessagesRequest: ({ id, messages, body }) => ({ body: { ...body, chatId: id, text: textOf(messages.at(-1)) } }),
 });
@@ -28,17 +24,15 @@ export function Conversation({
   savedMessages,
 }: {
   id: string;
-  keys: { id: string; name: string }[];
+  keys: KeyChoice[];
   lastKeyId: string;
   lastModel: string;
-  savedMessages: ChatMessage[];
+  savedMessages: Message[];
 }) {
-  const [keyId, setKeyId] = useState(lastKeyId);
-  const [model, setModel] = useState(lastModel);
+  const choice = useModelChoice(lastKeyId, lastModel);
   const [text, setText] = useState("");
-  const list = useModelList(keyId);
 
-  const { messages, sendMessage, setMessages, stop, status, error } = useChat<ChatMessage>({
+  const { messages, sendMessage, setMessages, stop, status, error } = useChat<Message>({
     id,
     messages: savedMessages,
     transport,
@@ -55,7 +49,7 @@ export function Conversation({
 
   function send() {
     if (isBusy || !text.trim()) return;
-    sendMessage({ text }, { body: { keyId, model } });
+    sendMessage({ text }, { body: { keyId: choice.keyId, model: choice.model } });
     setText("");
   }
 
@@ -87,43 +81,8 @@ export function Conversation({
         }}
         className="sticky bottom-0 mt-auto flex flex-col gap-3 border-t border-black/10 bg-background py-4 dark:border-white/15"
       >
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex flex-col gap-1 text-sm">
-            Key
-            <select
-              value={keyId}
-              onChange={(e) => {
-                setKeyId(e.target.value);
-                setModel(""); // another provider has other models
-              }}
-              className={input}
-            >
-              {keys.map((key) => (
-                <option key={key.id} value={key.id}>{key.name}</option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-sm">
-            Model
-            <input
-              value={model}
-              onChange={(e) => setModel(e.target.value)}
-              list="models"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder={list ? "Click to choose, or type to search" : "Loading models…"}
-              className={input}
-            />
-            <datalist id="models">
-              {list?.models.map((name) => <option key={name} value={name} />)}
-            </datalist>
-          </label>
-        </div>
-        {(error || list?.problem) && (
-          <p role="alert" className="text-sm break-words text-red-600 dark:text-red-400">
-            {error instanceof TypeError ? "The connection was lost. Check your internet, then refresh the page to see what was saved." : (error?.message ?? list?.problem)}
-          </p>
-        )}
+        <ModelPicker keys={keys} choice={choice} />
+        <AnswerProblem error={error} choice={choice} />
         <div className="flex items-end gap-3">
           <label className="flex-1">
             <span className="sr-only">Your message</span>
@@ -153,23 +112,8 @@ export function Conversation({
   );
 }
 
-// The models this key can use. Undefined while loading.
-function useModelList(keyId: string) {
-  const [loaded, setLoaded] = useState<{ keyId: string; models: string[]; problem?: string }>();
-  useEffect(() => {
-    let isOld = false; // another key was chosen before this list arrived
-    loadModels(keyId).then((list) => {
-      if (!isOld) setLoaded({ keyId, ...list });
-    });
-    return () => {
-      isOld = true;
-    };
-  }, [keyId]);
-  return loaded?.keyId === keyId ? loaded : undefined;
-}
-
 // Scrolls along with a growing answer, but only if you're already at the bottom, so you can read further up in peace.
-function useFollowNewText(messages: ChatMessage[]) {
+function useFollowNewText(messages: Message[]) {
   const isAtEnd = useRef(true);
   useEffect(() => {
     const check = () => {

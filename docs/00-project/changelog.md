@@ -2,7 +2,17 @@
 
 Newest first. One entry per phase or per notable change.
 
-## 2026-12-23: Phase 5, AI chat and usage log
+## 2026-12-23: Phase 6, Project Planner (generate)
+- New page for every project: **Make a plan** turns its name, description and your notes into requirements, a design and
+  ordered tasks. You see the plan while it's being written.
+- Every plan is kept as its own version. You can open and delete earlier ones.
+- Works with every provider and server: the form of the answer is described in the prompt and checked by us (ADR-018).
+- Chat and planner share `lib/ask-model.ts` and `components/model-picker.tsx`.
+- Migration `20261225000000_plans.sql`; the isolation test now also attacks plans.
+- The usage log remembers which key was used, so the planner starts with your last choice.
+- Privacy page updated for plans. Tests: 111 → 122. No new packages.
+
+## 2026-12-23: Phase 5, AI chat and usage log ✅
 - Chat with any connected key: model picker, answers word by word, Stop, saved chats, delete.
 - Usage page: every call with model, result, tokens, time to first word, total time and speed.
 - Migration `20261224000000_chat_and_usage.sql`; the isolation test now also attacks chats, messages and usage.

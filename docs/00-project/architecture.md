@@ -55,7 +55,7 @@ erDiagram
     workspaces ||--o{ projects : has
     workspaces ||--o{ api_keys : has
     workspaces ||--o{ model_calls : logs
-    projects ||--o{ requirements : has
+    projects ||--o{ plans : has
     projects ||--o{ tasks : has
     projects ||--o{ documents : has
     documents ||--o{ document_chunks : "split into"
@@ -68,7 +68,8 @@ erDiagram
 | `api_keys` | 4 ✅ | Provider, **encrypted** key, last 4 characters for display, server address for custom servers (see `docs/phase-04-byok-key-vault/design.md`) |
 | `model_calls` | 5 ✅ | Every AI call: model, tokens, time, result (see `docs/phase-05-chat-and-usage/design.md`) |
 | `chats`, `messages` | 5 ✅ | Chat history |
-| `requirements`, `tasks`, `designs` | 6–7 | The generated, editable plan |
+| `plans` | 6 ✅ | Every generated plan, as one JSON value (see `docs/phase-06-project-planner/design.md`) |
+| `tasks` | 7 | The tasks of an approved plan, for the board |
 | `documents`, `document_chunks` | 8–9 | Uploaded files, text chunks and their vectors |
 
 ## Security layers
