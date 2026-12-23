@@ -20,6 +20,7 @@ docs/
 ├── phase-06-project-planner/
 ├── phase-07-edit-approve-board/
 ├── phase-08-knowledge-hub-upload/
+├── phase-09-knowledge-hub-ask/
 └── ...                       ← one folder per phase, up to phase-10
 ```
 

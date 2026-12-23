@@ -52,7 +52,7 @@ async function LoadedDocuments({ params }: Pick<Props, "params">) {
         <Link href={`/dashboard/projects/${id.data}`} className="self-start text-sm underline underline-offset-4">← Back to the plan</Link>
         <h1 className="text-3xl font-semibold tracking-tight break-words">Documents for {project.data.name}</h1>
         <p className="max-w-2xl leading-7 text-zinc-600 dark:text-zinc-400">
-          Add PDFs your project needs, like a manual or a syllabus. Soon you can ask questions about them, and every answer names the page it comes from.
+          Add PDFs your project needs, like a manual or a syllabus. Then ask questions about them: answers name the page they come from.
         </p>
       </section>
       <Documents

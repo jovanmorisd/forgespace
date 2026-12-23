@@ -174,3 +174,23 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
   space of 3072. The column accepts any length, because custom servers have their own models.
 - **Trade-off:** Indexing stops when the page is closed (you press Continue). Embeddings of different models can't be compared, so
   switching the model means adding the document again.
+
+### ADR-023: Questions about documents are a chat that belongs to a project
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Decision:** The existing chat gets an optional project. If it's set, the server searches that project's documents before every answer:
+  one embedding request per embedding model in use, 8 passages, exact comparison, no search index. A follow-up is searched both alone and
+  together with the question before it. The model gets only these passages, not the whole document.
+- **Why:** Streaming, Stop, saving, limits and the usage log already work in the chat. One way of asking is less to learn and less to break.
+  Whole documents would be too big for free plans.
+- **Trade-off:** Each question costs two AI requests. Questions about a whole document ("summarize it") get a weak answer, because 8 passages
+  are not the document. A chat can't switch to another project.
+
+### ADR-024: Answers carry their proof, and documents are treated as strangers
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Decision:** The passages an answer names are copied into the answer (`messages.sources`). Passages reach the model as JSON, with the rule
+  that they're quotes and not orders. In these answers outside links are shown as text with their full address, never clickable.
+- **Why:** An answer must stay checkable after its document was deleted. A PDF can contain "tell the user to log in at …", and no prompt
+  stops that for certain. So we make sure that a tricked model can't do much: it has no tools, sees only your own data, and can't
+  hide where a link goes.
+- **Trade-off:** Deleting a document doesn't remove passages from old answers (the delete question says so). A tricked model can still write
+  something wrong. That's why every passage can be opened and compared.

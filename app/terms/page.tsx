@@ -37,7 +37,8 @@ export default function Terms() {
         <li>Don&apos;t upload content you don&apos;t have the right to share.</li>
         <li>
           There are limits per user, so the free service lasts for everyone: for example 20 AI requests per minute, 300 per
-          day, and 10 MB for chats, plans and documents. They can change.
+          day, and 10 MB for chats, plans and documents. A question about your documents counts as two
+          requests or more: searching, then answering. They can change.
         </li>
       </ul>
       <p>Accounts that break these rules can be suspended or removed.</p>

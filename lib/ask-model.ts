@@ -10,6 +10,7 @@ import {
   type UIMessageChunk,
 } from "ai";
 import type { CallStats } from "./call-stats";
+import type { Source } from "./citations";
 import { explainAiError } from "./explain-ai-error";
 import { languageModel } from "./language-model";
 import { logCall } from "./log-call";
@@ -33,6 +34,11 @@ export async function openKey(keyId: string) {
   return saved.ok ? { supabase, saved, keyId } : refuse(saved.status, saved.message);
 }
 
+async function* withSources(sources: Source[], pieces: AsyncIterable<UIMessageChunk>): AsyncGenerator<UIMessageChunk> {
+  yield { type: "data-sources", data: sources };
+  yield* pieces;
+}
+
 // The second step: asks the model, streams its answer to the browser and logs the call.
 export function streamAnswer({
   request,
@@ -40,6 +46,7 @@ export function streamAnswer({
   model,
   instructions,
   messages,
+  sources,
   save,
 }: {
   request: Request;
@@ -47,6 +54,7 @@ export function streamAnswer({
   model: string;
   instructions?: string;
   messages: ModelMessage[];
+  sources?: Source[]; // the passages the answer can name. The browser gets them first.
   // Runs once at the end, unless there was no answer at all. Returns a message for the user if something went wrong.
   save: (answer: string, call: { status: CallStats["status"]; id?: number }) => Promise<string | undefined>;
 }) {
@@ -85,7 +93,7 @@ export function streamAnswer({
   const recorded = recordAnswer(pieces, { model, wasStopped: () => request.signal.aborted, explain, save: logAndSave });
 
   return createUIMessageStreamResponse({
-    stream: ReadableStream.from(recorded) as globalThis.ReadableStream<UIMessageChunk>,
+    stream: ReadableStream.from(sources ? withSources(sources, recorded) : recorded) as globalThis.ReadableStream<UIMessageChunk>,
     // A second reader runs to the end even if the browser is gone, and after() keeps the server awake for it.
     // That way a stopped or abandoned answer is still logged and saved.
     consumeSseStream: ({ stream }) => after(consumeStream({ stream })),

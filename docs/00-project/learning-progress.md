@@ -15,7 +15,7 @@ Starting point (2026-12-21): new to JavaScript and React.
 | 6 | JSON, prompt design, structured output, checking AI answers, React `key`, refactoring | ⬜ |
 | 7 | Human-in-the-loop, React state, `useOptimistic`, database functions & triggers, race conditions, rate limiting | ⬜ |
 | 8 | Embeddings & vectors, chunking, files in the browser, web workers, slow work in small steps | ⬜ |
-| 9 | RAG, similarity search, citations | ⬜ |
+| 9 | RAG, similarity search, citations you can check, prompt injection, refactoring shared code | ⬜ |
 | 10 | Testing, security review, deployment & monitoring | ⬜ |
 
 ## Notes and questions

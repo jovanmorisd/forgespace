@@ -37,6 +37,25 @@ sequenceDiagram
     S-->>B: Stream answer
 ```
 
+## How a question about documents works
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant S as Next.js server
+    participant P as AI provider
+    participant D as Database
+    B->>S: "How often do I clean the filter?"
+    S->>P: turn the question into numbers (embedding)
+    S->>D: the 8 passages with the closest numbers?
+    D-->>S: passages with document name and page
+    S->>P: question + passages
+    P-->>S: "Once a month [2]."
+    S-->>B: answer, and passage 2 to check it
+```
+
+Details: `docs/phase-09-knowledge-hub-ask/design.md`.
+
 ## Data isolation (multi-tenancy)
 
 Every table holding user data has a `workspace_id`. Postgres **Row-Level Security (RLS)** adds an
@@ -59,6 +78,8 @@ erDiagram
     projects ||--o{ tasks : has
     plans |o--o{ tasks : "approved as"
     projects ||--o{ documents : has
+    projects |o--o{ chats : "questions about"
+    chats ||--o{ messages : has
     documents ||--o{ document_chunks : "split into"
 ```
 
@@ -68,7 +89,7 @@ erDiagram
 | `projects` | 3 ✅ | Name and description (see `docs/phase-03-workspaces-projects/design.md`) |
 | `api_keys` | 4 ✅ | Provider, **encrypted** key, last 4 characters for display, server address for custom servers (see `docs/phase-04-byok-key-vault/design.md`) |
 | `model_calls` | 5 ✅ | Every AI call: model, tokens, time, result (see `docs/phase-05-chat-and-usage/design.md`) |
-| `chats`, `messages` | 5 ✅ | Chat history |
+| `chats`, `messages` | 5 ✅, 9 ✅ | Chat history. A chat can belong to a project: then it's about that project's documents, and its answers keep the passages they name (see `docs/phase-09-knowledge-hub-ask/design.md`) |
 | `plans` | 6 ✅ | Every generated plan, as one JSON value (see `docs/phase-06-project-planner/design.md`) |
 | `tasks` | 7 ✅ | The tasks of an approved plan, for the board (see `docs/phase-07-edit-approve-board/design.md`) |
 | `private.ai_requests` | 7 ✅ | How many AI requests a user made this minute and today. Users can't reach it |
@@ -83,4 +104,6 @@ erDiagram
 4. **SSRF guard** on every request to an AI provider or a user's own server: public `https://` addresses only.
 5. **Input checking** with Zod on every Server Action and API route.
 6. **Per-user limits**: storage, number of rows, AI requests per minute and day. The database enforces them, so they can't be skipped.
-7. **Human approval** before AI output changes your data: a plan reaches the board only when you approve it.
+7. **Untrusted text stays text**: AI answers are shown without HTML and images. Answers about documents also have no clickable
+   outside links, because a document could trick the model into writing one.
+8. **Human approval** before AI output changes your data: a plan reaches the board only when you approve it.

@@ -63,7 +63,7 @@ export function DeleteProjectButton({ id, name }: { id: string; name: string }) 
     <form
       action={deleteProject}
       onSubmit={(e) => {
-        if (!confirm(`Delete "${name}" with its plans, board and documents? This can't be undone.`)) e.preventDefault();
+        if (!confirm(`Delete "${name}" with its plans, board, documents and the questions about them? This can't be undone.`)) e.preventDefault();
       }}
     >
       <input type="hidden" name="id" value={id} />

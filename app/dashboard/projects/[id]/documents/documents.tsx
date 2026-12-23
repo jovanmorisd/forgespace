@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { newChat } from "@/app/dashboard/chat/actions";
 import { button, input } from "@/components/form-styles";
 import { AnswerProblem, ModelPicker, useModelChoice, type KeyChoice } from "@/components/model-picker";
 import { readPdf } from "@/lib/read-pdf";
@@ -103,8 +104,16 @@ export function Documents({
     }
   }
 
+  const waitingIn = (doc: Document) => Math.min(left[doc.id] ?? doc.waiting, doc.waiting);
+
   return (
     <>
+      {documents.some((doc) => waitingIn(doc) < doc.pieces) && (
+        <form action={newChat} className="-mt-2">
+          <input type="hidden" name="project" value={projectId} />
+          <button type="submit" className={`${button} bg-foreground text-background`}>Ask your documents</button>
+        </form>
+      )}
       {lastKeyId ? (
         <AddForm keys={keys} lastKeyId={lastKeyId} lastModel={lastModel} isBusy={!!status} onSubmit={add} problem={problem} />
       ) : (
@@ -122,7 +131,7 @@ export function Documents({
       {documents.length ? (
         <ul className="flex flex-col gap-3">
           {documents.map((doc) => {
-            const waiting = Math.min(left[doc.id] ?? doc.waiting, doc.waiting);
+            const waiting = waitingIn(doc);
             return (
               <li key={doc.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/10 p-5 dark:border-white/15">
                 <div className="flex min-w-0 flex-col gap-1">
@@ -210,7 +219,7 @@ function DeleteDocumentButton({ id, name }: { id: string; name: string }) {
     <form
       action={deleteDocument}
       onSubmit={(e) => {
-        if (!confirm(`Delete "${name}" and its index? This can't be undone.`)) e.preventDefault();
+        if (!confirm(`Delete "${name}"? Answers you already have keep the passages they name. This can't be undone.`)) e.preventDefault();
       }}
     >
       <input type="hidden" name="id" value={id} />

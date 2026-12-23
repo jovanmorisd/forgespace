@@ -70,6 +70,7 @@ export const taskMove = z.object({ id: z.int().positive(), status: taskStatus })
 
 export const chatInput = z.object({
   chatId,
+  projectId: projectId.optional(), // for a new chat about a project's documents
   keyId,
   model,
   text: z.string("Write a message first.").trim().min(1, "Write a message first.").max(32_000, "That message is too long. The limit is 32,000 characters."),

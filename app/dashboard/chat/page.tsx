@@ -9,7 +9,7 @@ import { DeleteChatButton } from "./delete-chat";
 
 export const metadata: Metadata = { title: "Chat · ForgeSpace" };
 
-type ChatRow = { id: string; title: string; model: string; updated_at: string };
+type ChatRow = { id: string; title: string; model: string; updated_at: string; projects: { name: string } | null };
 
 export default function Chats() {
   return (
@@ -31,7 +31,7 @@ async function ChatList() {
   const { supabase } = await requireUser();
   const { data, error } = await supabase
     .from("chats")
-    .select("id, title, model, updated_at")
+    .select("id, title, model, updated_at, projects(name)")
     .order("updated_at", { ascending: false })
     .limit(100);
 
@@ -39,7 +39,7 @@ async function ChatList() {
     logDbError("chats: list", error);
     return <p role="alert" className="text-red-600 dark:text-red-400">Couldn&apos;t load your chats. Please refresh the page.</p>;
   }
-  const chats = data as ChatRow[];
+  const chats = data as unknown as ChatRow[];
   if (!chats.length) return <p className="text-zinc-600 dark:text-zinc-400">No chats yet. Start your first one with the button above.</p>;
 
   return (
@@ -50,7 +50,9 @@ async function ChatList() {
             <Link href={`/dashboard/chat/${chat.id}`} className="font-semibold break-words underline-offset-4 hover:underline">
               {chat.title}
             </Link>
-            <p className="text-sm break-all text-zinc-500">{chat.model} · {chat.updated_at.slice(0, 10)}</p>
+            <p className="text-sm break-words text-zinc-500">
+              {chat.projects && `Documents of ${chat.projects.name} · `}{chat.model} · {chat.updated_at.slice(0, 10)}
+            </p>
           </div>
           <DeleteChatButton id={chat.id} title={chat.title} />
         </li>

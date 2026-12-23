@@ -1,10 +1,6 @@
 import { refuse } from "@/lib/ask-model";
-import { embedPieces } from "@/lib/embed";
-import { explainAiError } from "@/lib/explain-ai-error";
+import { embedWithKey } from "@/lib/embed-with-key";
 import { explainDbError, logDbError } from "@/lib/log";
-import { logCall } from "@/lib/log-call";
-import { providers } from "@/lib/providers";
-import { unlockKey } from "@/lib/saved-keys";
 import { currentUser } from "@/lib/supabase/server";
 import { documentId } from "@/lib/validation";
 
@@ -36,38 +32,15 @@ export async function POST(request: Request) {
   if (!pieces!.length) return Response.json({ left: 0 });
   if (!doc.api_key_id) return refuse(400, "The key for this document was deleted. Delete the document and add it again with another key.");
 
-  const saved = await unlockKey(supabase, doc.api_key_id, { willSave: true });
-  if (!saved.ok) return refuse(saved.status, saved.message);
-  if (saved.provider === "anthropic") return refuse(400, "Anthropic has no embedding models. Add the document again with another key.");
-
-  const startedAt = Date.now();
-  let problem: { message: string; code: number | null } | undefined;
-  const { embeddings, tokens } = await embedPieces(
-    { ...saved, provider: saved.provider },
-    doc.model,
-    doc.name,
-    pieces!.map((piece) => piece.content),
-  ).catch((error) => {
-    problem = explainAiError(error, saved.baseUrl ? "The server" : providers[saved.provider], saved.key);
-    return { embeddings: undefined, tokens: null };
-  });
-  if (!embeddings) problem ??= { message: "This model's answer can't be used for searching. Add the document again with another model.", code: null };
-
-  await logCall(
-    supabase,
-    { ...saved, keyId: doc.api_key_id },
-    { model: doc.model, status: problem ? "failed" : "ok", input_tokens: tokens, output_tokens: null, first_token_ms: null, total_ms: Date.now() - startedAt },
-    problem?.code ?? null,
-  );
-  if (!embeddings) {
+  const result = await embedWithKey(supabase, doc.api_key_id, doc.model, pieces!.map((piece) => piece.content), doc.name);
+  if ("message" in result) {
     // "Retry-After" tells the browser that waiting helps. Free plans often allow only a little per minute.
-    if (problem!.code === 429) return new Response(problem!.message, { status: 429, headers: { "Retry-After": "60" } });
-    return refuse(502, problem!.message);
+    return new Response(result.message, { status: result.status, headers: result.isBusy ? { "Retry-After": "60" } : undefined });
   }
 
   const { data: left, error: saveError } = await supabase.rpc("save_embeddings", {
     of_document: id.data,
-    vectors: pieces!.map((piece, i) => ({ id: piece.id, embedding: embeddings[i] })),
+    vectors: pieces!.map((piece, i) => ({ id: piece.id, embedding: result.embeddings[i] })),
   });
   if (saveError) return refuse(500, explainDbError("index: save", saveError, "Couldn't save the index. Please try again."));
   return Response.json({ left });

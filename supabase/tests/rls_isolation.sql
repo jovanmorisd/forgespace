@@ -63,6 +63,10 @@ begin
        format('[{"id":%s,"embedding":[1,2,3]}]', current_setting('test.alice_piece'))::jsonb) <> 1 then
     raise exception 'FAIL: indexing does not count what is left';
   end if;
+  if (select string_agg(name || ' ' || page || ' ' || content, ',') from public.search_documents(current_setting('test.alice_project')::uuid, 'test-model', '[1,2,3]'))
+     is distinct from 'Alice secret.pdf 1 Alice secret text' then
+    raise exception 'FAIL: Alice cannot search her own document';
+  end if;
 
   -- Progress stays when a plan is approved again.
   update public.tasks set status = 'done';
@@ -189,6 +193,10 @@ begin
   perform public.save_embeddings(current_setting('test.alice_doc')::uuid,
     format('[{"id":%s,"embedding":[9,9,9]}]', current_setting('test.alice_piece')::bigint + 1)::jsonb); -- checked in step 6
 
+  if exists (select 1 from public.search_documents(current_setting('test.alice_project')::uuid, 'test-model', '[1,2,3]')) then
+    raise exception 'FAIL: Bob can search Alice''s documents';
+  end if;
+
   begin
     perform public.add_document(current_setting('test.alice_project')::uuid, 'x', 1, null, 'x', '[{"page":1,"content":"planted by Bob"}]');
     raise exception 'FAIL: Bob added a document to Alice''s project';
@@ -221,6 +229,12 @@ begin
     values (gen_random_uuid(), current_setting('test.alice_ws')::uuid, 'planted by Bob', 'x');
     raise exception 'FAIL: Bob added a chat to Alice''s workspace';
   exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.chats (id, workspace_id, project_id, title, model)
+    select gen_random_uuid(), workspace_id, current_setting('test.alice_project')::uuid, 'planted by Bob', 'x' from public.workspace_members;
+    raise exception 'FAIL: Bob attached a chat to Alice''s project';
+  exception when foreign_key_violation then null;
   end;
 
   begin
@@ -373,6 +387,7 @@ begin
   end;
   if has_function_privilege('public.add_document(uuid,text,int,uuid,text,jsonb)', 'execute') then raise exception 'FAIL: signed-out visitors can call add_document'; end if;
   if has_function_privilege('public.save_embeddings(uuid,jsonb)', 'execute') then raise exception 'FAIL: signed-out visitors can call save_embeddings'; end if;
+  if has_function_privilege('public.search_documents(uuid,text,extensions.halfvec)', 'execute') then raise exception 'FAIL: signed-out visitors can call search_documents'; end if;
   if has_function_privilege('public.approve_plan(bigint)', 'execute') then raise exception 'FAIL: signed-out visitors can call approve_plan'; end if;
   if has_function_privilege('public.count_ai_request(boolean)', 'execute') then raise exception 'FAIL: signed-out visitors can call count_ai_request'; end if;
   begin

@@ -2,7 +2,17 @@
 
 Newest first. One entry per phase or per notable change.
 
-## 2026-12-23: Phase 8, Knowledge Hub (upload)
+## 2026-12-23: Phase 9, Knowledge Hub (ask)
+- **Ask your documents**: a chat about one project's documents. Every answer names its passages like [2]. A click shows the passage with
+  document and page.
+- The question is turned into numbers by the same model as the documents, and the database finds the 8 closest passages (ADR-023).
+- Answers keep a copy of the passages they name. Text inside a PDF can't give the model a clickable link to show you (ADR-024).
+- A question about documents counts as two AI requests: one to search, one to answer.
+- Fixed: a chat whose first line had an emoji at exactly the 60th letter couldn't be saved. The title cut the emoji in half. (Since Phase 5.)
+- Migration `20261228000000_ask_documents.sql`. The isolation test now also attacks the search.
+- Privacy and Terms updated. Tests: 138 → 145. No new packages.
+
+## 2026-12-23: Phase 8, Knowledge Hub (upload) ✅
 - New page for every project: **Documents**. Add a PDF, and its text is split into pieces that remember their page.
 - The PDF is read in the user's browser and never sent to us (ADR-021). This replaces the planned Supabase Storage.
 - Each piece gets an embedding from the user's own key (Gemini, OpenAI or a compatible server). Indexing runs in small steps, waits when a

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { embedPieces } from "./embed";
+import { embedTexts } from "./embed";
 import { guardedFetch } from "./guarded-fetch";
 import type { Provider } from "./providers";
 
@@ -12,8 +12,8 @@ beforeEach(() => {
 });
 
 type Embedder = Exclude<Provider, "anthropic">;
-const ask = (provider: Embedder, baseUrl: string | null, model: string) =>
-  embedPieces({ provider, key: "secret", baseUrl }, model, "Manual.pdf", ["one", "two"]);
+const ask = (provider: Embedder, baseUrl: string | null, model: string, title: string | undefined = "Manual.pdf") =>
+  embedTexts({ provider, key: "secret", baseUrl }, model, ["one", "two"], title);
 const sent = () => {
   const [url, init] = fetchMock.mock.calls[0];
   return { url: String(url), headers: new Headers(init?.headers), body: JSON.parse(String(init?.body)) };
@@ -44,6 +44,16 @@ it("tells Google's models that these are documents, each in its own way", async 
   fetchMock.mockClear();
   await ask("google", null, "gemini-embedding-001");
   expect(sent().body.requests[1]).toMatchObject({ content: { parts: [{ text: "two" }] }, outputDimensionality: 768, taskType: "RETRIEVAL_DOCUMENT" });
+});
+
+it("tells Google's models that these are questions, each in its own way", async () => {
+  fetchMock.mockImplementation(async () => Response.json(googleAnswer));
+  await ask("google", null, "gemini-embedding-2", "");
+  expect(sent().body.requests[1]).toMatchObject({ content: { parts: [{ text: "task: question answering | query: two" }] }, outputDimensionality: 768 });
+
+  fetchMock.mockClear();
+  await ask("google", null, "gemini-embedding-001", "");
+  expect(sent().body.requests[1]).toMatchObject({ content: { parts: [{ text: "two" }] }, taskType: "QUESTION_ANSWERING" });
 });
 
 it("asks only models that can do it for fewer numbers", async () => {

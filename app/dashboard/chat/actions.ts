@@ -5,14 +5,15 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { logDbError } from "@/lib/log";
 import { requireUser } from "@/lib/supabase/server";
-import { chatId } from "@/lib/validation";
+import { chatId, projectId } from "@/lib/validation";
 
 // Every action calls requireUser() itself: Server Actions are public endpoints anyone can call.
 
 // A new chat only needs a fresh address. It's saved together with its first answer.
-export async function newChat() {
+export async function newChat(formData: FormData) {
   await requireUser();
-  redirect(`/dashboard/chat/${randomUUID()}`);
+  const project = projectId.safeParse(formData.get("project")); // only for questions about a project's documents
+  redirect(`/dashboard/chat/${randomUUID()}${project.success ? `?project=${project.data}` : ""}`);
 }
 
 export async function deleteChat(formData: FormData) {

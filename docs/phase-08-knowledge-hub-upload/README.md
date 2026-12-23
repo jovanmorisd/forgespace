@@ -71,7 +71,7 @@ Run the **same two files** again, **before** the push. Check the project name at
 - [x] Chat and planner give the same results as before
 - [x] Dev: migration, a real PDF with a real key (`gemini-embedding-001`)
 - [x] Prod: migration + isolation test
-- [ ] Live: add a PDF on https://forgespaceai.vercel.app
+- [x] Live: add a PDF on https://forgespaceai.vercel.app
 
 ## Files in this folder
 

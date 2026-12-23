@@ -42,8 +42,9 @@ export default function Privacy() {
           your browser reads it. Don&apos;t add documents with secrets or with personal data of other people.
         </li>
         <li>
-          <strong>Your chats</strong>: your questions, the answers, and which key and model you used last. They are
-          stored in readable form so we can show them to you again.
+          <strong>Your chats</strong>: your questions, the answers, and which key and model you used last. Answers about your
+          documents also keep a copy of the passages they name, so you can check them later. All of it is stored in readable
+          form so we can show it to you again.
         </li>
         <li>
           <strong>A usage log</strong>: for each AI call the provider, model, key used (not the key itself), time, speed,
@@ -57,9 +58,6 @@ export default function Privacy() {
           <strong>Your theme choice</strong> (light or dark) is saved only in your own browser and never sent to us.
         </li>
       </ul>
-      <p>
-        Features still being built (questions about your documents) will be added to this list, with details, before they launch.
-      </p>
 
       <h2>How we use it</h2>
       <p>
@@ -76,7 +74,9 @@ export default function Privacy() {
           <strong>AI providers you choose</strong>: when you connect or test a key, we send that key to its provider
           to check it. When you chat, your message and the earlier messages of that chat go to the provider whose key
           you picked. When you make a plan, the project&apos;s name and description and your notes go there. When
-          you add a document, its name and text go there. That provider&apos;s privacy policy applies. Some providers use what you send on free plans to
+          you add a document, its name and text go there. When you ask about your documents, your question and the one before
+          it go to the provider whose key the documents were added with (or, if you deleted that key, to the one you picked), to
+          search them. Then the question, the passages that fit best and the earlier messages go to the provider whose key you picked. That provider&apos;s privacy policy applies. Some providers use what you send on free plans to
           improve their products. We ask OpenAI not to keep a copy for later use.
         </li>
       </ul>
@@ -92,7 +92,8 @@ export default function Privacy() {
       <p>
         Use <strong>Delete my account</strong> at the bottom of your dashboard. It immediately and permanently
         deletes your account, your workspace, and all your projects, plans, tasks, documents, chats, AI keys and usage. You can
-        also delete single projects, plans, documents, chats and keys at any time. The usage log keeps about your newest 5,000 calls and is deleted
+        also delete single projects, plans, documents, chats and keys at any time. Deleting a project also deletes the questions about
+        its documents. If you delete only a document, answers that name it keep those passages until you delete the chat. The usage log keeps about your newest 5,000 calls and is deleted
         with your account. Deleting a
         key here doesn&apos;t switch it off at the provider: do that on the provider&apos;s website.
       </p>
