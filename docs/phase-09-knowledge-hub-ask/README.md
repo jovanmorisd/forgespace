@@ -68,9 +68,9 @@ Run the **same two files** again, **before** the push. Check the project name at
 - [x] In the browser: ask, open a passage, follow-up, Stop, refused answer, reload, deleted document, long names, phone width
 - [x] Production build: the same attacks, and a saved answer with its passages
 - [x] Chat, planner and indexing give the same results as before
-- [ ] Dev: migration + isolation test
-- [ ] Dev: a real question about a real PDF with a real key
-- [ ] Prod: migration + isolation test
+- [x] Dev: migration + isolation test
+- [x] Dev: a real question about a real PDF with a real key
+- [x] Prod: migration + isolation test
 - [ ] Live: ask a question on https://forgespaceai.vercel.app
 
 ## Files in this folder
