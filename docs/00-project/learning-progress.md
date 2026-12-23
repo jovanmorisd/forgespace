@@ -11,7 +11,7 @@ Starting point (2026-12-21): new to JavaScript and React.
 | 2 | OAuth, sessions & cookies, environment variables, React components | ⬜ |
 | 3 | SQL tables & relations, Row-Level Security, multi-tenancy, forms in React | ⬜ |
 | 4 | Encryption (AES-GCM), secrets handling, HTTP status codes, SSRF, Promises, custom hooks | ⬜ |
-| 5 | How LLM APIs work, tokens, streaming, async/await, logging | ⬜ |
+| 5 | How language models work, tokens, streaming, generators, untrusted answers, logging | ⬜ |
 | 6 | Prompt design, structured output, JSON schemas | ⬜ |
 | 7 | Human-in-the-loop, React state, rate limiting | ⬜ |
 | 8 | Embeddings, vectors, chunking, file uploads | ⬜ |

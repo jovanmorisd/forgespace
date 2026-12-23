@@ -11,6 +11,7 @@ Read `docs/00-project/project-plan.md` and `docs/00-project/decisions.md` before
 - **Data isolation.** Every user-data table has `workspace_id` and Row-Level Security that checks `workspace_members`.
 - **Validate input** at every Server Action and API route (Zod).
 - **Guard outgoing requests.** Anything that calls an AI provider or an address a user typed goes through `lib/guarded-fetch.ts`.
+- **AI answers are untrusted text.** Show them only through `components/markdown.tsx`: no HTML, no images. Never log prompts or answers.
 
 ## Every phase ends with
 1. `npm run lint` and `npm run build` pass, and the phase's tests pass.

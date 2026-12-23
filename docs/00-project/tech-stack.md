@@ -33,6 +33,12 @@ and written here.
 | zod | 4.6.7 | Phase 3 |
 | vitest (dev) | 5.1.2 | Phase 3 |
 | @types/node (dev) | 24.x (matches Node 24) | Phase 3 |
+| ai | 7.1.7 | Phase 5 |
+| @ai-sdk/react | 4.0.203 | Phase 5 |
+| @ai-sdk/openai, anthropic, google, openai-compatible | 4.0.136, 4.0.121, 4.0.141, 3.0.106 | Phase 5 |
+| markdown-to-jsx | 9.12.0 | Phase 5 |
+
+New packages are installed only when that version has been public for at least a week, so a bad release has had time to be noticed.
 
 Phase 4 added no packages: encryption (`node:crypto`) and the SSRF guard (`node:https`, `node:net`) come with Node.js.
 

@@ -42,6 +42,20 @@ export const keyInput = z.discriminatedUnion(
   "Choose a provider.",
 );
 
-export const keyId = z.uuid("That key doesn't exist.");
+export const keyId = z.uuid("Choose a key first.");
+
+export const chatId = z.uuid("That chat doesn't exist.");
+
+export const chatInput = z.object({
+  chatId,
+  keyId,
+  model: z
+    .string("Choose a model first.")
+    .trim()
+    .min(1, "Choose a model first.")
+    .max(200, "That model name is too long.")
+    .regex(/^[!-~]+$/, "Model names have no spaces. Choose one from the list."),
+  text: z.string("Write a message first.").trim().min(1, "Write a message first.").max(32_000, "That message is too long. The limit is 32,000 characters."),
+});
 
 export const deleteConfirmation = z.literal("DELETE", 'Type DELETE in capital letters to confirm.');

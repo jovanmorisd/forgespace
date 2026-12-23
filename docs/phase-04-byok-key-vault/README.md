@@ -80,7 +80,7 @@ Run the **same two files** again. Check the project name at the top of the page 
 - [x] The key never appears in the database, the logs, the page or the files browsers download
 - [x] Dev: migration + isolation test, and a real key works on your computer (FreeLLMAPI)
 - [x] Prod: migration + isolation test, secret in Vercel
-- [ ] Live: a real key works on https://forgespaceai.vercel.app/dashboard/keys
+- [x] Live: a real key works on https://forgespaceai.vercel.app/dashboard/keys
 
 ## Files in this folder
 

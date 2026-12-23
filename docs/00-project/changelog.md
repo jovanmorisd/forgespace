@@ -2,6 +2,15 @@
 
 Newest first. One entry per phase or per notable change.
 
+## 2026-12-23: Phase 5, AI chat and usage log (built, setup pending)
+- Chat with any connected key: model picker, answers word by word, Stop, saved chats, delete.
+- Usage page: every call with model, result, tokens, time to first word, total time and speed.
+- Migration `20261224000000_chat_and_usage.sql`; the isolation test now also attacks chats, messages and usage.
+- History comes from the database, never from the browser (ADR-015). Answers are shown as untrusted text (ADR-016).
+- Switched off SDK defaults that cost money or privacy: silent retries, OpenAI's stored copies, conversations in our logs.
+- The guard refuses more than 10 MB per answer. `vercel.json`: Stop reaches the provider.
+- Privacy page updated for chats and usage. Tests: 77 → 111.
+
 ## 2026-12-23: Phase 4, BYOK key vault
 - New page `/dashboard/keys`: connect, test and delete AI keys for Gemini, OpenAI, Anthropic or any OpenAI-compatible
   server. Includes a "get a free key" guide.

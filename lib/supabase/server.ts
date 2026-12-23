@@ -30,18 +30,24 @@ export async function createClient() {
   );
 }
 
-// Every signed-in page and Server Action starts here. Visitors who aren't signed in are sent to the home page.
-export async function requireUser() {
+export type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+// Who is asking? Null when nobody is signed in.
+export async function currentUser() {
   await io(); // Supabase looks at the clock, so Next.js must never run the rest ahead of time
   const supabase = await createClient();
   // getClaims() checks the login token's signature. Never trust getSession() on the server.
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) redirect("/");
-  return { supabase, claims: data.claims };
+  return data?.claims ? { supabase, claims: data.claims } : null;
+}
+
+// Every signed-in page and Server Action starts here. Visitors who aren't signed in are sent to the home page.
+export async function requireUser() {
+  return (await currentUser()) ?? redirect("/");
 }
 
 // RLS only returns the caller's own memberships, so this is always their workspace.
-export async function getWorkspaceId(supabase: Awaited<ReturnType<typeof createClient>>) {
+export async function getWorkspaceId(supabase: Supabase) {
   const { data, error } = await supabase.from("workspace_members").select("workspace_id").limit(1).maybeSingle();
   if (error) logDbError("read workspace", error);
   return data?.workspace_id as string | undefined;

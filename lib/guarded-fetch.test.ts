@@ -7,11 +7,19 @@ import { BlockedAddressError, guardedFetch, isAllowed, isPublicAddress } from ".
 // A small server on this computer. It notes every connection and page, so "blocked" really means "never touched".
 let connections = 0;
 let pages: string[] = [];
+let endlessClosed = false;
 const server = http.createServer(async (request, response) => {
   pages.push(request.url!);
   if (request.url === "/redirect") return response.writeHead(302, { location: "/secret" }).end();
   if (request.url === "/slow") return; // never answers
   if (request.url === "/weird") return void request.socket.end("HTTP/1.1 999 Weird\r\ncontent-length: 0\r\n\r\n");
+  if (request.url === "/endless") {
+    const more = () => {
+      while (!response.destroyed && response.write(Buffer.alloc(100_000)));
+    };
+    response.on("drain", more).on("close", () => (endlessClosed = true));
+    return more();
+  }
   if (request.url === "/stream") {
     response.write("one ");
     return void setTimeout(() => response.end("two"), 20);
@@ -145,6 +153,19 @@ describe("while developing on your own computer", () => {
 
   it("gives up when time runs out", async () => {
     await expect(guardedFetch(`http://localhost:${port}/slow`, { signal: AbortSignal.timeout(50) })).rejects.toThrow();
+  });
+
+  it("hangs up on a server that never stops sending", async () => {
+    const response = await guardedFetch(`http://localhost:${port}/endless`);
+    await expect(response.text()).rejects.toThrow("too much data");
+    await vi.waitFor(() => expect(endlessClosed).toBe(true));
+  });
+
+  it("closes the connection when we stop reading", async () => {
+    endlessClosed = false;
+    const response = await guardedFetch(`http://localhost:${port}/endless`);
+    await response.body?.cancel();
+    await vi.waitFor(() => expect(endlessClosed).toBe(true));
   });
 
   it("turns a nonsense answer into an ordinary error", async () => {

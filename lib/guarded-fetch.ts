@@ -84,6 +84,20 @@ const publicLookup: LookupFunction = (hostname, options, callback) =>
     else callback(null, found[0].address, found[0].family);
   });
 
+// No server may send more than this in one answer. An endless one would fill up our server's memory.
+const MAX_ANSWER_BYTES = 10_000_000;
+
+function stopWhenTooBig() {
+  let received = 0;
+  return new TransformStream<Uint8Array, Uint8Array>({
+    transform(piece, controller) {
+      received += piece.byteLength;
+      if (received > MAX_ANSWER_BYTES) throw new Error("The server sent too much data");
+      controller.enqueue(piece);
+    },
+  });
+}
+
 // Works like fetch(), but only reaches public https:// servers and never follows redirects.
 export async function guardedFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const request = new Request(input, init);
@@ -104,7 +118,7 @@ export async function guardedFetch(input: RequestInfo | URL, init?: RequestInit)
       .end(body);
   });
 
-  return new Response(Readable.toWeb(answer) as ReadableStream, {
+  return new Response((Readable.toWeb(answer) as ReadableStream).pipeThrough(stopWhenTooBig()), {
     status: answer.statusCode,
     headers: answer.headers as Record<string, string>,
   });

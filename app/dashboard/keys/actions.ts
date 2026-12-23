@@ -2,8 +2,9 @@
 
 import { refresh } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { decrypt, encrypt } from "@/lib/crypto";
+import { encrypt } from "@/lib/crypto";
 import { logDbError } from "@/lib/log";
+import { unlockKey } from "@/lib/saved-keys";
 import { getWorkspaceId, requireUser } from "@/lib/supabase/server";
 import { testKey } from "@/lib/test-key";
 import { keyId, keyInput } from "@/lib/validation";
@@ -52,31 +53,12 @@ export async function addKey(formData: FormData): Promise<ActionResult> {
 }
 
 export async function testSavedKey(_prev: ActionResult | undefined, formData: FormData): Promise<ActionResult> {
-  const gone = { ok: false, message: "This key isn't saved anymore. Refresh the page." };
   const id = keyId.safeParse(formData.get("id"));
-  if (!id.success) return gone;
+  if (!id.success) return { ok: false, message: "This key isn't saved anymore. Refresh the page." };
 
   const { supabase } = await requireUser();
-  const { data: saved, error } = await supabase
-    .from("api_keys")
-    .select("workspace_id, provider, base_url, encrypted_key")
-    .eq("id", id.data)
-    .maybeSingle();
-  if (error) {
-    logDbError("testSavedKey", error);
-    return { ok: false, message: "Couldn't load the key. Please try again." };
-  }
-  if (!saved) return gone;
-
-  let key: string;
-  try {
-    key = decrypt(saved.encrypted_key, [saved.workspace_id, saved.provider, saved.base_url]);
-  } catch (error) {
-    // The row was changed, or it was locked with a different KEY_ENCRYPTION_SECRET.
-    console.error("[keys] can't decrypt:", (error as Error).message);
-    return { ok: false, message: "This key can't be unlocked anymore. Delete it and add it again." };
-  }
-  return testKey(saved.provider, key, saved.base_url);
+  const saved = await unlockKey(supabase, id.data);
+  return saved.ok ? testKey(saved.provider, saved.key, saved.baseUrl) : saved;
 }
 
 export async function deleteKey(formData: FormData) {

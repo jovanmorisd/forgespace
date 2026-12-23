@@ -33,12 +33,20 @@ export default function Privacy() {
           never shown again, and are only used for requests you ask for.
         </li>
         <li>
+          <strong>Your chats</strong>: your questions, the answers, and which key and model you used last. They are
+          stored in readable form so we can show them to you again.
+        </li>
+        <li>
+          <strong>A usage log</strong>: for each AI call the provider, model, time, speed, number of tokens and whether it
+          worked. Your questions and answers aren&apos;t part of this log.
+        </li>
+        <li>
           <strong>Your theme choice</strong> (light or dark) is saved only in your own browser and never sent to us.
         </li>
       </ul>
       <p>
-        Features still being built (chats, uploaded documents and AI usage records) will be added to this list, with
-        details, before they launch.
+        Features still being built (AI project plans and uploaded documents) will be added to this list, with details,
+        before they launch.
       </p>
 
       <h2>How we use it</h2>
@@ -54,8 +62,9 @@ export default function Privacy() {
         <li><strong>Vercel</strong>: hosts the website.</li>
         <li>
           <strong>AI providers you choose</strong>: when you connect or test a key, we send that key to its provider
-          to check it. In upcoming AI features your requests will go to the provider you connected, using your own
-          key, under that provider&apos;s privacy policy.
+          to check it. When you chat, your message and the earlier messages of that chat go to the provider whose key
+          you picked, under that provider&apos;s privacy policy. Some providers use what you send on free plans to
+          improve their products. We ask OpenAI not to keep a copy of your chats for later use.
         </li>
       </ul>
 
@@ -69,8 +78,8 @@ export default function Privacy() {
       <h2>Deleting your data</h2>
       <p>
         Use <strong>Delete my account</strong> at the bottom of your dashboard. It immediately and permanently
-        deletes your account, your workspace, all your projects and all your AI keys. You can also delete single
-        projects and keys at any time. Deleting a key here doesn&apos;t switch it off at the provider: do that on the
+        deletes your account, your workspace, and all your projects, chats, AI keys and usage. You can also delete single
+        projects, chats and keys at any time. The usage log stays until you delete your account. Deleting a key here doesn&apos;t switch it off at the provider: do that on the
         provider&apos;s website.
       </p>
 

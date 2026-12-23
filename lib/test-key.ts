@@ -1,14 +1,8 @@
 import "server-only";
 import type { ActionResult } from "./action-result";
 import { BlockedAddressError, guardedFetch } from "./guarded-fetch";
+import { apiAddress, keyHeaders } from "./provider-api";
 import { providers, type Provider } from "./providers";
-
-// Keys travel in headers, never in the URL, because URLs end up in logs.
-function keyHeaders(provider: Provider, key: string): Record<string, string> {
-  if (provider === "google") return { "x-goog-api-key": key };
-  if (provider === "anthropic") return { "x-api-key": key, "anthropic-version": "2023-06-01" };
-  return { authorization: `Bearer ${key}` };
-}
 
 async function ask(url: string, headers?: Record<string, string>) {
   const response = await guardedFetch(url, { headers, signal: AbortSignal.timeout(10_000) });
@@ -20,12 +14,7 @@ async function ask(url: string, headers?: Record<string, string>) {
 // Asks the provider for its list of models. That's free everywhere, so testing a key never costs the user anything.
 export async function testKey(provider: Provider, key: string, baseUrl: string | null): Promise<ActionResult> {
   const name = baseUrl ? "The server" : providers[provider];
-  const api = {
-    google: "https://generativelanguage.googleapis.com/v1beta",
-    openai: "https://api.openai.com/v1",
-    anthropic: "https://api.anthropic.com/v1",
-    "openai-compatible": baseUrl,
-  }[provider];
+  const api = apiAddress(provider, baseUrl);
 
   try {
     const { status, listedModels } = await ask(`${api}/models`, keyHeaders(provider, key));

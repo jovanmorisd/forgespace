@@ -53,7 +53,7 @@ export function DeleteAccountForm() {
     <form action={action} className="flex flex-col gap-3 rounded-2xl border border-red-500/40 p-5">
       <h2 className="font-semibold text-red-600 dark:text-red-400">Delete my account</h2>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Permanently deletes your account, your workspace, all your projects and AI keys. This can&apos;t be undone.
+        Permanently deletes your account, your workspace, and all your projects, chats and AI keys. This can&apos;t be undone.
       </p>
       <label className="flex flex-col gap-1 text-sm">
         Type DELETE to confirm

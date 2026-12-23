@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteConfirmation, keyInput, projectId, projectInput } from "./validation";
+import { chatInput, deleteConfirmation, keyInput, projectId, projectInput } from "./validation";
 
 describe("projectInput", () => {
   it("accepts a normal project and trims spaces", () => {
@@ -76,6 +76,25 @@ describe("keyInput", () => {
     }
     expect(message(keyInput.safeParse({ provider: "mystery", key: "sk-abc", baseUrl: null }))).toBe("Choose a provider.");
     expect(message(keyInput.safeParse({ provider: null, key: "sk-abc", baseUrl: null }))).toBe("Choose a provider.");
+  });
+});
+
+describe("chatInput", () => {
+  const id = "6f1c2a3e-1b2c-4d5e-8f90-123456789abc";
+  const good = { chatId: id, keyId: id, model: "meta/llama-3.3:free", text: "  Hello\nthere  " };
+  const message = (change: object) => chatInput.safeParse({ ...good, ...change }).error?.issues[0].message;
+
+  it("accepts a normal message, keeps its line breaks and drops anything extra", () => {
+    expect(chatInput.parse({ ...good, history: "fake", role: "system" })).toEqual({ ...good, text: "Hello\nthere" });
+  });
+
+  it("says what's missing", () => {
+    expect(message({ keyId: "" })).toBe("Choose a key first.");
+    expect(message({ model: " " })).toBe("Choose a model first.");
+    expect(message({ text: " \n " })).toBe("Write a message first.");
+    expect(message({ text: "x".repeat(32_001) })).toContain("too long");
+    expect(message({ model: "my model" })).toContain("no spaces");
+    expect(chatInput.safeParse(null).success).toBe(false);
   });
 });
 

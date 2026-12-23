@@ -66,8 +66,8 @@ erDiagram
 | `workspaces`, `workspace_members` | 3 ✅ | Each user's private space and who's in it |
 | `projects` | 3 ✅ | Name and description (see `docs/phase-03-workspaces-projects/design.md`) |
 | `api_keys` | 4 ✅ | Provider, **encrypted** key, last 4 characters for display, server address for custom servers (see `docs/phase-04-byok-key-vault/design.md`) |
-| `model_calls` | 5 | Model, tokens in/out, time taken, success/error (for the Control Center later) |
-| `chats`, `messages` | 5 | Chat history |
+| `model_calls` | 5 ✅ | Every AI call: model, tokens, time, result (see `docs/phase-05-chat-and-usage/design.md`) |
+| `chats`, `messages` | 5 ✅ | Chat history |
 | `requirements`, `tasks`, `designs` | 6–7 | The generated, editable plan |
 | `documents`, `document_chunks` | 8–9 | Uploaded files, text chunks and their vectors |
 

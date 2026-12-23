@@ -108,3 +108,18 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
 - **Why:** Checking the name first and connecting later leaves a gap (DNS rebinding). The usual package for this
   (`undici`) would be one more thing to keep patched; Node's own modules are updated by Vercel.
 - **Trade-off:** About 100 lines of security code that we maintain and test ourselves.
+
+### ADR-015: Chat history comes from the database, and question and answer are saved together
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Decision:** The browser sends only the new message. The server loads the last 40 messages itself, and saves question and
+  answer in one step when the answer ends, however it ends. Every call is logged in `model_calls`, which nobody can change.
+- **Why:** A history sent by the browser could be faked. Saving in pairs means a chat never contains a question without an answer.
+- **Trade-off:** If our server crashes in the middle of an answer, that question and answer are lost. Very long chats forget their beginning.
+
+### ADR-016: AI answers are untrusted; one small Markdown package
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Decision:** Answers are formatted with `markdown-to-jsx` (one package, no dependencies), with HTML switched off and images
+  replaced by their description.
+- **Why:** A tricked model could run code or leak a chat through an image address. The better-known `react-markdown` would have
+  added 78 packages to keep an eye on.
+- **Trade-off:** Answers can't show pictures.
