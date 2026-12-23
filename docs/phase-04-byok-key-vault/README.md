@@ -38,7 +38,8 @@ In the Supabase **SQL Editor**, one after the other:
 ### Step B: Try it on your computer
 Your `.env.local` already has a secret called `KEY_ENCRYPTION_SECRET` (made for you, never shown). Restart
 `npm run dev` so it's picked up, then open http://localhost:3000/dashboard/keys and connect:
-- your FreeLLMAPI: provider "OpenAI-compatible server", address `http://localhost:3001/v1`, key `freellmapi-…`, or
+- your FreeLLMAPI: provider "OpenAI-compatible server", address `http://localhost:31415/v1`, key `freellmapi-…`
+  (31415 is the Windows app's port; the version started from a terminal uses 3001), or
 - a free Gemini key from https://aistudio.google.com/apikey
 
 ### Step C: Prod database (`forgespace-prod`)
@@ -66,6 +67,7 @@ Run the **same two files** again. Check the project name at the top of the page 
 | "ForgeSpace can't store keys right now" | `KEY_ENCRYPTION_SECRET` is missing or wrong | Step D, then redeploy. The log line starts with `[keys] can't encrypt` |
 | "This key can't be unlocked anymore" | The secret changed, or the row was edited | Delete the key and add it again |
 | "Use a public address that starts with https://" | The live site can't reach your own computer | Use ForgeSpace on your computer, or give the server a public address (a tunnel) |
+| "Couldn't reach http://localhost:…" | Nothing is listening on that port: the server is off, or uses another port | Start it, and check the port in its window. This happened to us: FreeLLMAPI was on 31415, not 3001 |
 | "No OpenAI-compatible API answered there" | Wrong address | It usually ends in `/v1` |
 
 ## Checklist: Phase 4 is done when
@@ -76,8 +78,8 @@ Run the **same two files** again. Check the project name at the top of the page 
       signed out, secret missing, table missing, phone size
 - [x] The live-site guard refuses localhost, private addresses and public names that point at them
 - [x] The key never appears in the database, the logs, the page or the files browsers download
-- [ ] Dev: migration + isolation test, and a real key works on your computer
-- [ ] Prod: migration + isolation test, secret in Vercel
+- [x] Dev: migration + isolation test, and a real key works on your computer (FreeLLMAPI)
+- [x] Prod: migration + isolation test, secret in Vercel
 - [ ] Live: a real key works on https://forgespaceai.vercel.app/dashboard/keys
 
 ## Files in this folder

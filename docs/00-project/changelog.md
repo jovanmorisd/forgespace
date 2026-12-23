@@ -2,7 +2,7 @@
 
 Newest first. One entry per phase or per notable change.
 
-## 2026-12-23: Phase 4, BYOK key vault (built, setup pending)
+## 2026-12-23: Phase 4, BYOK key vault
 - New page `/dashboard/keys`: connect, test and delete AI keys for Gemini, OpenAI, Anthropic or any OpenAI-compatible
   server. Includes a "get a free key" guide.
 - Keys are encrypted with AES-256-GCM and tied to their workspace, provider and address (ADR-013).
