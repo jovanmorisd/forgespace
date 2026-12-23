@@ -2,7 +2,7 @@
 
 Newest first. One entry per phase or per notable change.
 
-## 2026-12-23: Phase 5, AI chat and usage log (built, setup pending)
+## 2026-12-23: Phase 5, AI chat and usage log
 - Chat with any connected key: model picker, answers word by word, Stop, saved chats, delete.
 - Usage page: every call with model, result, tokens, time to first word, total time and speed.
 - Migration `20261224000000_chat_and_usage.sql`; the isolation test now also attacks chats, messages and usage.

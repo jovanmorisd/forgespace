@@ -57,8 +57,8 @@ Run the **same two files** again. Check the project name at the top of the page 
 - [x] Tried against a misbehaving AI server: limits, wrong key, empty answers, broken connections, endless answers, Stop
 - [x] Real providers answered a fake key as expected, in the production build
 - [x] A hostile answer (hidden image, script, `javascript:` link) does nothing
-- [ ] Dev: migration + isolation test, a real chat with FreeLLMAPI
-- [ ] Prod: migration + isolation test
+- [x] Dev: migration + isolation test, a real chat with FreeLLMAPI
+- [x] Prod: migration + isolation test
 - [ ] Live: a real chat on https://forgespaceai.vercel.app/dashboard/chat
 
 ## Files in this folder
