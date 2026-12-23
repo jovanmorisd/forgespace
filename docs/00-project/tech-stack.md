@@ -34,6 +34,14 @@ and written here.
 | vitest (dev) | 5.1.2 | Phase 3 |
 | @types/node (dev) | 24.x (matches Node 24) | Phase 3 |
 
+Phase 4 added no packages: encryption (`node:crypto`) and the SSRF guard (`node:https`, `node:net`) come with Node.js.
+
+## Secrets
+
+| Name | Where | Notes |
+|---|---|---|
+| `KEY_ENCRYPTION_SECRET` | `.env.local` and Vercel (two different values) | Unlocks users' AI keys. Lost = every saved key must be added again |
+
 ## Database changes
 
 SQL migrations live in `supabase/migrations/` and are pasted into the Supabase SQL Editor, once per project

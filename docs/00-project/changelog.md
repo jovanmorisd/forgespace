@@ -2,6 +2,18 @@
 
 Newest first. One entry per phase or per notable change.
 
+## 2026-12-23: Phase 4, BYOK key vault (built, setup pending)
+- New page `/dashboard/keys`: connect, test and delete AI keys for Gemini, OpenAI, Anthropic or any OpenAI-compatible
+  server. Includes a "get a free key" guide.
+- Keys are encrypted with AES-256-GCM and tied to their workspace, provider and address (ADR-013).
+- SSRF guard for all outgoing AI requests, built on Node's own modules (ADR-014). No new packages.
+- Migration `20261223000000_api_keys.sql`; the isolation test now attacks saved keys too.
+- New secret `KEY_ENCRYPTION_SECRET`: one in `.env.local`, a different one in Vercel.
+- Shared page frame with a menu, one shared login check (`requireUser`) and one form helper.
+- Fixed older problems: forms lost their text when saving failed; a project list that couldn't load said "No projects
+  yet"; a Next.js clock warning on signed-in pages; an error page when submitting a form after signing out elsewhere.
+- Privacy page updated for AI keys. Tests: 7 → 77.
+
 ## 2026-12-21: Phase 3, workspaces & projects ✅
 - Live. The first deploy showed "workspace wasn't found" because the migration had only been run on dev;
   after running it on prod, everything worked. Added `lib/log.ts` so database errors appear in Vercel → Logs.

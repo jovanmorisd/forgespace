@@ -65,7 +65,7 @@ erDiagram
 |---|---|---|
 | `workspaces`, `workspace_members` | 3 ✅ | Each user's private space and who's in it |
 | `projects` | 3 ✅ | Name and description (see `docs/phase-03-workspaces-projects/design.md`) |
-| `api_keys` | 4 | Provider name, **encrypted** key, last 4 characters for display, optional base URL (OpenAI-compatible) |
+| `api_keys` | 4 ✅ | Provider, **encrypted** key, last 4 characters for display, server address for custom servers (see `docs/phase-04-byok-key-vault/design.md`) |
 | `model_calls` | 5 | Model, tokens in/out, time taken, success/error (for the Control Center later) |
 | `chats`, `messages` | 5 | Chat history |
 | `requirements`, `tasks`, `designs` | 6–7 | The generated, editable plan |
@@ -75,7 +75,9 @@ erDiagram
 
 1. **Google sign-in** (Supabase Auth): we never handle passwords.
 2. **RLS** on every table: the database enforces data isolation.
-3. **Encrypted keys**: AES-256-GCM. The master secret lives only in Vercel environment variables.
-4. **Input checking** with Zod on every API route.
-5. **Per-user limits**: storage, project count, requests per minute.
-6. **Human approval** before AI output changes your data (Phase 7 onward).
+3. **Encrypted keys**: AES-256-GCM, tied to workspace, provider and address. The master secret lives only in Vercel
+   environment variables.
+4. **SSRF guard** on every request to an AI provider or a user's own server: public `https://` addresses only.
+5. **Input checking** with Zod on every Server Action and API route.
+6. **Per-user limits**: storage, project count, requests per minute (Phase 7).
+7. **Human approval** before AI output changes your data (Phase 7 onward).

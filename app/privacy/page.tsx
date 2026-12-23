@@ -7,7 +7,7 @@ const contact = "https://github.com/jovanmorisd/forgespace/issues";
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="21 December 2026">
+    <LegalPage title="Privacy Policy" updated="23 December 2026">
       <p>
         ForgeSpace is a free, non-commercial project run by an independent developer. This page explains what
         we store about you, why, and how to remove it. We update it before any new feature starts storing new
@@ -28,12 +28,17 @@ export default function Privacy() {
           up, and the project names and descriptions you type in.
         </li>
         <li>
+          <strong>AI keys you connect</strong>: the provider, the key itself in encrypted form, its last four
+          characters so you can recognize it, and the server address if you use your own server. Saved keys are
+          never shown again, and are only used for requests you ask for.
+        </li>
+        <li>
           <strong>Your theme choice</strong> (light or dark) is saved only in your own browser and never sent to us.
         </li>
       </ul>
       <p>
-        Features still being built (uploaded documents, AI keys and AI usage records) will be added to this list,
-        with details, before they launch. AI keys will always be stored encrypted.
+        Features still being built (chats, uploaded documents and AI usage records) will be added to this list, with
+        details, before they launch.
       </p>
 
       <h2>How we use it</h2>
@@ -48,21 +53,25 @@ export default function Privacy() {
         <li><strong>Supabase</strong>: our database and login service; stores your account data.</li>
         <li><strong>Vercel</strong>: hosts the website.</li>
         <li>
-          <strong>AI providers you choose</strong> (in future features): when you use an AI feature, your request
-          goes to the provider you connected, using your own key, under that provider&apos;s privacy policy.
+          <strong>AI providers you choose</strong>: when you connect or test a key, we send that key to its provider
+          to check it. In upcoming AI features your requests will go to the provider you connected, using your own
+          key, under that provider&apos;s privacy policy.
         </li>
       </ul>
 
       <h2>Keeping it safe</h2>
       <p>
         Everything travels over HTTPS. Your data is separated from other users&apos; data at the database level, so
-        one user can never read another user&apos;s data.
+        one user can never read another user&apos;s data. AI keys are encrypted before they reach the database, and the
+        secret that unlocks them is kept somewhere else.
       </p>
 
       <h2>Deleting your data</h2>
       <p>
         Use <strong>Delete my account</strong> at the bottom of your dashboard. It immediately and permanently
-        deletes your account, your workspace and all your projects. You can also delete single projects at any time.
+        deletes your account, your workspace, all your projects and all your AI keys. You can also delete single
+        projects and keys at any time. Deleting a key here doesn&apos;t switch it off at the provider: do that on the
+        provider&apos;s website.
       </p>
 
       <h2>Children</h2>

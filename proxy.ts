@@ -26,7 +26,9 @@ export async function proxy(request: NextRequest) {
   // Supabase docs: no code between creating the client and getClaims(), or users get logged out at random.
   const { data } = await supabase.auth.getClaims();
 
-  if (!data?.claims) {
+  // Form submissions pass: their Server Action checks the login itself (requireUser) and answers in the way the
+  // waiting form understands. A redirect from here would show the user an error page instead.
+  if (!data?.claims && request.method !== "POST") {
     const home = request.nextUrl.clone();
     home.pathname = "/";
     home.search = "";

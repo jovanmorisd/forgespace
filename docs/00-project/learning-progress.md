@@ -10,7 +10,7 @@ Starting point (2026-12-21): new to JavaScript and React.
 | 1 | How websites work, JavaScript basics, TypeScript types, Node/npm, Git, deploying | ⬜ |
 | 2 | OAuth, sessions & cookies, environment variables, React components | ⬜ |
 | 3 | SQL tables & relations, Row-Level Security, multi-tenancy, forms in React | ⬜ |
-| 4 | Encryption (AES-GCM), secrets handling, API routes, input checking with Zod | ⬜ |
+| 4 | Encryption (AES-GCM), secrets handling, HTTP status codes, SSRF, Promises, custom hooks | ⬜ |
 | 5 | How LLM APIs work, tokens, streaming, async/await, logging | ⬜ |
 | 6 | Prompt design, structured output, JSON schemas | ⬜ |
 | 7 | Human-in-the-loop, React state, rate limiting | ⬜ |

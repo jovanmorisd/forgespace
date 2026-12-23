@@ -1,0 +1,24 @@
+import { useState, useTransition, type SubmitEvent } from "react";
+import type { ActionResult } from "./action-result";
+
+// Sends a form to a Server Action, and empties the form only when it worked.
+// A plain <form action={...}> is emptied by React even after a problem. Then the user's text is lost, and a key form
+// would jump back to the first provider, so the next try could send the key to the wrong company.
+export function useFormAction(action: (data: FormData) => Promise<ActionResult>) {
+  const [result, setResult] = useState<ActionResult>();
+  const [pending, startTransition] = useTransition();
+
+  function onSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    startTransition(async () => {
+      const result = await action(new FormData(form));
+      startTransition(() => setResult(result)); // after an "await", React needs to be told again
+      if (result.ok) form.reset();
+    });
+  }
+
+  // "post" is a safety net: if someone submits before this code has loaded, the browser sends the form by itself.
+  // Its default way (GET) would put everything typed, even an API key, into the page's address.
+  return { result, pending, formProps: { method: "post", onSubmit } as const };
+}

@@ -9,6 +9,7 @@ place so every AI answer knows your project. Free for everyone; users bring thei
 
 ```powershell
 npm install
+Copy-Item .env.example .env.local   # first time only: then fill in the values, the file explains each one
 npm run dev
 ```
 
@@ -21,6 +22,7 @@ Then open http://localhost:3000.
 | `npm run dev` | Starts the app locally and reloads when you save a file |
 | `npm run build` | Builds the production version (Vercel runs this on every deploy) |
 | `npm run lint` | Checks the code for common mistakes |
+| `npm test` | Runs the automated tests |
 
 ## Docs
 

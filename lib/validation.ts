@@ -12,4 +12,36 @@ export const projectInput = z.object({
 
 export const projectId = z.uuid("That project doesn't exist.");
 
+const apiKey = z
+  .string("Paste your API key.")
+  .trim()
+  .min(1, "Paste your API key.")
+  .max(1000, "That's too long to be an API key.")
+  .regex(/^[!-~]+$/, "API keys have no spaces or special characters. Copy it again.");
+
+const exampleAddress = "Enter the server's full address, like https://api.groq.com/openai/v1";
+const baseUrl = z
+  .string(exampleAddress)
+  .trim()
+  .pipe(z.url({ protocol: /^https?$/, normalize: true, error: exampleAddress }).max(300, "That address is too long."))
+  // The address is stored and shown unencrypted, so nothing secret may hide in it.
+  .refine((url) => !/[?#@]/.test(url), "Enter only the address, without ?, # or @. Your key goes in the key field.")
+  .transform((url) => url.replace(/\/+$/, ""));
+
+// Only a custom server has an address. For the others we ignore whatever was sent: their addresses are fixed.
+export const keyInput = z.discriminatedUnion(
+  "provider",
+  [
+    z.object({
+      provider: z.enum(["google", "openai", "anthropic"]),
+      key: apiKey,
+      baseUrl: z.unknown().transform(() => null),
+    }),
+    z.object({ provider: z.literal("openai-compatible"), key: apiKey, baseUrl }),
+  ],
+  "Choose a provider.",
+);
+
+export const keyId = z.uuid("That key doesn't exist.");
+
 export const deleteConfirmation = z.literal("DELETE", 'Type DELETE in capital letters to confirm.');

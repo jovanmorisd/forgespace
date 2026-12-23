@@ -1,35 +1,22 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { logDbError } from "@/lib/log";
-import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { DeleteAccountForm, DeleteProjectButton, NewProjectForm } from "./forms";
 
 type Project = { id: string; name: string; description: string; created_at: string };
 
 export default function Dashboard() {
+  // Reading the login cookie happens per request, so this part streams in after the page frame.
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-10 sm:px-8">
-      <header className="flex items-center justify-between">
-        <span className="text-lg font-semibold tracking-tight">ForgeSpace</span>
-        <ThemeToggle />
-      </header>
-
-      {/* Reading the login cookie happens per request, so this part streams in after the page frame. */}
-      <Suspense fallback={<p className="py-20 text-zinc-500">Loading your account…</p>}>
-        <Account />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="py-20 text-zinc-500">Loading your account…</p>}>
+      <Account />
+    </Suspense>
   );
 }
 
 async function Account() {
-  const supabase = await createClient();
-  // getClaims() checks the login token's signature. Never trust getSession() on the server.
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  if (!claims) redirect("/");
+  const { supabase, claims } = await requireUser();
 
   // RLS returns only projects in the user's own workspaces: no filter needed, and none can be forgotten.
   const { data: rows, error } = await supabase
@@ -61,7 +48,9 @@ async function Account() {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-xl font-semibold">Your projects</h2>
-        {projects?.length ? (
+        {error ? (
+          <p role="alert" className="text-red-600 dark:text-red-400">Couldn&apos;t load your projects. Please refresh the page.</p>
+        ) : projects?.length ? (
           <ul className="grid gap-3 sm:grid-cols-2">
             {projects.map((project) => (
               <li key={project.id} className="flex flex-col gap-2 rounded-2xl border border-black/10 p-5 dark:border-white/15">

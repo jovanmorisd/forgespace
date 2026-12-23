@@ -15,6 +15,7 @@ docs/
 ├── phase-01-setup/           ← written after Phase 1 is built
 ├── phase-02-google-sign-in/
 ├── phase-03-workspaces-projects/
+├── phase-04-byok-key-vault/
 └── ...                       ← one folder per phase, up to phase-10
 ```
 

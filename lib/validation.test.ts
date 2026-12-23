@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteConfirmation, projectId, projectInput } from "./validation";
+import { deleteConfirmation, keyInput, projectId, projectInput } from "./validation";
 
 describe("projectInput", () => {
   it("accepts a normal project and trims spaces", () => {
@@ -33,6 +33,49 @@ describe("projectId", () => {
   it("accepts a UUID and rejects anything else", () => {
     expect(projectId.safeParse("6f1c2a3e-1b2c-4d5e-8f90-123456789abc").success).toBe(true);
     expect(projectId.safeParse("1 OR 1=1").success).toBe(false);
+  });
+});
+
+describe("keyInput", () => {
+  const custom = (baseUrl: unknown) => keyInput.safeParse({ provider: "openai-compatible", key: "none", baseUrl });
+  const message = (result: { error?: { issues: { message: string }[] } }) => result.error?.issues[0].message;
+
+  it("accepts each known provider, trims the key and ignores any address", () => {
+    for (const provider of ["google", "openai", "anthropic"]) {
+      expect(keyInput.parse({ provider, key: "  sk-abc \n", baseUrl: "https://attacker.invalid" })).toEqual({
+        provider,
+        key: "sk-abc",
+        baseUrl: null,
+      });
+      expect(keyInput.safeParse({ provider, key: "sk-abc", baseUrl: null }).success).toBe(true);
+    }
+  });
+
+  it("tidies up a custom server's address", () => {
+    expect(custom("  HTTPS://API.Groq.com/openai/v1/  ").data?.baseUrl).toBe("https://api.groq.com/openai/v1");
+    expect(custom("http://localhost:3001/v1").data?.baseUrl).toBe("http://localhost:3001/v1");
+    expect(custom("https://0x7f.1/v1").data?.baseUrl).toBe("https://127.0.0.1/v1"); // shown for what it really is
+  });
+
+  it("needs a real web address for a custom server", () => {
+    for (const address of [null, "", "groq", "api.groq.com/openai/v1", "ftp://example.com", "javascript:alert(1)", "file:///etc/passwd"]) {
+      expect(message(custom(address))).toContain("full address");
+    }
+    expect(custom(`https://example.com/${"x".repeat(300)}`).success).toBe(false);
+  });
+
+  it("refuses an address with a password or key hidden in it", () => {
+    for (const address of ["https://user:secret@example.com/v1", "https://example.com/v1?key=secret", "https://example.com/v1#secret"]) {
+      expect(message(custom(address))).toContain("Your key goes in the key field");
+    }
+  });
+
+  it("refuses a missing, broken or absurdly long key, and unknown providers", () => {
+    for (const key of [null, "", "   ", "sk-abc def", "sk-abc\r\nx-evil: 1", "sk-ключ", "x".repeat(1001)]) {
+      expect(keyInput.safeParse({ provider: "openai", key, baseUrl: null }).success).toBe(false);
+    }
+    expect(message(keyInput.safeParse({ provider: "mystery", key: "sk-abc", baseUrl: null }))).toBe("Choose a provider.");
+    expect(message(keyInput.safeParse({ provider: null, key: "sk-abc", baseUrl: null }))).toBe("Choose a provider.");
   });
 });
 
