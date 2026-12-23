@@ -54,8 +54,8 @@ Run the **same two files** again. Check the project name at the top of the page 
 - [x] Tried against a fake AI that answers well, sloppily, in a wrapper, half, not at all, or with hostile text
 - [x] Someone else's project or key: refused, and no AI call is made
 - [x] Chat still passes all its Phase 5 tests after its code moved
-- [ ] Dev: migration + isolation test, a real plan
-- [ ] Prod: migration + isolation test
+- [x] Dev: migration + isolation test, a real plan
+- [x] Prod: migration + isolation test
 - [ ] Live: a real plan on https://forgespaceai.vercel.app
 
 ## Files in this folder
