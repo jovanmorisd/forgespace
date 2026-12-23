@@ -63,7 +63,7 @@ export function DeleteProjectButton({ id, name }: { id: string; name: string }) 
     <form
       action={deleteProject}
       onSubmit={(e) => {
-        if (!confirm(`Delete "${name}" with its plans and board? This can't be undone.`)) e.preventDefault();
+        if (!confirm(`Delete "${name}" with its plans, board and documents? This can't be undone.`)) e.preventDefault();
       }}
     >
       <input type="hidden" name="id" value={id} />
@@ -81,7 +81,7 @@ export function DeleteAccountForm() {
     <form action={action} className="flex flex-col gap-3 rounded-2xl border border-red-500/40 p-5">
       <h2 className="font-semibold text-red-600 dark:text-red-400">Delete my account</h2>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Permanently deletes your account, your workspace, and all your projects, plans, tasks, chats and AI keys. This can&apos;t be undone.
+        Permanently deletes your account, your workspace, and all your projects, plans, tasks, documents, chats and AI keys. This can&apos;t be undone.
       </p>
       <label className="flex flex-col gap-1 text-sm">
         Type DELETE to confirm

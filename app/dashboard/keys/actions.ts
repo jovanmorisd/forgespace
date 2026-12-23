@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
 import { encrypt } from "@/lib/crypto";
-import { listModels } from "@/lib/list-models";
+import { listModels, type ModelKind } from "@/lib/list-models";
 import { explainDbError, logDbError } from "@/lib/log";
 import { overLimit, unlockKey } from "@/lib/saved-keys";
 import { getWorkspaceId, requireUser } from "@/lib/supabase/server";
@@ -72,7 +72,7 @@ export async function deleteKey(formData: FormData) {
   refresh();
 }
 
-export async function loadModels(id: string): Promise<{ models: string[]; problem?: string }> {
+export async function loadModels(id: string, kind: ModelKind): Promise<{ models: string[]; problem?: string }> {
   const parsed = keyId.safeParse(id);
   if (!parsed.success) return { models: [], problem: "Choose a key first." };
 
@@ -80,7 +80,9 @@ export async function loadModels(id: string): Promise<{ models: string[]; proble
   const saved = await unlockKey(supabase, parsed.data);
   if (!saved.ok) return { models: [], problem: saved.message };
   try {
-    return { models: await listModels(saved.provider, saved.key, saved.baseUrl) };
+    const models = await listModels(saved.provider, saved.key, saved.baseUrl, kind === "embedding" ? "embedding" : "chat");
+    const isMissing = kind === "embedding" && !models.length;
+    return { models, problem: isMissing ? "This key seems to have no embedding models. Choose another key. Google Gemini has free ones." : undefined };
   } catch {
     // Don't show or log the technical error: it could repeat the request, key included.
     return { models: [], problem: "Couldn't load the list of models. Type a model's name yourself, or test this key on the AI keys page." };

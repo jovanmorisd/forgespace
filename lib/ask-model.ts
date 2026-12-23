@@ -12,7 +12,7 @@ import {
 import type { CallStats } from "./call-stats";
 import { explainAiError } from "./explain-ai-error";
 import { languageModel } from "./language-model";
-import { logDbError } from "./log";
+import { logCall } from "./log-call";
 import { providers } from "./providers";
 import { recordAnswer, type TokenCounts } from "./record-answer";
 import { unlockKey } from "./saved-keys";
@@ -58,13 +58,8 @@ export function streamAnswer({
   };
 
   const logAndSave = async (call: CallStats, answer: string) => {
-    const { data, error } = await supabase
-      .from("model_calls")
-      .insert({ ...call, workspace_id: saved.workspaceId, provider: saved.provider, api_key_id: keyId, error_code: errorCode })
-      .select("id")
-      .single();
-    if (error) logDbError("log AI call", error);
-    if (answer) return save(answer, { status: call.status, id: data?.id });
+    const id = await logCall(supabase, { ...saved, keyId }, call, errorCode);
+    if (answer) return save(answer, { status: call.status, id });
   };
 
   const result = streamText({

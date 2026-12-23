@@ -156,3 +156,21 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
   step also holds when many requests arrive at the same moment. No extra service (like Redis) is needed.
 - **Trade-off:** One more database call per AI request. Without the migration, AI features stop working. Someone with many Google
   accounts gets many times the limit: the free plans could run out and the site could be paused, but without a credit card it never costs money.
+
+### ADR-021: PDFs are read in the user's browser
+- **Date:** 2026-12-23 · **Status:** Accepted by the owner (replaces "Supabase Storage as a temporary home for PDFs")
+- **Decision:** PDF.js reads the file in the browser. Our server receives only the text, already split into pieces, and checks it again.
+- **Why:** Privacy (we never have the file), no storage to set up, clean up or pay for, no use of Vercel's 4 free hours of computing, no
+  4.5 MB upload limit, and our server never has to open files from strangers.
+- **Trade-off:** A user could send text that isn't in the PDF. It's their own workspace, so they'd only fool themselves. Scans can't be read,
+  and neither can some old Chinese, Japanese and Korean PDFs that need extra letter tables.
+
+### ADR-022: Embeddings are made in small steps and kept in Postgres
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Decision:** The text is saved first. Then the browser asks `/api/index` for 32 pieces at a time until none are left. Embeddings are stored as
+  `halfvec` (2 bytes per number), with 768 numbers where the model lets us choose. Each document remembers its key and model. There's no
+  search index: one user has at most 3000 pieces, and comparing all of them is fast.
+- **Why:** No request runs long, progress is never lost, and free plans with a limit per minute still work. 768 numbers take a quarter of the
+  space of 3072. The column accepts any length, because custom servers have their own models.
+- **Trade-off:** Indexing stops when the page is closed (you press Continue). Embeddings of different models can't be compared, so
+  switching the model means adding the document again.

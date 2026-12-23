@@ -19,6 +19,7 @@ docs/
 ├── phase-05-chat-and-usage/
 ├── phase-06-project-planner/
 ├── phase-07-edit-approve-board/
+├── phase-08-knowledge-hub-upload/
 └── ...                       ← one folder per phase, up to phase-10
 ```
 

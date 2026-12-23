@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_PIECES } from "./split-text";
 
 // Rules for anything a user types. The database has matching limits as a second line of defense.
 export const projectInput = z.object({
@@ -72,6 +73,19 @@ export const chatInput = z.object({
   keyId,
   model,
   text: z.string("Write a message first.").trim().min(1, "Write a message first.").max(32_000, "That message is too long. The limit is 32,000 characters."),
+});
+
+export const documentId = z.uuid("That document doesn't exist.");
+
+const page = z.int().min(1).max(10_000, "This PDF has too many pages.");
+
+export const documentInput = z.object({
+  projectId,
+  keyId,
+  model,
+  name: z.string().trim().min(1).max(1000).transform((name) => name.slice(0, 200).toWellFormed()),
+  pages: page,
+  pieces: z.array(z.object({ page, content: z.string().min(1).max(2000) })).min(1, "There's no text in this PDF.").max(MAX_PIECES, "This PDF has too much text."),
 });
 
 export const deleteConfirmation = z.literal("DELETE", 'Type DELETE in capital letters to confirm.');

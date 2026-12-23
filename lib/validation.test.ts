@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatInput, deleteConfirmation, keyInput, planId, planInput, projectId, projectInput } from "./validation";
+import { chatInput, deleteConfirmation, documentInput, keyInput, planId, planInput, projectId, projectInput } from "./validation";
 
 describe("projectInput", () => {
   it("accepts a normal project and trims spaces", () => {
@@ -120,6 +120,27 @@ describe("planId", () => {
   it("only accepts a whole number above zero", () => {
     expect(planId.parse("12")).toBe(12);
     for (const bad of ["", "0", "-1", "1.5", "1 OR 1=1", ["1", "2"], null]) expect(planId.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe("documentInput", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  const piece = { page: 1, content: "Some text." };
+  const good = { projectId: id, keyId: id, model: "embed", name: " Manual.pdf ", pages: 3, pieces: [piece] };
+
+  it("accepts a document and shortens a very long name", () => {
+    expect(documentInput.parse(good).name).toBe("Manual.pdf");
+    expect(documentInput.parse({ ...good, name: "x".repeat(255) }).name).toHaveLength(200);
+  });
+
+  it("refuses anything our own page would never send", () => {
+    for (const change of [
+      { projectId: "1" }, { keyId: null }, { model: "" }, { name: " " }, { pages: 0 }, { pages: 1.5 }, { pages: 10_001 },
+      { pieces: [] }, { pieces: "text" }, { pieces: Array(1001).fill(piece) },
+      { pieces: [{ page: 0, content: "x" }] }, { pieces: [{ page: 1, content: "" }] }, { pieces: [{ page: 1, content: "x".repeat(2001) }] },
+    ]) {
+      expect(documentInput.safeParse({ ...good, ...change }).success).toBe(false);
+    }
   });
 });
 

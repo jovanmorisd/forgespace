@@ -2,7 +2,18 @@
 
 Newest first. One entry per phase or per notable change.
 
-## 2026-12-23: Phase 7, edit & approve, board, limits
+## 2026-12-23: Phase 8, Knowledge Hub (upload)
+- New page for every project: **Documents**. Add a PDF, and its text is split into pieces that remember their page.
+- The PDF is read in the user's browser and never sent to us (ADR-021). This replaces the planned Supabase Storage.
+- Each piece gets an embedding from the user's own key (Gemini, OpenAI or a compatible server). Indexing runs in small steps, waits when a
+  free plan says "too many requests", and can be stopped and continued (ADR-022).
+- Clear messages for scans, locked files, files that aren't PDFs, and too much text.
+- Migration `20261227000000_documents.sql` (switches on pgvector). Documents share the 10 MB with chats and plans, at most 100
+  documents and 3000 pieces. The isolation test now also attacks documents.
+- The planner starts with the last model that *wrote* something, so never with an embedding model.
+- Privacy and Terms updated. Tests: 122 → 138. New package: `pdfjs-dist` 6.5.438.
+
+## 2026-12-23: Phase 7, edit & approve, board, limits ✅
 - Edit a plan: change, add, remove and reorder everything. Saving makes a new version; the AI's version stays (ADR-019).
 - **Approve** puts a plan's tasks on the project's board. Approving an edited plan keeps the progress of tasks with the same title.
 - Board with To do / Doing / Done: buttons for keyboard and phone, dragging as an extra.

@@ -23,7 +23,7 @@ end $$;
 
 select set_config('test.alice_ws', (select id::text from public.workspaces where owner_id = '00000000-0000-4000-a000-00000000000a'), false);
 
--- 2. Act as Alice: create a project with an approved plan, save an AI key and have a chat.
+-- 2. Act as Alice: create a project with an approved plan and a document, save an AI key and have a chat.
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000a","role":"authenticated"}', false);
 
@@ -41,6 +41,9 @@ select id, workspace_id, '{"milestones":[{"title":"First","tasks":[{"title":"Ali
 select set_config('test.alice_project', (select id::text from public.projects), false);
 select set_config('test.alice_plan', (select id::text from public.plans), false);
 select public.approve_plan(current_setting('test.alice_plan')::bigint);
+select set_config('test.alice_doc', public.add_document(current_setting('test.alice_project')::uuid, 'Alice secret.pdf', 1,
+  (select id from public.api_keys), 'test-model', '[{"page":1,"content":"Alice secret text"},{"page":1,"content":"more"}]')::text, false);
+select set_config('test.alice_piece', (select min(id)::text from public.document_chunks), false);
 
 do $$
 begin
@@ -50,6 +53,16 @@ begin
   if (select count(*) from public.model_calls) <> 1 then raise exception 'FAIL: Alice cannot see her own usage'; end if;
   if (select count(*) from public.plans) <> 1 then raise exception 'FAIL: Alice cannot see her own plan'; end if;
   if (select count(*) from public.tasks) <> 1 then raise exception 'FAIL: approving a plan did not fill the board'; end if;
+
+  if (select count(*) from public.documents) <> 1 or (select count(*) from public.document_chunks) <> 2 then
+    raise exception 'FAIL: Alice cannot see her own document';
+  end if;
+
+  -- Indexing: one piece done, one to go.
+  if public.save_embeddings(current_setting('test.alice_doc')::uuid,
+       format('[{"id":%s,"embedding":[1,2,3]}]', current_setting('test.alice_piece'))::jsonb) <> 1 then
+    raise exception 'FAIL: indexing does not count what is left';
+  end if;
 
   -- Progress stays when a plan is approved again.
   update public.tasks set status = 'done';
@@ -72,6 +85,12 @@ begin
     raise exception 'FAIL: users can reach the request counter';
   exception when insufficient_privilege then null;
   end;
+  begin
+    insert into public.document_chunks (document_id, workspace_id, page, content)
+    select current_setting('test.alice_doc')::uuid, current_setting('test.alice_ws')::uuid, 1, 'x' from generate_series(1, 3000);
+    raise exception 'FAIL: there is no limit on pieces of documents';
+  exception when sqlstate 'PT429' then null;
+  end;
 
   -- History can't be rewritten, not even by its owner.
   begin
@@ -92,6 +111,12 @@ begin
   begin
     update public.tasks set title = 'rewritten';
     raise exception 'FAIL: more than the status of a task can be changed';
+  exception when insufficient_privilege then null;
+  end;
+
+  begin
+    update public.document_chunks set content = 'rewritten';
+    raise exception 'FAIL: the text of a document can be rewritten';
   exception when insufficient_privilege then null;
   end;
 
@@ -117,6 +142,8 @@ begin
   if exists (select 1 from public.model_calls) then raise exception 'FAIL: Bob can see Alice''s usage'; end if;
   if exists (select 1 from public.plans)      then raise exception 'FAIL: Bob can see Alice''s plan'; end if;
   if exists (select 1 from public.tasks)      then raise exception 'FAIL: Bob can see Alice''s task'; end if;
+  if exists (select 1 from public.documents)  then raise exception 'FAIL: Bob can see Alice''s document'; end if;
+  if exists (select 1 from public.document_chunks) then raise exception 'FAIL: Bob can read Alice''s document'; end if;
   if (select count(*) from public.workspaces) <> 1 then raise exception 'FAIL: Bob sees a workspace that is not his'; end if;
 
   update public.projects set name = 'hacked' where workspace_id = current_setting('test.alice_ws')::uuid;
@@ -150,6 +177,24 @@ begin
   delete from public.tasks where workspace_id = current_setting('test.alice_ws')::uuid;
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL: Bob deleted Alice''s task'; end if;
+
+  delete from public.documents where workspace_id = current_setting('test.alice_ws')::uuid;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL: Bob deleted Alice''s document'; end if;
+
+  update public.document_chunks set embedding = '[9]' where workspace_id = current_setting('test.alice_ws')::uuid;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL: Bob changed the index of Alice''s document'; end if;
+
+  perform public.save_embeddings(current_setting('test.alice_doc')::uuid,
+    format('[{"id":%s,"embedding":[9,9,9]}]', current_setting('test.alice_piece')::bigint + 1)::jsonb); -- checked in step 6
+
+  begin
+    perform public.add_document(current_setting('test.alice_project')::uuid, 'x', 1, null, 'x', '[{"page":1,"content":"planted by Bob"}]');
+    raise exception 'FAIL: Bob added a document to Alice''s project';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+  end;
 
   begin
     perform public.approve_plan(current_setting('test.alice_plan')::bigint);
@@ -220,6 +265,31 @@ begin
   end;
 
   begin
+    insert into public.documents (project_id, workspace_id, name, pages, pieces, model)
+    values (current_setting('test.alice_project')::uuid, current_setting('test.alice_ws')::uuid, 'planted by Bob', 1, 1, 'x');
+    raise exception 'FAIL: Bob added a document to Alice''s workspace';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.documents (project_id, workspace_id, name, pages, pieces, model)
+    select current_setting('test.alice_project')::uuid, workspace_id, 'planted by Bob', 1, 1, 'x' from public.workspace_members;
+    raise exception 'FAIL: Bob attached a document to Alice''s project';
+  exception when foreign_key_violation then null;
+  end;
+  begin
+    insert into public.document_chunks (document_id, workspace_id, page, content)
+    values (current_setting('test.alice_doc')::uuid, current_setting('test.alice_ws')::uuid, 1, 'planted by Bob');
+    raise exception 'FAIL: Bob added text to Alice''s workspace';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.document_chunks (document_id, workspace_id, page, content)
+    select current_setting('test.alice_doc')::uuid, workspace_id, 1, 'planted by Bob' from public.workspace_members;
+    raise exception 'FAIL: Bob attached text to Alice''s document';
+  exception when foreign_key_violation then null;
+  end;
+
+  begin
     insert into public.model_calls (workspace_id, provider, model, status, total_ms)
     values (current_setting('test.alice_ws')::uuid, 'google', 'planted by Bob', 'ok', 1);
     raise exception 'FAIL: Bob added usage to Alice''s workspace';
@@ -233,7 +303,7 @@ begin
   end;
 end $$;
 
--- 4. Bob saves a key, has a chat and makes a plan of his own, then deletes his account: only his data goes.
+-- 4. Bob saves a key, has a chat, makes a plan and adds a document of his own, then deletes his account: only his data goes.
 insert into public.api_keys (workspace_id, provider, encrypted_key, last_four)
 select workspace_id, 'openai', 'isolation-test', '' from public.workspace_members;
 insert into public.chats (id, workspace_id, title, model)
@@ -247,6 +317,7 @@ insert into public.plans (project_id, workspace_id, notes, content)
 select id, workspace_id, 'isolation-test', '{}' from public.projects;
 insert into public.tasks (project_id, workspace_id, step, title, detail, size)
 select id, workspace_id, 'isolation-test', 'Bob task', '', 'small' from public.projects;
+select public.add_document(id, 'isolation-test', 1, null, 'x', '[{"page":1,"content":"isolation-test"}]') from public.projects;
 select public.count_ai_request(false);
 select public.delete_my_account();
 
@@ -290,6 +361,18 @@ begin
     raise exception 'FAIL: signed-out visitors can read tasks';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform 1 from public.documents;
+    raise exception 'FAIL: signed-out visitors can see documents';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.document_chunks;
+    raise exception 'FAIL: signed-out visitors can read documents';
+  exception when insufficient_privilege then null;
+  end;
+  if has_function_privilege('public.add_document(uuid,text,int,uuid,text,jsonb)', 'execute') then raise exception 'FAIL: signed-out visitors can call add_document'; end if;
+  if has_function_privilege('public.save_embeddings(uuid,jsonb)', 'execute') then raise exception 'FAIL: signed-out visitors can call save_embeddings'; end if;
   if has_function_privilege('public.approve_plan(bigint)', 'execute') then raise exception 'FAIL: signed-out visitors can call approve_plan'; end if;
   if has_function_privilege('public.count_ai_request(boolean)', 'execute') then raise exception 'FAIL: signed-out visitors can call count_ai_request'; end if;
   begin
@@ -333,6 +416,14 @@ begin
   end if;
   if (select string_agg(status, ',') from public.tasks where workspace_id = current_setting('test.alice_ws')::uuid) <> 'done' then
     raise exception 'FAIL: Alice''s task was harmed';
+  end if;
+  if exists (select 1 from public.documents where name = 'isolation-test')
+     or exists (select 1 from public.document_chunks where content = 'isolation-test') then
+    raise exception 'FAIL: deleting Bob''s account should remove his documents and their text';
+  end if;
+  if (select string_agg(coalesce(embedding::text, 'waiting'), ' ' order by id) from public.document_chunks
+      where workspace_id = current_setting('test.alice_ws')::uuid) <> '[1,2,3] waiting' then
+    raise exception 'FAIL: Alice''s document was harmed';
   end if;
 end $$;
 

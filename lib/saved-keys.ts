@@ -16,6 +16,7 @@ export async function listKeys(supabase: Supabase) {
   }
   return (data as { id: string; provider: Provider; base_url: string | null; last_four: string }[]).map((key) => ({
     id: key.id,
+    provider: key.provider,
     name: `${key.base_url ? new URL(key.base_url).host : providers[key.provider]}${key.last_four && ` (ends in ${key.last_four})`}`,
   }));
 }

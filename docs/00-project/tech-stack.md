@@ -12,7 +12,7 @@ and written here.
 | Database | **Supabase Postgres** | A real SQL database. Free plan, 2 projects (one for development, one for real users). |
 | Login | **Supabase Auth** (Google) | Google sign-in without writing auth code; the database knows who is logged in. |
 | Vector search | **pgvector** (inside Supabase) | Stores embeddings in the same database, so there's no extra service. |
-| File storage | **Supabase Storage** | Temporary home for uploaded PDFs while they're processed. |
+| Reading PDFs | **PDF.js** (`pdfjs-dist`, by Mozilla) | The PDF reader inside Firefox. Runs in the user's browser, so we never receive the file (ADR-021). |
 | AI calls | **Vercel AI SDK** + provider packages | One way of calling OpenAI, Anthropic and Google Gemini with the user's key, plus `@ai-sdk/openai-compatible` for any OpenAI-compatible URL (Groq, OpenRouter, FreeLLMAPI, Ollama). |
 | Input checking | **Zod** | Checks that data coming in from users (or from AI) has the right shape. |
 | Tests | **Vitest** (+ Playwright on Day 10) | Automatic checks that features still work. |
@@ -37,6 +37,7 @@ and written here.
 | @ai-sdk/react | 4.0.203 | Phase 5 |
 | @ai-sdk/openai, anthropic, google, openai-compatible | 4.0.136, 4.0.121, 4.0.141, 3.0.106 | Phase 5 |
 | markdown-to-jsx | 9.12.0 | Phase 5 |
+| pdfjs-dist | 6.5.438 | Phase 8 |
 
 New packages are installed only when that version has been public for at least a week, so a bad release has had time to be noticed.
 

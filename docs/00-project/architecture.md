@@ -11,12 +11,11 @@ flowchart LR
     N -->|SQL, guarded by RLS| DB[(Supabase Postgres<br/>+ pgvector)]
     N -->|Google sign-in| A[Supabase Auth]
     A --> G[Google]
-    N -->|uploads| S[Supabase Storage]
     N -->|user's own key| P[AI providers<br/>OpenAI / Anthropic / Gemini]
     N -->|user's URL + key,<br/>SSRF-guarded| C[Any OpenAI-compatible server<br/>Groq / OpenRouter / FreeLLMAPI / Ollama]
 ```
 
-**One app, one database.** Everything runs inside the Next.js app. Only the server part of the app ever
+**One app, one database.** Everything runs inside the Next.js app. PDFs are read in the user's browser. Only their text reaches our server. Only the server part of the app ever
 talks to the AI providers or reads keys. The browser never sees a key.
 
 ## How an AI call works (BYOK)
@@ -73,7 +72,7 @@ erDiagram
 | `plans` | 6 ✅ | Every generated plan, as one JSON value (see `docs/phase-06-project-planner/design.md`) |
 | `tasks` | 7 ✅ | The tasks of an approved plan, for the board (see `docs/phase-07-edit-approve-board/design.md`) |
 | `private.ai_requests` | 7 ✅ | How many AI requests a user made this minute and today. Users can't reach it |
-| `documents`, `document_chunks` | 8–9 | Uploaded files, text chunks and their vectors |
+| `documents`, `document_chunks` | 8 ✅ | A PDF's name and model; its text in pieces, each with page number and embedding (see `docs/phase-08-knowledge-hub-upload/design.md`) |
 
 ## Security layers
 

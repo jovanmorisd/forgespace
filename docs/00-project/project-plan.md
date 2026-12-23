@@ -57,8 +57,8 @@ free) an AI API key.
 | 4 | BYOK key vault | Add, test and delete an AI key, stored encrypted; or connect any OpenAI-compatible URL (FreeLLMAPI, Groq, OpenRouter, Ollama via tunnel), with SSRF protection | ✅ Done: a real key works on the live site |
 | 5 | AI chat & usage log | Chat with your chosen model; see tokens and speed per call | ✅ Done: a real chat works on the live site |
 | 6 | Project Planner: generate | Describe an idea and get requirements, tasks and a design | ✅ Done: a real plan works on the live site |
-| 7 | Project Planner: edit & approve | Edit and approve the plan and move tasks on a board; limits apply | Deployed; last check: approve a plan and move a task on the live site |
-| 8 | Knowledge Hub: upload | Upload a PDF; it gets split into chunks and indexed | Not started |
+| 7 | Project Planner: edit & approve | Edit and approve the plan and move tasks on a board; limits apply | ✅ Done: approving a plan and moving a task work on the live site |
+| 8 | Knowledge Hub: upload | Add a PDF; it gets split into pieces and indexed | Built and tested locally; needs the migration on dev and prod, then the push |
 | 9 | Knowledge Hub: ask | Ask questions; answers cite the document and page | Not started |
 | 10 | Safety review & launch | Tests pass, security checklist done, public link shared | Not started |
 

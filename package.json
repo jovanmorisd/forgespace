@@ -20,6 +20,7 @@
     "ai": "7.1.7",
     "markdown-to-jsx": "9.12.0",
     "next": "16.5.3",
+    "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"

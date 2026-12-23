@@ -37,6 +37,11 @@ export default function Privacy() {
           consider, your edited versions, and the tasks on your boards with their progress.
         </li>
         <li>
+          <strong>Your documents</strong>: the name, number of pages and text of the PDFs you add, and for each piece of text a
+          list of numbers that describes what it&apos;s about, so it can be searched. The PDF file itself never leaves your device:
+          your browser reads it. Don&apos;t add documents with secrets or with personal data of other people.
+        </li>
+        <li>
           <strong>Your chats</strong>: your questions, the answers, and which key and model you used last. They are
           stored in readable form so we can show them to you again.
         </li>
@@ -53,7 +58,7 @@ export default function Privacy() {
         </li>
       </ul>
       <p>
-        Features still being built (uploaded documents) will be added to this list, with details, before they launch.
+        Features still being built (questions about your documents) will be added to this list, with details, before they launch.
       </p>
 
       <h2>How we use it</h2>
@@ -70,8 +75,8 @@ export default function Privacy() {
         <li>
           <strong>AI providers you choose</strong>: when you connect or test a key, we send that key to its provider
           to check it. When you chat, your message and the earlier messages of that chat go to the provider whose key
-          you picked. When you make a plan, the project&apos;s name and description and your notes go there. That
-          provider&apos;s privacy policy applies. Some providers use what you send on free plans to
+          you picked. When you make a plan, the project&apos;s name and description and your notes go there. When
+          you add a document, its name and text go there. That provider&apos;s privacy policy applies. Some providers use what you send on free plans to
           improve their products. We ask OpenAI not to keep a copy for later use.
         </li>
       </ul>
@@ -86,8 +91,8 @@ export default function Privacy() {
       <h2>Deleting your data</h2>
       <p>
         Use <strong>Delete my account</strong> at the bottom of your dashboard. It immediately and permanently
-        deletes your account, your workspace, and all your projects, plans, tasks, chats, AI keys and usage. You can also delete
-        single projects, plans, chats and keys at any time. The usage log keeps about your newest 5,000 calls and is deleted
+        deletes your account, your workspace, and all your projects, plans, tasks, documents, chats, AI keys and usage. You can
+        also delete single projects, plans, documents, chats and keys at any time. The usage log keeps about your newest 5,000 calls and is deleted
         with your account. Deleting a
         key here doesn&apos;t switch it off at the provider: do that on the provider&apos;s website.
       </p>

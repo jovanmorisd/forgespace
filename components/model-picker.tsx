@@ -2,25 +2,26 @@
 
 import { useEffect, useState } from "react";
 import { loadModels } from "@/app/dashboard/keys/actions";
+import type { ModelKind } from "@/lib/list-models";
 import { input } from "./form-styles";
 
 export type KeyChoice = { id: string; name: string };
 
 // Remembers which key and model are chosen, and loads the models that key can use.
-export function useModelChoice(lastKeyId: string, lastModel: string) {
+export function useModelChoice(lastKeyId: string, lastModel: string, kind: ModelKind = "chat") {
   const [keyId, setKeyId] = useState(lastKeyId);
   const [model, setModel] = useState(lastModel);
   const [loaded, setLoaded] = useState<{ keyId: string; models: string[]; problem?: string }>();
 
   useEffect(() => {
     let isOld = false; // another key was chosen before this list arrived
-    loadModels(keyId).then((list) => {
+    loadModels(keyId, kind).then((list) => {
       if (!isOld) setLoaded({ keyId, ...list });
     });
     return () => {
       isOld = true;
     };
-  }, [keyId]);
+  }, [keyId, kind]);
 
   return { keyId, setKeyId, model, setModel, list: loaded?.keyId === keyId ? loaded : undefined };
 }

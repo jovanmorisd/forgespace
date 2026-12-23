@@ -48,6 +48,7 @@ async function Project({ params, searchParams }: Props) {
       .select("api_key_id, model")
       .eq("status", "ok")
       .not("api_key_id", "is", null)
+      .not("first_token_ms", "is", null) // only calls that wrote something: embedding models can't
       .order("id", { ascending: false })
       .limit(1)
       .maybeSingle(),
@@ -93,11 +94,14 @@ async function Project({ params, searchParams }: Props) {
           {project.data.description || "No description yet. Add one, so the AI knows your idea."}
         </p>
         <EditProjectForm id={id.data} name={project.data.name} description={project.data.description} />
-        {tasks.data!.length > 0 && (
-          <Link href={`/dashboard/projects/${id.data}/board`} className="self-start font-medium underline underline-offset-4">
-            Open the board ({tasks.data!.filter((task) => task.status === "done").length} of {tasks.data!.length} done)
-          </Link>
-        )}
+        <nav aria-label="This project" className="flex flex-wrap gap-x-6 gap-y-2 font-medium underline underline-offset-4">
+          {tasks.data!.length > 0 && (
+            <Link href={`/dashboard/projects/${id.data}/board`}>
+              Open the board ({tasks.data!.filter((task) => task.status === "done").length} of {tasks.data!.length} done)
+            </Link>
+          )}
+          <Link href={`/dashboard/projects/${id.data}/documents`}>Documents</Link>
+        </nav>
       </section>
 
       {keys.length ? (

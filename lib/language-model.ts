@@ -14,3 +14,11 @@ export function languageModel(provider: Provider, key: string, baseUrl: string |
   if (provider === "anthropic") return createAnthropic(settings)(model);
   return createOpenAICompatible({ ...settings, name: "custom", baseURL: baseUrl!, includeUsage: true })(model);
 }
+
+// The same for embeddings. Anthropic has no models for that.
+export function embeddingModel(provider: Exclude<Provider, "anthropic">, key: string, baseUrl: string | null, model: string) {
+  const settings = { apiKey: key, fetch: guardedFetch };
+  if (provider === "google") return createGoogle(settings).embeddingModel(model);
+  if (provider === "openai") return createOpenAI(settings).embeddingModel(model);
+  return createOpenAICompatible({ ...settings, name: "custom", baseURL: baseUrl! }).embeddingModel(model);
+}
