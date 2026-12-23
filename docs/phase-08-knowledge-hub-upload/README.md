@@ -69,8 +69,8 @@ Run the **same two files** again, **before** the push. Check the project name at
 - [x] Stop, continue, leaving the page, lost connection, phone width (development build)
 - [x] Production build: reading PDFs, clear messages for bad files, the PDF reader loads only when needed, all attacks
 - [x] Chat and planner give the same results as before
-- [ ] Dev: migration + isolation test, a real PDF with a real key
-- [ ] Prod: migration + isolation test
+- [x] Dev: migration, a real PDF with a real key (`gemini-embedding-001`)
+- [x] Prod: migration + isolation test
 - [ ] Live: add a PDF on https://forgespaceai.vercel.app
 
 ## Files in this folder

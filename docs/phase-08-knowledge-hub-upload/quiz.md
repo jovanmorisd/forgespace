@@ -8,7 +8,7 @@
 | Security | All 53 holes opened on purpose are caught. Our server never opens a user's file. |
 | Data safety | Every step is saved. Stop, errors and a lost connection keep the progress. |
 | Found by trying it | A small PDF waited 3 seconds for nothing. The planner would have suggested an embedding model for writing plans. |
-| Not checked by us | A real embedding model (we have no key). Your test on dev does that. |
+| Tried for real | A real PDF with a real Gemini key on dev. Other providers were only tried with a pretend server. |
 | Known limit | No scans. Some old Chinese, Japanese and Korean PDFs can't be read. |
 | Left for later | Questions and answers with page numbers (9). |
 
