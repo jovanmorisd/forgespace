@@ -1,6 +1,6 @@
 # ForgeSpace – Project Plan & Status
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-24_
 
 ## What ForgeSpace is
 
@@ -59,8 +59,8 @@ free) an AI API key.
 | 6 | Project Planner: generate | Describe an idea and get requirements, tasks and a design | ✅ Done: a real plan works on the live site |
 | 7 | Project Planner: edit & approve | Edit and approve the plan and move tasks on a board; limits apply | ✅ Done: approving a plan and moving a task work on the live site |
 | 8 | Knowledge Hub: upload | Add a PDF; it gets split into pieces and indexed | ✅ Done: adding a PDF works on the live site |
-| 9 | Knowledge Hub: ask | Ask questions; answers cite the document and page | Deployed; last check: ask a question on the live site |
-| 10 | Safety review & launch | Tests pass, security checklist done, public link shared | Not started |
+| 9 | Knowledge Hub: ask | Ask questions; answers cite the document and page | ✅ Done: asking a document works on the live site |
+| 10 | Safety review & launch | Tests pass, security checklist done, public link shared | Built and tested; next: your setup steps, then the push |
 
 **MVP = phases 1–10.**
 

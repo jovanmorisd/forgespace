@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "app/api/chat/route.ts": { "supportsCancellation": true }
+    "app/api/chat/route.ts": { "supportsCancellation": true },
+    "app/api/plan/route.ts": { "supportsCancellation": true },
+    "app/api/keep-awake/route.ts": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] }
+  },
+  "schedules": {
+    "keep-awake": { "schedule": "0 */4 * * *", "function": "api/keep-awake" }
   }
 }

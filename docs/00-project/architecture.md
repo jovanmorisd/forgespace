@@ -107,3 +107,4 @@ erDiagram
 7. **Untrusted text stays text**: AI answers are shown without HTML and images. Answers about documents also have no clickable
    outside links, because a document could trick the model into writing one.
 8. **Human approval** before AI output changes your data: a plan reaches the board only when you approve it.
+9. **Rules for the browser**: security headers on every page, and login cookies that JavaScript can't read (see `docs/phase-10-launch/design.md`).

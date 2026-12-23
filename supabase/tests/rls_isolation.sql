@@ -95,6 +95,14 @@ begin
     raise exception 'FAIL: there is no limit on pieces of documents';
   exception when sqlstate 'PT429' then null;
   end;
+  begin
+    -- 1500 tasks are allowed, but not with 12 MB of text. Random, or Postgres would squeeze it into almost nothing.
+    insert into public.tasks (project_id, workspace_id, step, title, detail, size)
+    select id, workspace_id, '', 'x', (select string_agg(chr(65536 + (random() * 60000)::int), '') from generate_series(1, 2000)), 'small'
+    from public.projects, generate_series(1, 1500);
+    raise exception 'FAIL: tasks do not count toward the 10 MB';
+  exception when sqlstate 'PT429' then null;
+  end;
 
   -- History can't be rewritten, not even by its owner.
   begin
@@ -397,12 +405,24 @@ begin
   end;
 end $$;
 
+-- The website may keep the database awake without anyone being signed in.
+select public.keep_awake();
+
 -- 6. Check results as the database owner, then clean up.
 reset role;
 select set_config('request.jwt.claims', '', false);
 
 do $$
 begin
+  -- Two checks for later: they catch a new table without a lock, and a rewritten limit that forgot its waiting line.
+  if exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') and not relrowsecurity) then
+    raise exception 'FAIL: a table has no Row-Level Security';
+  end if;
+  if (select count(*) from pg_proc where pronamespace = 'private'::regnamespace and proname in ('limit_rows', 'limit_bytes')
+      and prosrc like '%pg_advisory_xact_lock%') <> 2 then
+    raise exception 'FAIL: adding many things at the same moment gets past the limits';
+  end if;
+
   if exists (select 1 from auth.users where id = '00000000-0000-4000-a000-00000000000b') then
     raise exception 'FAIL: delete_my_account did not delete Bob';
   end if;

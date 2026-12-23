@@ -14,7 +14,7 @@ Read `docs/00-project/project-plan.md` and `docs/00-project/decisions.md` before
 - **AI answers are untrusted text.** Show them only through `components/markdown.tsx`: no HTML, no images. Never log prompts or answers.
 
 ## Every phase ends with
-1. `npm run lint` and `npm run build` pass, and the phase's tests pass.
+1. `npm run lint`, `npm test`, `npm run test:browser` and `npm run build` pass.
 2. A learning folder `docs/phase-NN-name/` (see `docs/README.md`). The owner is new to JavaScript, so explain in plain words.
 3. Updates to `docs/00-project/project-plan.md` (status), `changelog.md` and `learning-progress.md`.
 4. New migrations and new secrets set up for **both** dev and prod **before** pushing. The live site uses prod.

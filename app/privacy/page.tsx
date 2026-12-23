@@ -69,7 +69,10 @@ export default function Privacy() {
       <ul>
         <li><strong>Google</strong>: sign-in.</li>
         <li><strong>Supabase</strong>: our database and login service; stores your account data.</li>
-        <li><strong>Vercel</strong>: hosts the website.</li>
+        <li>
+          <strong>Vercel</strong>: hosts the website. Like any web host, it sees technical details of each visit, such as your IP
+          address and browser. Supabase sees them when you sign in. We don&apos;t collect or use them ourselves.
+        </li>
         <li>
           <strong>AI providers you choose</strong>: when you connect or test a key, we send that key to its provider
           to check it. When you chat, your message and the earlier messages of that chat go to the provider whose key

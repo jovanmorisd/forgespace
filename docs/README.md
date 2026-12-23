@@ -11,6 +11,7 @@ docs/
 │   ├── architecture.md       ← how the pieces connect (diagrams)
 │   ├── decisions.md          ← every big decision, why, and what we gave up
 │   ├── changelog.md          ← what changed and when
+│   ├── runbook.md            ← what to do when something goes wrong
 │   └── learning-progress.md  ← your learning checklist
 ├── phase-01-setup/           ← written after Phase 1 is built
 ├── phase-02-google-sign-in/
@@ -21,7 +22,7 @@ docs/
 ├── phase-07-edit-approve-board/
 ├── phase-08-knowledge-hub-upload/
 ├── phase-09-knowledge-hub-ask/
-└── ...                       ← one folder per phase, up to phase-10
+└── phase-10-launch/
 ```
 
 ## What's inside every phase folder

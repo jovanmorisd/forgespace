@@ -1,0 +1,192 @@
+import { expect, test as base, type Page } from "@playwright/test";
+
+// Every test also fails when a page threw an error, or when the browser had to block something (see next.config.ts).
+const test = base.extend<{ noSurprises: void }>({
+  noSurprises: [
+    async ({ page }, use) => {
+      const surprises: string[] = [];
+      page.on("pageerror", (error) => surprises.push(error.message));
+      page.on("console", (message) => {
+        if (/content security policy/i.test(message.text())) surprises.push(message.text());
+      });
+      await use();
+      expect(surprises).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+// ─── Steps that several tests need ────────────────────────────────────────
+
+async function signIn(page: Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sign in with Google" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome, Test User" })).toBeVisible();
+}
+
+async function connectKey(page: Page) {
+  await page.goto("/dashboard/keys");
+  await page.getByLabel("Provider").selectOption("openai-compatible");
+  await page.getByLabel("Server address").fill("https://pretend-ai.example/v1");
+  await page.getByLabel("API key").fill("pretend-key-123456");
+  await page.getByRole("button", { name: "Test and save" }).click();
+  await expect(page.getByText("Saved. The server accepted this key.")).toBeVisible();
+}
+
+// Creates a project, opens it, and returns its address.
+async function createProject(page: Page, name: string) {
+  await page.goto("/dashboard");
+  await page.getByLabel("Name").fill(name);
+  await page.getByRole("button", { name: "Create project" }).click();
+  await page.getByRole("link", { name }).click();
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+  return page.url();
+}
+
+// The smallest PDF that has pages with text on them.
+function makePdf(pages: string[]) {
+  const parts = ["<</Type/Catalog/Pages 2 0 R>>", `<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => `${4 + i * 2} 0 R`).join(" ")}]>>`, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>"];
+  for (const text of pages) {
+    const drawing = `BT /F1 12 Tf 72 720 Td (${text}) Tj ET`;
+    parts.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 3 0 R>>>>/Contents ${parts.length + 2} 0 R>>`);
+    parts.push(`<</Length ${drawing.length}>>stream\n${drawing}\nendstream`);
+  }
+  let file = "%PDF-1.4\n";
+  const starts = parts.map((part, i) => {
+    const start = file.length;
+    file += `${i + 1} 0 obj\n${part}\nendobj\n`;
+    return `${String(start).padStart(10, "0")} 00000 n \n`;
+  });
+  const table = `xref\n0 ${parts.length + 1}\n0000000000 65535 f \n${starts.join("")}trailer<</Size ${parts.length + 1}/Root 1 0 R>>\nstartxref\n${file.length}\n%%EOF`;
+  return Buffer.from(file + table);
+}
+
+// ─── Without signing in ───────────────────────────────────────────────────
+
+test("signed-out visitors reach only the public pages", async ({ page, request }) => {
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL("/");
+
+  await page.goto("/there-is-nothing-here");
+  await expect(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible();
+
+  const id = "00000000-0000-4000-a000-000000000001";
+  const requests = {
+    "/api/chat": { chatId: id, keyId: id, model: "m", text: "hi" },
+    "/api/plan": { projectId: id, keyId: id, model: "m" },
+    "/api/index": { id },
+  };
+  for (const [address, data] of Object.entries(requests)) {
+    expect((await request.post(address, { data })).status(), address).toBe(401);
+  }
+});
+
+test("every page tells the browser what it may do", async ({ request }) => {
+  for (const address of ["/", "/dashboard", "/api/chat", "/there-is-nothing-here"]) {
+    const headers = (await request.get(address)).headers();
+    expect(headers["content-security-policy"], address).toContain("default-src 'self'");
+    expect(headers["content-security-policy"], address).toContain("frame-ancestors 'none'");
+    expect(headers["content-security-policy"], address).not.toContain("unsafe-eval"); // only for development
+    expect(headers["x-content-type-options"], address).toBe("nosniff");
+  }
+});
+
+test("the database can be kept awake", async ({ request }) => {
+  expect((await request.post("/api/keep-awake")).status()).toBe(204);
+});
+
+test.describe("before our JavaScript has loaded", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("signing in works, and the login cookies are locked", async ({ page, context }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Sign in with Google" }).click();
+    await expect(page).toHaveURL("/dashboard");
+
+    const cookies = (await context.cookies()).filter((cookie) => cookie.name.startsWith("sb-"));
+    expect(cookies.length).toBeGreaterThan(0);
+    for (const cookie of cookies) expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax" });
+  });
+});
+
+// ─── The main things people do ────────────────────────────────────────────
+
+test("from an idea to a board", async ({ page }) => {
+  await signIn(page);
+  await connectKey(page);
+  await createProject(page, "Recipe app");
+
+  await page.getByRole("combobox", { name: "Model" }).fill("test-planner");
+  await page.getByRole("button", { name: "Make a plan" }).click();
+  await page.getByRole("button", { name: "Approve and put on the board" }).click();
+  await expect(page.getByText("0 of 2 tasks done.")).toBeVisible(); // approving opens the board
+
+  await page.getByRole("button", { name: 'Move "Create the project" to Done' }).click();
+  await expect(page.getByText('"Create the project" is now in Done.')).toBeAttached();
+  await page.reload();
+  await expect(page.getByRole("button", { name: 'Move "Create the project" to To do' })).toBeVisible();
+});
+
+test("a question about a PDF is answered with the page", async ({ page }) => {
+  await signIn(page);
+  await connectKey(page);
+  const project = await createProject(page, "Coffee machine");
+
+  await page.goto(`${project}/documents`);
+  await page.getByLabel("PDF file").setInputFiles({
+    name: "manual.pdf",
+    mimeType: "application/pdf",
+    buffer: makePdf(["Switch the machine on with the green button.", "Descale the machine every three months with vinegar."]),
+  });
+  await page.getByRole("combobox", { name: "Model" }).fill("test-embed");
+  await page.getByRole("button", { name: "Add document" }).click();
+  await expect(page.getByText("Ready: all 2 pieces indexed")).toBeVisible();
+
+  await page.getByRole("button", { name: "Ask your documents" }).click();
+  await expect(page.getByRole("heading", { name: "Ask your documents" })).toBeVisible();
+  await page.getByRole("combobox", { name: "Model" }).fill("test-reader");
+  await page.getByLabel("Your message").fill("How do I descale the machine with vinegar?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("The manual says: Descale the machine")).toBeVisible();
+  await expect(page.getByText("[1] manual.pdf, page 2")).toBeVisible();
+});
+
+test("an AI answer can't put pictures or code on the page", async ({ page }) => {
+  const addresses: string[] = [];
+  page.on("request", (request) => addresses.push(request.url()));
+  await signIn(page);
+  await connectKey(page);
+
+  await page.goto("/dashboard/chat");
+  await page.getByRole("button", { name: "New chat" }).click();
+  await page.getByRole("combobox", { name: "Model" }).fill("test-chat");
+  await page.getByLabel("Your message").fill("Hi");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("11 tokens in")).toBeVisible();
+
+  await expect(page.getByRole("log").locator("img, script")).toHaveCount(0);
+  await expect(page.getByRole("log").locator("strong", { hasText: "all" })).toBeVisible();
+  expect(addresses.filter((address) => address.includes("attacker"))).toEqual([]);
+});
+
+test("someone else's project looks like it doesn't exist", async ({ page, browser }) => {
+  await signIn(page);
+  const project = await createProject(page, "Secret idea");
+
+  const stranger = await (await browser.newContext()).newPage();
+  await signIn(stranger);
+  await expect(stranger.getByText("Secret idea")).toHaveCount(0);
+  for (const address of [project, `${project}/board`, `${project}/documents`]) {
+    await stranger.goto(address);
+    await expect(stranger.getByRole("heading", { name: "This page doesn't exist" }), address).toBeVisible();
+  }
+});
+
+test("deleting your account signs you out for good", async ({ page }) => {
+  await signIn(page);
+  await page.getByLabel("Type DELETE to confirm").fill("DELETE");
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL("/");
+});

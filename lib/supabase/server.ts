@@ -4,6 +4,7 @@ import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { logDbError } from "@/lib/log";
+import { cookieOptions } from "./cookie-options";
 
 // A Supabase client for server code (pages, Server Actions, Route Handlers).
 // It reads and writes the login session through cookies. Create a new one per request.
@@ -14,6 +15,7 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      cookieOptions,
       cookies: {
         getAll() {
           return cookieStore.getAll();

@@ -2,7 +2,19 @@
 
 Newest first. One entry per phase or per notable change.
 
-## 2026-12-23: Phase 9, Knowledge Hub (ask)
+## 2026-12-24: Phase 10, safety review & launch
+- Limits hold with many requests at the same moment: before, 20 at once got 60 projects past a limit of 50. Tasks count toward the 10 MB.
+- Security headers on every page (ADR-025). Login cookies can't be read by JavaScript and only travel over https.
+- Stop on a plan now also stops the AI provider on the live site.
+- The website asks its database for the time every four hours, so Supabase doesn't pause it (ADR-027).
+- Friendly pages for "doesn't exist" and "something went wrong".
+- Browser tests with Playwright (ADR-026), and the isolation test now runs with `npm test`. Tests: 145 → 146, plus 9 in the browser.
+- New: a [runbook](runbook.md) for bad days. GitHub now warns about packages with security holes.
+- The home page no longer says "under construction", and no longer promises that every AI answer knows your project.
+- Migration `20261229000000_launch.sql`. Privacy page: what Vercel and Supabase see of a visit. New packages, only for testing: `@playwright/test`,
+  `@electric-sql/pglite`, `@electric-sql/pglite-pgvector`.
+
+## 2026-12-23: Phase 9, Knowledge Hub (ask) ✅
 - **Ask your documents**: a chat about one project's documents. Every answer names its passages like [2]. A click shows the passage with
   document and page.
 - The question is turned into numbers by the same model as the documents, and the database finds the 8 closest passages (ADR-023).

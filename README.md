@@ -1,7 +1,7 @@
 # ForgeSpace
 
-Your project's brain: turn software ideas into clear plans, and keep the plan, tasks and documents in one
-place so every AI answer knows your project. Free for everyone; users bring their own AI key.
+Your project's brain: turn software ideas into clear plans, move their tasks across a board, and ask questions about your
+PDFs with answers that name the page. Free for everyone; users bring their own AI key.
 
 **Live:** https://forgespaceai.vercel.app
 
@@ -22,7 +22,8 @@ Then open http://localhost:3000.
 | `npm run dev` | Starts the app locally and reloads when you save a file |
 | `npm run build` | Builds the production version (Vercel runs this on every deploy) |
 | `npm run lint` | Checks the code for common mistakes |
-| `npm test` | Runs the automated tests |
+| `npm test` | Runs the small automated tests, including the data-isolation test |
+| `npm run test:browser` | Builds the site and clicks through it in Edge or Chrome, with pretend services |
 
 ## Docs
 

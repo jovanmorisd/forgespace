@@ -15,7 +15,7 @@ and written here.
 | Reading PDFs | **PDF.js** (`pdfjs-dist`, by Mozilla) | The PDF reader inside Firefox. Runs in the user's browser, so we never receive the file (ADR-021). |
 | AI calls | **Vercel AI SDK** + provider packages | One way of calling OpenAI, Anthropic and Google Gemini with the user's key, plus `@ai-sdk/openai-compatible` for any OpenAI-compatible URL (Groq, OpenRouter, FreeLLMAPI, Ollama). |
 | Input checking | **Zod** | Checks that data coming in from users (or from AI) has the right shape. |
-| Tests | **Vitest** (+ Playwright on Day 10) | Automatic checks that features still work. |
+| Tests | **Vitest**, **Playwright**, **PGlite** | Small tests, a robot that clicks through the site, and a Postgres in memory for both. |
 | Hosting | **Vercel Hobby** | Free for non-commercial projects. Deploys automatically on every push to GitHub. |
 | Code hosting | **GitHub** | Version history and backup; triggers deploys. |
 
@@ -38,6 +38,8 @@ and written here.
 | @ai-sdk/openai, anthropic, google, openai-compatible | 4.0.136, 4.0.121, 4.0.141, 3.0.106 | Phase 5 |
 | markdown-to-jsx | 9.12.0 | Phase 5 |
 | pdfjs-dist | 6.5.438 | Phase 8 |
+| @playwright/test (dev) | 1.66.0 | Phase 10 |
+| @electric-sql/pglite, pglite-pgvector (dev) | 0.6.3, 0.1.3 | Phase 10 |
 
 New packages are installed only when that version has been public for at least a week, so a bad release has had time to be noticed.
 
@@ -54,7 +56,7 @@ Phases 7 and 9 also needed nothing new.
 ## Database changes
 
 SQL migrations live in `supabase/migrations/` and are pasted into the Supabase SQL Editor, once per project
-(dev first, then prod). `supabase/tests/rls_isolation.sql` proves data isolation and can be re-run any time.
+(dev first, then prod). `supabase/tests/rls_isolation.sql` proves data isolation and can be re-run any time. `npm test` runs it too, on a database in memory.
 
 ## Free providers we point users to (for their own keys)
 

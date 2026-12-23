@@ -194,3 +194,25 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
   hide where a link goes.
 - **Trade-off:** Deleting a document doesn't remove passages from old answers (the delete question says so). A tricked model can still write
   something wrong. That's why every passage can be opened and compared.
+
+### ADR-025: One fixed set of security headers for all pages
+- **Date:** 2026-12-24 · **Status:** Accepted
+- **Decision:** `next.config.ts` sends the same Content-Security-Policy with every page. Everything must come from our own address. Small scripts inside our
+  pages are allowed (`'unsafe-inline'`), because Next.js needs them.
+- **Why:** The stricter way (a new secret word per visit, a "nonce") means that no page can be prepared in advance. Pages would be slower and use more of
+  Vercel's free hours. Our first wall is that we never show HTML from users or AI. The headers are the second one: they stop data from being sent elsewhere.
+- **Trade-off:** If someone got a script into a page, this header alone wouldn't stop it from running. `form-action` must list Supabase and Google, or signing
+  in fails before our JavaScript has loaded.
+
+### ADR-026: Browser tests use the real build, a real Postgres and pretend services
+- **Date:** 2026-12-24 · **Status:** Accepted
+- **Decision:** Playwright clicks through the production build in the Edge or Chrome that's already installed. Supabase and the AI are played by
+  `e2e/fake-services.mjs`, on top of PGlite (Postgres in memory) with our real migrations. The app has no setting that loosens a protection for tests.
+- **Why:** No accounts, keys or internet needed, the same result every time, and RLS really counts.
+- **Trade-off:** The pretend Supabase understands only the requests we make today. A new kind of query may need a line there. Real providers must still be tried by hand.
+
+### ADR-027: The website keeps its own database awake
+- **Date:** 2026-12-24 · **Status:** Accepted by the owner
+- **Decision:** A Vercel schedule calls a private function every four hours, and it asks the database for the time.
+- **Why:** Supabase pauses free projects after about a week with hardly any use, and then nobody can sign in. The free plan allows it, and it needs no extra service or secret.
+- **Trade-off:** Supabase doesn't promise that this always works; only the paid plan does. The runbook says how to resume a paused project. Vercel's schedules are still marked as beta.

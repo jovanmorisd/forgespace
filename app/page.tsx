@@ -9,7 +9,7 @@ const features = [
   },
   {
     title: "Know",
-    text: "Upload your PDFs and docs. Ask questions and get answers that cite their sources.",
+    text: "Add your PDFs, ask questions about them, and get answers that name the document and page.",
   },
   {
     title: "Your key, your model",
@@ -30,8 +30,7 @@ export default function Home() {
           Your project&apos;s brain.
         </h1>
         <p className="max-w-2xl text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-          ForgeSpace turns software ideas into clear plans and keeps your plan, tasks and documents in one
-          place, so every AI answer knows your project.
+          ForgeSpace turns software ideas into clear plans, and keeps your plans, tasks and documents in one place.
         </p>
         <form action={signInWithGoogle}>
           <button
@@ -56,9 +55,10 @@ export default function Home() {
       </section>
 
       <footer className="mt-auto flex flex-wrap gap-x-4 gap-y-2 pt-16 text-sm text-zinc-500">
-        <span>Free for everyone. Under construction: phase 9 of 10.</span>
+        <span>Free for everyone.</span>
         <Link href="/privacy" className="underline underline-offset-4">Privacy</Link>
         <Link href="/terms" className="underline underline-offset-4">Terms</Link>
+        <a href="https://github.com/jovanmorisd/forgespace/issues" className="underline underline-offset-4">Report a problem</a>
       </footer>
     </main>
   );

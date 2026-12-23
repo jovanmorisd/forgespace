@@ -71,7 +71,7 @@ Run the **same two files** again, **before** the push. Check the project name at
 - [x] Dev: migration + isolation test
 - [x] Dev: a real question about a real PDF with a real key
 - [x] Prod: migration + isolation test
-- [ ] Live: ask a question on https://forgespaceai.vercel.app
+- [x] Live: ask a question on https://forgespaceai.vercel.app
 
 ## Files in this folder
 
