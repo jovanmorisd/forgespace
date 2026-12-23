@@ -68,8 +68,8 @@ Step C would switch off chat and plans on the live site.
 - [x] Limits can't be reset or skipped by talking to the database directly
 - [x] Editing, approving and moving tried in a browser: lost connection, server error, two tabs, phone width, hostile text
 - [x] All Phase 5 and 6 attacks on chat and planner give the same results as before
-- [ ] Dev: migration + isolation test, dragging a task with a real mouse
-- [ ] Prod: migration + isolation test
+- [x] Dev: migration + isolation test, dragging a task with a real mouse
+- [x] Prod: migration + isolation test
 - [ ] Live: approve a plan and move a task on https://forgespaceai.vercel.app
 
 ## Files in this folder
