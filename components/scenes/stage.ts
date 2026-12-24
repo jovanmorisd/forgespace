@@ -51,6 +51,7 @@ export function startStage(
 
   function draw(now: number) {
     frame = 0;
+    if (now - before < 12) return wake(); // 80 times a second is plenty, also on a faster screen
     const isRunning = before > 0 && now - before < 500;
     const passed = isRunning ? (now - before) / 1000 : 1 / 60; // after a break, go on where it stopped
     before = now;
@@ -92,8 +93,9 @@ export function startStage(
   const stop = new AbortController();
   const { signal } = stop;
   addEventListener("scroll", wake, { passive: true, signal });
-  if (!isStill && matchMedia("(hover: hover)").matches) {
+  if (matchMedia("(hover: hover)").matches) {
     addEventListener("pointermove", (e) => {
+      if (isPaused) return;
       mouse.x = e.clientX / innerWidth - 0.5;
       mouse.y = e.clientY / innerHeight - 0.5;
       wake();

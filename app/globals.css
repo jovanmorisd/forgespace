@@ -3,6 +3,9 @@
 /* dark: classes follow the data-theme attribute on <html>, set by the script in layout.tsx */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/* simple: for the two backgrounds without a picture of their own (see lib/look.ts) */
+@custom-variant simple (&:where([data-backdrop=blueprint] *, [data-backdrop=plain] *));
+
 /* Every colour of the app has a name here, once for light and once for dark. Pages use only the names. */
 :root {
   --background: #ffffff;
@@ -79,6 +82,52 @@ body {
   box-shadow: 0 4px 0 var(--edge);
 }
 
+/* The top of the projects page. It leaves room to see the background you chose (components/backdrop.tsx). */
+@utility welcome {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  min-height: 24rem;
+  :where([data-backdrop="city"], [data-backdrop="planets"]) & {
+    padding-top: 18rem; /* on a phone these two stand above the words */
+  }
+  :where([data-backdrop="blueprint"], [data-backdrop="plain"]) & {
+    min-height: 0;
+  }
+  @media (width >= 48rem) {
+    min-height: 22rem;
+    padding-block: 5.5rem 0;
+    :where([data-backdrop="blueprint"], [data-backdrop="plain"]) & {
+      min-height: 18rem;
+      padding-top: 2rem;
+    }
+  }
+}
+
+/* A picture you can choose (app/dashboard/appearance.tsx). */
+@utility picture-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.375rem;
+  border: 2px solid var(--line);
+  border-radius: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  &:hover {
+    background: var(--surface);
+  }
+  &:has(:checked) {
+    border-color: var(--link);
+  }
+  &:has(:focus-visible) {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+}
+
 /* Where something will be once you've added it. */
 @utility empty-box {
   display: flex;
@@ -88,6 +137,7 @@ body {
   padding: 3rem 1.5rem;
   border: 1px dashed color-mix(in srgb, var(--soft) 60%, transparent);
   border-radius: 1rem;
+  background: color-mix(in srgb, var(--background) 82%, transparent);
   color: var(--soft);
   text-align: center;
   text-wrap: balance;
@@ -249,11 +299,31 @@ body {
     background: #060b18a6;
     backdrop-filter: blur(3px);
   }
+  &:has(.picture-choice)::backdrop {
+    background: #060b1833; /* you want to see the background you choose */
+    backdrop-filter: none;
+  }
 }
 @keyframes arrive {
   from {
     opacity: 0;
     transform: translateY(-0.5rem) scale(0.97);
+  }
+}
+
+/* Lines that draw themselves once (components/blueprint.tsx). */
+@utility ink {
+  & > * {
+    stroke-dasharray: 1;
+    :where([data-moves="yes"]) & {
+      animation: ink 2.4s ease-in-out both;
+      animation-delay: inherit;
+    }
+  }
+}
+@keyframes ink {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 

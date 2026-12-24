@@ -8,10 +8,12 @@ import { Menu, MenuItem } from "@/components/menu";
 import { ResultMessage } from "@/components/result-message";
 import { useFormAction } from "@/lib/use-form-action";
 import { deleteAccount, saveDetails } from "./actions";
+import { AppearanceDialog } from "./appearance";
 
-// The round button at the top right: who you are, your details, signing out, and deleting your account.
+// The round button at the top right: who you are, your details, how the app looks, signing out, and deleting your account.
 export function ProfileMenu({ name, email }: { name?: string; email: string }) {
   const details = useOpen();
+  const appearance = useOpen();
   const deleting = useOpen();
   const letter = [...(name ?? email)][0]?.toUpperCase();
 
@@ -24,6 +26,7 @@ export function ProfileMenu({ name, email }: { name?: string; email: string }) {
         </div>
         <div className="border-y border-line py-1">
           <MenuItem icon="person" onClick={details.open}>Edit my details</MenuItem>
+          <MenuItem icon="picture" onClick={appearance.open}>Appearance</MenuItem>
           <form action={signOut}>
             <MenuItem icon="signOut" type="submit">Sign out</MenuItem>
           </form>
@@ -33,6 +36,7 @@ export function ProfileMenu({ name, email }: { name?: string; email: string }) {
         </div>
       </Menu>
       {details.isOpen && <DetailsDialog name={name} email={email} onClose={details.close} />}
+      {appearance.isOpen && <AppearanceDialog onClose={appearance.close} />}
       {deleting.isOpen && <DeleteAccountDialog onClose={deleting.close} />}
     </>
   );

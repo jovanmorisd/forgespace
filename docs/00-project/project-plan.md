@@ -71,6 +71,7 @@ free) an AI API key.
 | 11 | The 3D redesign | See a live 3D home page and one style on every page, in light and dark | 🔨 Built and tested; next: the owner looks at it, then it goes live |
 | 12 | Sign in with email and password | Create an account without Google, sign in, and choose a new password when you forgot it | 🔨 Built and tested with a pretend Supabase; next: the owner sets up the emails (dev, then prod), then it goes live |
 | 13 | Polish | Use one menu bar, a profile button, three dots and windows on every page | 🔨 Built and tested; next: the owner looks at it, then it goes live |
+| 14 | Appearance | Choose the background of your signed-in pages, and switch its movement off | 🔨 Built and tested; next: the owner looks at it, then it goes live |
 
 ## After the MVP (version 1 backlog, in order)
 

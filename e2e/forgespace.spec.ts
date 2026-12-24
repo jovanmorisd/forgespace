@@ -353,6 +353,29 @@ test("the name you choose stays, also after signing in again", async ({ page }) 
   await expect(page.getByRole("heading", { name: "Welcome, Asha", exact: true })).toBeVisible();
 });
 
+test("the background you choose stays on this device", async ({ page }) => {
+  await createAccount(page, "a good long password");
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-backdrop", "forge");
+
+  await page.getByRole("button", { name: "Your profile" }).click();
+  await page.getByRole("button", { name: "Appearance" }).click();
+  const dialog = page.getByRole("dialog", { name: "Appearance" });
+  await expect(dialog.getByRole("radio", { name: "Forge" })).toBeChecked();
+  await dialog.getByText("Valley", { exact: true }).click();
+  await expect(html).toHaveAttribute("data-backdrop", "valley");
+  await dialog.getByRole("checkbox", { name: "Let it move" }).uncheck();
+  await page.keyboard.press("Escape");
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Welcome" })).toBeVisible();
+  await expect(html).toHaveAttribute("data-backdrop", "valley");
+  await expect(html).toHaveAttribute("data-moves", "no");
+  await page.evaluate(() => localStorage.setItem("backdrop", "something old")); // a background we don't have anymore
+  await page.reload();
+  await expect(html).toHaveAttribute("data-backdrop", "forge");
+});
+
 test("a project is changed and deleted with its three dots", async ({ page }) => {
   await signIn(page);
   await createProject(page, "Old name");

@@ -1,37 +1,15 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-
-// Saved choice first, otherwise the computer's setting. Same logic as the script in app/layout.tsx.
-function startingTheme() {
-  let saved: string | null = null;
-  try {
-    saved = localStorage.getItem("theme");
-  } catch {}
-  if (saved === "light" || saved === "dark") return saved;
-  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
+import { putLookBack, saveLook } from "@/lib/look";
 
 export function ThemeToggle() {
-  // In development React clears <html>'s attributes once; put the theme back before paint.
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    if (!root.dataset.theme) root.dataset.theme = startingTheme();
-  }, []);
-
-  function toggle() {
-    const root = document.documentElement;
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = next;
-    try {
-      localStorage.setItem("theme", next);
-    } catch {}
-  }
+  useLayoutEffect(putLookBack, []);
 
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={() => saveLook("theme", document.documentElement.dataset.theme === "dark" ? "light" : "dark")}
       aria-label="Switch between light and dark mode"
       title="Switch between light and dark mode"
       className="round-button border border-line"

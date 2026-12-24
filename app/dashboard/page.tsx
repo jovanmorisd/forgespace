@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ProjectCount } from "@/components/backdrop";
 import { StillScene } from "@/components/still-scene";
 import { nameOf } from "@/lib/accounts";
 import { day } from "@/lib/dates";
@@ -35,13 +36,15 @@ async function Projects() {
 
   return (
     <div className="flex flex-col gap-10 py-10">
-      <section className="card relative isolate flex flex-col items-start gap-6 overflow-hidden p-6 sm:min-h-60 sm:justify-between sm:p-8">
-        <div className="absolute top-1/2 -right-14 -z-10 w-[27rem] -translate-y-1/2 max-md:hidden">
+      <ProjectCount count={projects?.length ?? 0} />
+      <section className="welcome">
+        {/* Only for the two backgrounds that have no picture of their own. */}
+        <div className="absolute top-1/2 -right-20 -z-10 hidden w-[38rem] -translate-y-1/2 mask-[linear-gradient(90deg,transparent_12%,black_45%,black_80%,transparent_98%),linear-gradient(180deg,black_70%,transparent_97%)] mask-intersect md:simple:block">
           <StillScene name="city" className="w-full" />
         </div>
         <div className="max-w-full break-words md:max-w-[52%]">
-          <h1 className="title text-4xl sm:text-5xl">{name ? `Welcome, ${name}` : "Welcome"}</h1>
-          <p className="mt-3 text-soft">{projects?.length ? "Open a project, or start the next one." : "Start with an idea. One sentence is enough."}</p>
+          <h1 className="title text-4xl sm:text-6xl">{name ? `Welcome, ${name}` : "Welcome"}</h1>
+          <p className="mt-3 text-lg">{projects?.length ? "Open a project, or start the next one." : "Start with an idea. One sentence is enough."}</p>
         </div>
         <NewProjectButton />
       </section>

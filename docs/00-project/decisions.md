@@ -218,7 +218,7 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
 - **Trade-off:** Supabase doesn't promise that this always works; only the paid plan does. The runbook says how to resume a paused project. Vercel's schedules are still marked as beta.
 
 ### ADR-028: Live 3D on the home page only, with three.js and no outside files
-- **Date:** 2026-12-24 · **Status:** Accepted by the owner (chosen from three working previews)
+- **Date:** 2026-12-24 · **Status:** Accepted by the owner (chosen from three working previews). "Home page only" was changed by ADR-032
 - **Decision:** Two scenes, built by our own code: shapes, light and all pictures on the surfaces. three.js is loaded only when a scene is nearly on screen, after the text.
   A scene draws only when something changes. Where 3D doesn't work, people see a picture of it.
 - **Why:** The owner disliked the plain look. A video would be bigger, blurry on large screens, and need one file per mode. Finished 3D models would need licences, downloads and
@@ -248,3 +248,11 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
 - **Why:** The browser already does the hard part: keyboard, Esc, focus, screen readers. ADR-029 asked whether we'd need a library for this one day. We don't. Google writes `full_name` again at every
   sign-in, so an own name needs its own place. A separate table would be more work for one word.
 - **Trade-off:** Browsers from before about 2026 show a simpler menu bar, and menus less exactly in place. `user_metadata` can be changed by its owner, so it must never decide what somebody may do.
+
+### ADR-032: Everybody chooses the background of the signed-in pages, and the browser remembers it
+- **Date:** 2026-12-24 · **Status:** Accepted by the owner (chosen from six working previews)
+- **Decision:** Seven backgrounds in the profile menu under "Appearance", with Forge at the start. Forge, Valley and Pond are our own WebGL2 programs without a library. City and Planets are the scenes from
+  the home page. They move only on the projects page, and never when somebody switched the movement off. The choice is saved in `localStorage`, like light and dark.
+- **Why:** The owner wanted the look of the home page inside too, and liked all six previews. A moving picture behind text you're reading is tiring, so the other pages get a faint, still one. The browser is
+  enough as a place to save it: no table, no request, and no wrong look for a moment while the page loads. The visitor's graphics chip does the work, so it costs us nothing.
+- **Trade-off:** The choice doesn't travel to other devices. About 1,100 more lines that need some knowledge of shaders to change. The small pictures in the window must be taken again when a background changes.

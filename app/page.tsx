@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { button } from "@/components/form-styles";
 import { Scene } from "@/components/scene";
+import { StillScene } from "@/components/still-scene";
 import { SiteFooter, SiteHeader, wide } from "@/components/site-frame";
 import { TryBoard } from "@/components/try-board";
 
@@ -69,7 +70,7 @@ export default function Home() {
         <div className="absolute inset-0 -z-10 mask-[linear-gradient(0deg,transparent_30%,black_58%)] landscape:mask-[linear-gradient(90deg,transparent_8%,black_52%)]">
           <Scene
             name="city"
-            stillClassName="absolute top-20 -right-1/4 w-[170%] max-w-none landscape:top-1/2 landscape:right-0 landscape:w-3/5 landscape:-translate-y-1/2"
+            still={<StillScene name="city" className="absolute top-20 -right-1/4 w-[170%] max-w-none landscape:top-1/2 landscape:right-0 landscape:w-3/5 landscape:-translate-y-1/2" />}
           />
         </div>
         <SiteHeader />
@@ -151,7 +152,7 @@ export default function Home() {
 
       <section className="relative border-t border-line lg:flex lg:min-h-[max(100svh,44rem)] lg:items-center">
         <div className="relative aspect-square max-h-svh w-full lg:absolute lg:inset-y-0 lg:left-0 lg:aspect-auto lg:h-full lg:w-[58%]">
-          <Scene name="planets" stillClassName="absolute inset-0 size-full object-contain" canPause />
+          <Scene name="planets" still={<StillScene name="planets" className="absolute inset-0 size-full object-contain" />} canPause />
         </div>
         <div className={`${wide} grid gap-8 pb-20 lg:grid-cols-[6fr_5fr] lg:py-20`}>
           <h2 className="title relative text-5xl sm:text-6xl lg:col-start-2">Your whole project, moving as one.</h2>

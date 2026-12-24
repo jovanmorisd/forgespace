@@ -94,7 +94,7 @@ export function Conversation({
           e.preventDefault();
           send();
         }}
-        className="sticky bottom-0 mt-auto flex flex-col gap-3 border-t border-line bg-background py-4"
+        className="sticky bottom-0 mt-auto flex flex-col gap-3 border-t border-line bg-background/90 py-4 backdrop-blur-md"
       >
         <ModelPicker keys={keys} choice={choice} />
         <AnswerProblem error={error} choice={choice} />

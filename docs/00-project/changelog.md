@@ -2,6 +2,15 @@
 
 Newest first. One entry per phase or per notable change.
 
+## 2026-12-24: Phase 14, appearance 🔨 (not live yet)
+- Living backgrounds on the signed-in pages. **Appearance** in the profile menu offers seven: Forge, Valley, Pond, City, Planets, Blueprint and Plain (ADR-032). All in light and dark.
+- In Valley every project is a cabin, in Pond a fish. Click the water, and the fish come.
+- They move on the projects page and stand still, very faint, everywhere else. "Let it move" switches all movement off.
+- Your browser remembers the choice, like light and dark. Privacy says so.
+- The projects page greets you without a box around the words, so you see the background.
+- The planet machine draws about half as often on fast screens. It looks the same and saves battery.
+- No new packages, no migration, no setup. Browser tests: 16 → 17.
+
 ## 2026-12-24: Phase 13, polish 🔨 (not live yet)
 - A rounded menu bar with icons on all signed-in pages. The pill slides to the page you open.
 - A round profile button at the top right: edit my details, sign out, delete my account. Deleting opens a window where you type DELETE.

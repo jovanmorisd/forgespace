@@ -20,6 +20,7 @@ Starting point (2026-12-21): new to JavaScript and React.
 | 11 | How 3D works, drawing only when needed, loading code late, CSS variables, cleaning up, accessibility | ⬜ |
 | 12 | Hashes & salt, one-time links, not telling strangers who has an account, forms that work without JavaScript, `switch`, regular expressions | ⬜ |
 | 13 | Windows and menus from the browser (`<dialog>`, `popover`), `children`, handing over functions, where a name is saved | ⬜ |
+| 14 | Shaders and patterns made of numbers, `localStorage`, notes on `<html>` (`data-…`), `useSyncExternalStore`, `useEffectEvent` | ⬜ |
 
 ## Notes and questions
 

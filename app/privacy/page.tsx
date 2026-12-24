@@ -52,7 +52,7 @@ const sections = [
             "A request counter",
             "How many AI requests you made in the current minute and day, so that everyone gets a fair share of the free service.",
           ],
-          ["Your theme choice", "Light or dark is saved only in your own browser and never sent to us."],
+          ["How the app looks for you", "Light or dark and the background you chose are saved only in your own browser and never sent to us."],
         ]}
       />
     ),

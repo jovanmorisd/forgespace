@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Backdrop } from "@/components/backdrop";
 import { Nav } from "@/components/nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { nameOf } from "@/lib/accounts";
@@ -11,7 +12,9 @@ import { ProfileMenu } from "./profile";
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (
     <>
-      <header className="z-10 border-b border-line bg-background md:sticky md:top-0">
+      {/* Like the menu: it needs the page's address, which is only known when someone visits. */}
+      <Suspense fallback={null}><Backdrop /></Suspense>
+      <header className="z-10 border-b border-line bg-background/80 backdrop-blur-md md:sticky md:top-0">
         <div className="mx-auto grid w-full max-w-5xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-8 md:grid-cols-[1fr_auto_1fr]">
           <Link href="/dashboard" className="title justify-self-start text-xl">ForgeSpace</Link>
           <div className="max-md:order-last max-md:col-span-2"><Nav /></div>
