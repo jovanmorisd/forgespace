@@ -27,7 +27,7 @@ New packages, only for testing: `@playwright/test`, `@electric-sql/pglite`, `@el
 | 3 | No security headers at all | If a hole is ever found, nothing would soften it | Fixed |
 | 4 | Login cookies could be read by JavaScript | Same | Fixed |
 | 5 | Stop on a plan didn't reach the AI provider on the live site | You'd pay for words you never see | Fixed (for chat it worked) |
-| 6 | Supabase also accepts sign-ups with e-mail and password | Someone could make thousands of accounts without Google | **You switch it off** (Step B) |
+| 6 | Supabase also accepts sign-ups with e-mail and password | Someone could make thousands of accounts without Google Switched off in both databases (Step B) |
 | 7 | The database would fall asleep after a quiet week | Nobody can sign in | Checked every 4 hours |
 | 8 | The home page promised that every AI answer knows your project | Not true | Text corrected |
 
@@ -99,7 +99,7 @@ The browser tests use pretend versions of Supabase and an AI provider. They neve
 - [x] GitHub warns about packages with holes (Dependabot alerts)
 - [x] Dev: migration, sign-in, PDF upload and questions work
 - [x] Prod: migration, isolation test and Redirect URLs done by the owner
-- [ ] Dev and prod: e-mail sign-up is off (look at the **Email** row once more)
+- [x] Dev and prod: e-mail sign-up is off (dev checked from outside, prod switched off by the owner)
 - [x] Live: security headers, error pages, sign-in, plan and document questions
 - [ ] Live: `keep-awake` ran
 - [ ] Link shared

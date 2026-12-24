@@ -2,8 +2,9 @@
 
 Newest first. One entry per phase or per notable change.
 
-## 2026-12-24: Phase 10, safety review & launch
+## 2026-12-24: Phase 10, safety review & launch ✅
 - Limits hold with many requests at the same moment: before, 20 at once got 60 projects past a limit of 50. Tasks count toward the 10 MB.
+- Only Google can create accounts: sign-up with e-mail is switched off in both databases.
 - Security headers on every page (ADR-025). Login cookies can't be read by JavaScript and only travel over https.
 - Stop on a plan now also stops the AI provider on the live site.
 - The website asks its database for the time every four hours, so Supabase doesn't pause it (ADR-027).
