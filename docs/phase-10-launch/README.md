@@ -97,8 +97,9 @@ The browser tests use pretend versions of Supabase and an AI provider. They neve
 - [x] Attacks from phases 5 to 9 repeated, development and production: same results as before
 - [x] Packages: no known holes, signatures checked. Git history: no secrets
 - [x] GitHub warns about packages with holes (Dependabot alerts)
-- [ ] Dev: migration + isolation test, e-mail sign-up off, sign-in works
-- [ ] Prod: migration + isolation test, e-mail sign-up off, only the real address in Redirect URLs
+- [x] Dev: migration, sign-in, PDF upload and questions work
+- [x] Prod: migration, isolation test and Redirect URLs done by the owner
+- [ ] Dev and prod: e-mail sign-up is off (look at the **Email** row once more)
 - [ ] Live: security headers, error pages, sign-in on computer and phone
 - [ ] Live: `keep-awake` ran
 - [ ] Link shared
