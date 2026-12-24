@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
-import { explainDbError, logDbError } from "@/lib/log";
+import { explainDbError } from "@/lib/log";
 import { hasTasks, planShape } from "@/lib/plan";
 import { requireUser } from "@/lib/supabase/server";
 import { planId, projectId } from "@/lib/validation";
@@ -41,14 +41,14 @@ export async function approvePlan(formData: FormData): Promise<ActionResult> {
   redirect(`/dashboard/projects/${project.data}/board`);
 }
 
-export async function deletePlan(formData: FormData) {
+export async function deletePlan(formData: FormData): Promise<ActionResult> {
   const plan = planId.safeParse(formData.get("id"));
   const project = projectId.safeParse(formData.get("projectId"));
-  if (!plan.success || !project.success) return;
+  if (!plan.success || !project.success) return { ok: false, message: "This plan doesn't exist anymore. Refresh the page." };
 
   const { supabase } = await requireUser();
   // RLS makes this a no-op for plans outside the caller's workspaces.
   const { error } = await supabase.from("plans").delete().eq("id", plan.data);
-  if (error) logDbError("deletePlan", error);
+  if (error) return { ok: false, message: explainDbError("deletePlan", error, "Couldn't delete this plan. Please try again.") };
   redirect(`/dashboard/projects/${project.data}`); // the deleted plan's own address leads nowhere now
 }

@@ -29,7 +29,7 @@ export function useModelChoice(lastKeyId: string, lastModel: string, kind: Model
 export function ModelPicker({ keys, choice }: { keys: KeyChoice[]; choice: ReturnType<typeof useModelChoice> }) {
   return (
     <div className="grid grid-cols-2 gap-3">
-      <label className="flex min-w-0 flex-col gap-1 text-sm">
+      <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
         Key
         <select
           value={choice.keyId}
@@ -44,7 +44,7 @@ export function ModelPicker({ keys, choice }: { keys: KeyChoice[]; choice: Retur
           ))}
         </select>
       </label>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
         Model
         <input
           value={choice.model}
@@ -63,11 +63,13 @@ export function ModelPicker({ keys, choice }: { keys: KeyChoice[]; choice: Retur
   );
 }
 
+export const problemText = (error: Error) =>
+  error instanceof TypeError // what browsers report when the connection breaks
+    ? "The connection was lost. Check your internet, then refresh the page to see what was saved."
+    : error.message;
+
 // What went wrong with the last answer, or else with loading the models.
 export function AnswerProblem({ error, choice }: { error?: Error; choice: ReturnType<typeof useModelChoice> }) {
-  const problem =
-    error instanceof TypeError // what browsers report when the connection breaks
-      ? "The connection was lost. Check your internet, then refresh the page to see what was saved."
-      : (error?.message ?? choice.list?.problem);
+  const problem = error ? problemText(error) : choice.list?.problem;
   return problem && <p role="alert" className="text-sm break-words text-danger">{problem}</p>;
 }

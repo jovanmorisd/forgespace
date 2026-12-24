@@ -26,7 +26,7 @@ New package: `three` 0.187.0 (MIT licence, free). Only for development: `@types/
 |---|---|---|
 | Background | White `#ffffff` | Night blue, nearly black `#0a1122` |
 | City | White buildings, blue lines, daylight | Lit windows and street lamps on a blueprint |
-| Planets | Polished brass in a bright room | Gold in a dark room |
+| Planets | Polished brass in a bright room | Gold around a sun that shines (since Phase 13) |
 
 The button in the corner switches while the 3D is running.
 

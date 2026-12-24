@@ -47,7 +47,7 @@ async function LoadedDocuments({ params }: Pick<Props, "params">) {
   const lastKey = keys.find((key) => key.id === rows[0]?.api_key_id);
 
   return (
-    <div className="flex flex-col gap-8 py-12">
+    <div className="flex flex-col gap-8 py-10">
       <section className="flex flex-col gap-2">
         <Link href={`/dashboard/projects/${id.data}`} className="self-start text-sm link underline">← Back to the plan</Link>
         <h1 className="title text-4xl break-words">Documents for {project.data.name}</h1>

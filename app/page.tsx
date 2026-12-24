@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { button } from "@/components/form-styles";
 import { Scene } from "@/components/scene";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { SiteFooter, SiteHeader, wide } from "@/components/site-frame";
 import { TryBoard } from "@/components/try-board";
 
-const wide = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 const headline = "title text-4xl sm:text-5xl";
 
 // An example of a plan, much shorter than a real one.
@@ -73,14 +72,7 @@ export default function Home() {
             stillClassName="absolute top-20 -right-1/4 w-[170%] max-w-none landscape:top-1/2 landscape:right-0 landscape:w-3/5 landscape:-translate-y-1/2"
           />
         </div>
-        <header className={`${wide} flex items-center justify-between py-5`}>
-          <span className="title text-xl">ForgeSpace</span>
-          <div className="flex items-center gap-3">
-            {/* Without prefetch: visitors who only look around shouldn't use up free-plan function calls (see proxy.ts). */}
-            <Link href="/sign-in" prefetch={false} className={`${button} btn-quiet`}>Sign in</Link>
-            <ThemeToggle />
-          </div>
-        </header>
+        <SiteHeader />
         <div className={`${wide} mt-auto pt-[44svh] pb-14 landscape:my-auto landscape:py-10`}>
           <div className="flex flex-col items-start gap-6 landscape:max-w-[46%]">
             <h1 className="title text-[clamp(2.4rem,5.6vw,5rem)]">Your idea, drawn up and ready to build.</h1>
@@ -235,12 +227,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className={`${wide} flex flex-wrap gap-x-6 gap-y-3 py-10 text-soft`}>
-        <span className="mr-auto">ForgeSpace is free for everyone.</span>
-        <Link href="/privacy" className="link">Privacy</Link>
-        <Link href="/terms" className="link">Terms</Link>
-        <a href="https://github.com/jovanmorisd/forgespace/issues" className="link">Report a problem</a>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

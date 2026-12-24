@@ -2,6 +2,16 @@
 
 Newest first. One entry per phase or per notable change.
 
+## 2026-12-24: Phase 13, polish 🔨 (not live yet)
+- A rounded menu bar with icons on all signed-in pages. The pill slides to the page you open.
+- A round profile button at the top right: edit my details, sign out, delete my account. Deleting opens a window where you type DELETE.
+- You can choose the name ForgeSpace greets you with. It stays after the next sign-in with Google.
+- Three dots on projects, plans, documents, chats and keys. New projects, plans, PDFs and keys open in a window (ADR-031).
+- Privacy, Terms, "doesn't exist" and "something went wrong" have the new design. Privacy says that you can choose a name.
+- The planet machine can be seen in dark mode: its sun is a lamp now.
+- Fixed: when deleting something failed, nobody told you. A new project now opens by itself.
+- No new packages, no migration, no setup. Tests: 160 → 162, browser tests: 14 → 16.
+
 ## 2026-12-24: Phase 12, sign in with email and password 🔨 (not live yet)
 - New pages: sign in, create account, forgot password, new password. Google works as before (ADR-030).
 - An account only opens after a link from an email **and** a click on our page. A new password needs such a link too.

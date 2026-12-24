@@ -24,7 +24,8 @@ docs/
 ├── phase-09-knowledge-hub-ask/
 ├── phase-10-launch/
 ├── phase-11-redesign/        ← after the MVP: the 3D home page and the new look
-└── phase-12-email-sign-in/   ← sign in with email and password, forgot password
+├── phase-12-email-sign-in/   ← sign in with email and password, forgot password
+└── phase-13-polish/          ← menu bar, profile button, three dots, windows
 ```
 
 ## What's inside every phase folder

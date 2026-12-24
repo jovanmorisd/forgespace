@@ -4,7 +4,9 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { Dialog, useOpen } from "@/components/dialog";
 import { button, input } from "@/components/form-styles";
+import { Icon } from "@/components/icons";
 import { AnswerProblem, ModelPicker, useModelChoice, type KeyChoice } from "@/components/model-picker";
 import { textOf, type Message } from "@/lib/messages";
 import { readUnfinishedPlan, type Plan } from "@/lib/plan";
@@ -32,6 +34,7 @@ export function Planner({
   const router = useRouter();
   const choice = useModelChoice(lastKeyId, lastModel);
   const [notes, setNotes] = useState("");
+  const dialog = useOpen(); // the form for another plan. For the first plan it's right on the page.
 
   const { messages, sendMessage, stop, status, error } = useChat<Message>({
     transport,
@@ -47,48 +50,70 @@ export function Planner({
   const plan = useUnfinishedPlan(textOf(answer));
   const isSaved = !error && answer?.metadata?.status === "ok";
 
+  const progress = (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {isBusy && <button type="button" onClick={stop} className={`${button} btn-quiet`}>Stop</button>}
+      <p role="status" className="text-sm text-soft">
+        {/* Leaving stops it: useChat ends the request when its page closes. */}
+        {isBusy && `${plan ? "Writing your plan" : "Thinking"}… Stay on this page until it's done.`}
+      </p>
+    </div>
+  );
+  const form = (
+    <form
+      method="post" // if it's sent before this code has loaded, the notes must not end up in the page's address
+      onSubmit={(e) => {
+        e.preventDefault();
+        dialog.close();
+        if (!isBusy) sendMessage({ text: notes }, { body: { projectId, keyId: choice.keyId, model: choice.model } });
+      }}
+      className="flex flex-col gap-4"
+    >
+      <p className="text-sm leading-6 text-soft">
+        The AI reads this project&apos;s name and description. The more you wrote there, the better the plan.
+        {children && " It starts from scratch, and your earlier plans stay."}
+      </p>
+      <label className="flex flex-col gap-1.5 font-medium">
+        <span>Anything else to consider? <span className="font-normal text-soft">(optional)</span></span>
+        <textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          maxLength={2000}
+          rows={3}
+          placeholder="e.g. I know a little Python. It has to run on free hosting."
+          className={input}
+        />
+      </label>
+      <ModelPicker keys={keys} choice={choice} />
+      <AnswerProblem error={error} choice={choice} />
+      {!isBusy && <button type="submit" className={`${button} btn-primary self-start`}>Make a plan</button>}
+    </form>
+  );
+
   return (
     <>
-      <details open={!children} className="card p-5">
-        <summary className="cursor-pointer font-semibold">{children ? "Make another plan" : "Make a plan"}</summary>
-        <form
-          method="post" // if it's sent before this code has loaded, the notes must not end up in the page's address
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!isBusy) sendMessage({ text: notes }, { body: { projectId, keyId: choice.keyId, model: choice.model } });
-          }}
-          className="mt-4 flex flex-col gap-3"
-        >
-          <p className="text-sm leading-6 text-soft">
-            The AI reads this project&apos;s name and description. The more you wrote there, the better the plan.
-            {children && " It starts from scratch, and your earlier plans stay."}
-          </p>
-          <label className="flex flex-col gap-1 text-sm">
-            <span>Anything else to consider? <span className="text-soft">(optional)</span></span>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              maxLength={2000}
-              rows={2}
-              placeholder="e.g. I know a little Python. It has to run on free hosting."
-              className={input}
-            />
-          </label>
-          <ModelPicker keys={keys} choice={choice} />
-          <AnswerProblem error={error} choice={choice} />
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {isBusy ? (
-              <button type="button" onClick={stop} className={`${button} btn-quiet`}>Stop</button>
-            ) : (
-              <button type="submit" className={`${button} btn-primary`}>Make a plan</button>
+      {children ? (
+        <div className="-mb-6 flex flex-col">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="title text-2xl">Your plan</h2>
+            {!isBusy && (
+              <button type="button" onClick={dialog.open} className={`${button} btn-quiet gap-2`}>
+                <Icon name="add" />
+                Make another plan
+              </button>
             )}
-            <p role="status" className="text-sm text-soft">
-              {/* Leaving stops it: useChat ends the request when its page closes. */}
-              {isBusy && `${plan ? "Writing your plan" : "Thinking"}… Stay on this page until it's done.`}
-            </p>
           </div>
-        </form>
-      </details>
+          {progress}
+          {error && <AnswerProblem error={error} choice={choice} />}
+        </div>
+      ) : (
+        <section className="card flex flex-col gap-4 p-5">
+          <h2 className="title text-2xl">Make a plan</h2>
+          {form}
+          {progress}
+        </section>
+      )}
+      {dialog.isOpen && <Dialog title="Make another plan" onClose={dialog.close}>{form}</Dialog>}
 
       {plan ? (
         <section aria-busy={isBusy} className="flex flex-col gap-6">

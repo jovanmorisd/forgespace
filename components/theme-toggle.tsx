@@ -34,7 +34,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label="Switch between light and dark mode"
       title="Switch between light and dark mode"
-      className="btn-quiet grid size-11 place-items-center rounded-xl"
+      className="round-button border border-line"
     >
       {/* Moon shows in light mode, sun in dark mode: CSS picks, so server and browser HTML match. */}
       <svg className="size-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

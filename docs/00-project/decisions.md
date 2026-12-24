@@ -240,3 +240,11 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
   mailbox, and the limit for emails is a limit for new accounts too. Supabase's own sender only writes to our team. Services made for sending emails want a domain, and we don't have one.
 - **Trade-off:** One more account and one more secret to look after. A robot can use up the 20 emails, and then only Google works for new people for an hour. Emails from a Gmail address look
   less official and may land in spam. A free check against robots (Turnstile) can come later. It needs code from another company on our page.
+
+### ADR-031: Windows and menus from the browser itself, no library
+- **Date:** 2026-12-24 · **Status:** Accepted
+- **Decision:** `<dialog>` for windows, `popover` for menus, and CSS anchor positioning for their place. One component each (`components/dialog.tsx`, `components/menu.tsx`). The browser's grey
+  `confirm()` pop-ups are gone. A name that a user types is saved as `display_name` in Supabase's `user_metadata`, next to Google's `full_name`.
+- **Why:** The browser already does the hard part: keyboard, Esc, focus, screen readers. ADR-029 asked whether we'd need a library for this one day. We don't. Google writes `full_name` again at every
+  sign-in, so an own name needs its own place. A separate table would be more work for one word.
+- **Trade-off:** Browsers from before about 2026 show a simpler menu bar, and menus less exactly in place. `user_metadata` can be changed by its owner, so it must never decide what somebody may do.

@@ -66,7 +66,7 @@ Do it in this order. Supabase only lets you change the email texts after number 
 ### Step C: Try it on your computer
 Open http://localhost:3000/sign-up with an address that has **no** account yet:
 1. Create an account, open the email, press **Yes, that was me**.
-2. Sign out, and sign in with your password.
+2. Sign out (round button at the top right), and sign in with your password.
 3. Sign out, press **Forgot your password?**, and choose a new one.
 
 ### Step D: The same for `forgespace-prod`, before the push

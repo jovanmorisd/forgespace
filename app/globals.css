@@ -92,6 +92,23 @@ body {
   box-shadow: 0 3px 0 var(--edge);
   @apply press;
 }
+@utility btn-danger {
+  background: #b91c1c;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #7f1212;
+  @apply press;
+}
+@utility round-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  &:hover,
+  &:has(+ :popover-open) {
+    background: var(--line);
+  }
+}
 @utility press {
   transition: transform 120ms, box-shadow 120ms, filter 120ms;
   &:hover:not(:disabled) {
@@ -108,6 +125,121 @@ body {
   text-underline-offset: 4px;
   &:hover {
     text-decoration-line: underline;
+  }
+}
+
+/* The menu of the signed-in pages: a pill for the page you're on, which slides to the next one.
+   The link of that page is called --here, and the pill always sits where --here is. */
+@utility tabs {
+  position: relative;
+  display: flex;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  background: var(--surface);
+  & > a {
+    position: relative; /* above the pill */
+    border-radius: 1.5rem;
+    color: var(--soft);
+    font-weight: 600;
+    transition: color 200ms;
+    &:hover {
+      color: var(--foreground);
+    }
+    &:is([aria-current="page"], [aria-current="true"]) {
+      anchor-name: --here;
+      color: #ffffff;
+      & svg {
+        fill: currentColor;
+      }
+      @supports not (anchor-name: --here) {
+        background: var(--accent);
+      }
+    }
+  }
+  @supports (anchor-name: --here) {
+    &::before {
+      content: "";
+      position: absolute;
+      position-anchor: --here;
+      top: anchor(top);
+      left: anchor(left);
+      width: anchor-size(width, 0px);
+      height: anchor-size(height, 0px);
+      border-radius: 1.5rem;
+      background: var(--accent);
+      @media (prefers-reduced-motion: no-preference) {
+        transition: left 260ms cubic-bezier(0.3, 1.2, 0.5, 1), width 260ms;
+      }
+    }
+  }
+}
+
+/* A small list that opens below its button (components/menu.tsx). */
+@utility menu {
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+  inset: auto;
+  margin: 0.375rem 0;
+  min-width: 13rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 4px 0 var(--edge), 0 16px 40px #0a112233;
+  &:popover-open {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: arrive 140ms ease-out;
+    }
+  }
+}
+@utility menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 0.7rem;
+  font-weight: 500;
+  text-align: left;
+  &:is(:hover, :focus-visible) {
+    background: var(--surface);
+  }
+}
+
+/* A window on top of the page (components/dialog.tsx). */
+@utility dialog {
+  width: min(32rem, 100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 4px 0 var(--edge), 0 24px 70px #0006;
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: arrive 180ms ease-out;
+    }
+  }
+  &::backdrop {
+    background: #060b18a6;
+    backdrop-filter: blur(3px);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(0.97);
   }
 }
 

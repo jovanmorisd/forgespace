@@ -4,12 +4,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { button } from "@/components/form-styles";
 import { describeCall, type CallStats } from "@/lib/call-stats";
+import { dayAndTime } from "@/lib/dates";
 import { logDbError } from "@/lib/log";
 import { planShape } from "@/lib/plan";
 import { listKeys } from "@/lib/saved-keys";
 import { requireUser } from "@/lib/supabase/server";
 import { planId, projectId } from "@/lib/validation";
-import { EditProjectForm } from "../../forms";
+import { ProjectMenu } from "../../forms";
 import { Planner } from "./planner";
 import { SavedPlan } from "./saved-plan";
 
@@ -18,8 +19,6 @@ export const metadata: Metadata = { title: "Project · ForgeSpace" };
 type Props = PageProps<"/dashboard/projects/[id]">;
 type PlanRow = { id: number; notes: string; content: unknown; model_calls: CallStats | null };
 type VersionRow = { id: number; created_at: string; model_calls: { model: string } | null };
-
-const dateAndTime = (date: string) => `${new Date(date).toISOString().slice(0, 16).replace("T", " ")} UTC`;
 
 export default function ProjectPage(props: Props) {
   return (
@@ -88,13 +87,15 @@ async function Project({ params, searchParams }: Props) {
   );
 
   return (
-    <div className="flex flex-col gap-10 py-12">
+    <div className="flex flex-col gap-10 py-10">
       <section className="flex flex-col gap-3">
-        <h1 className="title text-4xl break-words">{project.data.name}</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="title min-w-0 text-4xl break-words">{project.data.name}</h1>
+          <ProjectMenu project={{ id: id.data, ...project.data }} />
+        </div>
         <p className="max-w-3xl leading-7 break-words whitespace-pre-line text-soft">
-          {project.data.description || "No description yet. Add one, so the AI knows your idea."}
+          {project.data.description || "No description yet. Add one with the three dots, so the AI knows your idea."}
         </p>
-        <EditProjectForm id={id.data} name={project.data.name} description={project.data.description} />
         <nav aria-label="This project" className="flex flex-wrap gap-3 pt-2">
           {tasks.data!.length > 0 && (
             <Link href={`/dashboard/projects/${id.data}/board`} className={`${button} btn-quiet`}>
@@ -133,9 +134,9 @@ async function Project({ params, searchParams }: Props) {
             {planVersions.map((version) => (
               <li key={version.id} className="break-words">
                 {version.id === plan?.id ? (
-                  <span aria-current="page">{dateAndTime(version.created_at)}</span>
+                  <span aria-current="page">{dayAndTime(version.created_at)} UTC</span>
                 ) : (
-                  <Link href={`?plan=${version.id}`} className="link underline">{dateAndTime(version.created_at)}</Link>
+                  <Link href={`?plan=${version.id}`} className="link underline">{dayAndTime(version.created_at)} UTC</Link>
                 )}
                 <span className="text-sm text-soft">
                   {" "}· {version.model_calls?.model ?? "edited by you"}

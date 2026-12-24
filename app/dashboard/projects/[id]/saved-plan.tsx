@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { ConfirmDialog, useOpen } from "@/components/dialog";
 import { button } from "@/components/form-styles";
+import { Menu, MenuItem } from "@/components/menu";
 import { ResultMessage } from "@/components/result-message";
 import type { Plan } from "@/lib/plan";
 import { useFormAction } from "@/lib/use-form-action";
@@ -23,33 +25,23 @@ export function SavedPlan({
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const { result, pending, formProps } = useFormAction(approvePlan);
+  const replacing = useOpen();
+  const deleting = useOpen();
+  const values = { id, projectId };
 
   if (isEditing) return <PlanEditor projectId={projectId} plan={plan} onCancel={() => setIsEditing(false)} />;
 
-  const thisPlan = (
-    <>
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="projectId" value={projectId} />
-    </>
-  );
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
         {board === "this plan" ? (
           <p className="font-medium">✓ Approved: these tasks are on your board.</p>
+        ) : board === "another plan" ? (
+          <button type="button" onClick={replacing.open} className={`${button} btn-primary max-sm:w-full`}>Approve and put on the board</button>
         ) : (
-          <form
-            {...formProps}
-            onSubmit={(e) => {
-              const isSure =
-                board === "empty" ||
-                confirm("Replace the tasks on your board with this plan? Tasks with the same title keep their place. The others are removed.");
-              if (isSure) formProps.onSubmit(e);
-              else e.preventDefault();
-            }}
-          >
-            {thisPlan}
-            <button type="submit" disabled={pending} className={`${button} btn-primary`}>
+          <form {...formProps} className="max-sm:w-full">
+            {Object.entries(values).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
+            <button type="submit" disabled={pending} className={`${button} btn-primary max-sm:w-full`}>
               {pending ? "Filling your board…" : "Approve and put on the board"}
             </button>
           </form>
@@ -57,22 +49,31 @@ export function SavedPlan({
         <button type="button" onClick={() => setIsEditing(true)} className={`${button} btn-quiet`}>
           Edit
         </button>
+        <Menu label="More for this plan">
+          <MenuItem icon="delete" isDanger onClick={deleting.open}>Delete this plan</MenuItem>
+        </Menu>
       </div>
       <ResultMessage result={result} />
 
       <PlanView plan={plan} />
 
-      <form
-        action={deletePlan}
-        onSubmit={(e) => {
-          if (!confirm(`Delete this plan? ${board === "this plan" ? "The tasks on your board stay. " : ""}This can't be undone.`)) e.preventDefault();
-        }}
-      >
-        {thisPlan}
-        <button type="submit" className="text-sm text-danger underline-offset-4 hover:underline">
-          Delete this plan
-        </button>
-      </form>
+      {replacing.isOpen && (
+        <ConfirmDialog
+          title="Replace the tasks on your board?"
+          action={approvePlan}
+          values={values}
+          label="Replace them"
+          busy="Filling your board…"
+          onClose={replacing.close}
+        >
+          <p>Tasks with the same title keep their place. The others are removed.</p>
+        </ConfirmDialog>
+      )}
+      {deleting.isOpen && (
+        <ConfirmDialog title="Delete this plan?" action={deletePlan} values={values} onClose={deleting.close}>
+          <p>{board === "this plan" && "The tasks on your board stay. "}This can&apos;t be undone.</p>
+        </ConfirmDialog>
+      )}
     </>
   );
 }

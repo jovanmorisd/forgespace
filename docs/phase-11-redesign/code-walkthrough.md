@@ -36,7 +36,7 @@ stay as strict as they were.
 - `createRing()` cuts a circle with a hole out of a plate. `createMarks()` puts lines on it like on a ruler: `i % 10 === 0` finds every tenth.
 - Groups inside groups: a planet sits on an arm, the arm on a sloped level, all levels on the tilted axis. If you turn the arm, the planet goes along. That's how a planet can move on a
   tilted path without any mathematics.
-- `setTheme()` exchanges the room that the metal reflects.
+- `setTheme()` exchanges the room that the metal reflects, and switches the lamp in the sun on and off (since Phase 13).
 
 ## 5. `components/scenes/stage.ts`: the photographer
 

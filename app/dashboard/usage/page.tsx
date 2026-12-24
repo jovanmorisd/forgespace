@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { seconds, tokensPerSecond, type CallStats } from "@/lib/call-stats";
+import { dayAndTime } from "@/lib/dates";
 import { logDbError } from "@/lib/log";
 import { providers, type Provider } from "@/lib/providers";
 import { requireUser } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ type CallRow = CallStats & { id: number; provider: Provider; error_code: number 
 
 export default function Usage() {
   return (
-    <div className="flex flex-col gap-8 py-12">
+    <div className="flex flex-col gap-8 py-10">
       <section className="flex flex-col gap-2">
         <h1 className="title text-4xl">Usage</h1>
         <p className="max-w-2xl leading-7 text-soft">
@@ -62,7 +63,7 @@ async function Calls() {
         <tbody>
           {calls.map((call) => (
             <tr key={call.id}>
-              <td>{call.created_at.slice(0, 16).replace("T", " ")}</td>
+              <td>{dayAndTime(call.created_at)}</td>
               <td>{call.model}<span className="block text-soft">{providers[call.provider]}</span></td>
               <td>{result(call)}</td>
               <td>{call.input_tokens ?? "–"}</td>

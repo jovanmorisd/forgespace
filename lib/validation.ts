@@ -12,6 +12,12 @@ export const projectInput = z.object({
   description: z.string().trim().max(2000, "Descriptions can be at most 2000 characters.").default(""),
 });
 
+export const displayName = z
+  .string("Type your name.")
+  .trim()
+  .min(1, "Type your name.")
+  .max(60, "Names can be at most 60 characters.");
+
 const exampleEmail = "Enter your email address, like name@example.com.";
 export const emailAddress = z.string(exampleEmail).trim().toLowerCase().max(254, exampleEmail).pipe(z.email(exampleEmail));
 

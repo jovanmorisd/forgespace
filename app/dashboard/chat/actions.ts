@@ -3,7 +3,8 @@
 import { randomUUID } from "node:crypto";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { logDbError } from "@/lib/log";
+import type { ActionResult } from "@/lib/action-result";
+import { explainDbError } from "@/lib/log";
 import { requireUser } from "@/lib/supabase/server";
 import { chatId, projectId } from "@/lib/validation";
 
@@ -16,13 +17,14 @@ export async function newChat(formData: FormData) {
   redirect(`/dashboard/chat/${randomUUID()}${project.success ? `?project=${project.data}` : ""}`);
 }
 
-export async function deleteChat(formData: FormData) {
+export async function deleteChat(formData: FormData): Promise<ActionResult> {
   const id = chatId.safeParse(formData.get("id"));
-  if (!id.success) return;
+  if (!id.success) return { ok: false, message: id.error.issues[0].message };
 
   const { supabase } = await requireUser();
   // RLS makes this a no-op for chats outside the caller's workspaces. Its messages go with it.
   const { error } = await supabase.from("chats").delete().eq("id", id.data);
-  if (error) logDbError("deleteChat", error);
+  if (error) return { ok: false, message: explainDbError("deleteChat", error, "Couldn't delete this chat. Please try again.") };
   refresh();
+  return { ok: true, message: "Deleted." };
 }

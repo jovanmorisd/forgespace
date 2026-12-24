@@ -13,7 +13,8 @@ export const reach = (action: Promise<ActionResult>) =>
 // Sends a form to a Server Action, and empties the form only when it worked.
 // A plain <form action={...}> is emptied by React even after a problem. Then the user's text is lost, and a key form
 // would jump back to the first provider, so the next try could send the key to the wrong company.
-export function useFormAction(action: (data: FormData) => Promise<ActionResult>) {
+// `whenDone` runs only when it worked, for example to close the window the form is in.
+export function useFormAction(action: (data: FormData) => Promise<ActionResult>, whenDone?: (result: ActionResult) => void) {
   const [result, setResult] = useState<ActionResult>();
   const [pending, startTransition] = useTransition();
 
@@ -23,7 +24,9 @@ export function useFormAction(action: (data: FormData) => Promise<ActionResult>)
     startTransition(async () => {
       const result = await reach(action(new FormData(form)));
       startTransition(() => setResult(result)); // after an "await", React needs to be told again
-      if (result.ok) form.reset();
+      if (!result.ok) return;
+      form.reset();
+      whenDone?.(result);
     });
   }
 

@@ -3,8 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { newChat } from "@/app/dashboard/chat/actions";
+import { ConfirmDialog, Dialog, useOpen } from "@/components/dialog";
 import { button, input } from "@/components/form-styles";
-import { AnswerProblem, ModelPicker, useModelChoice, type KeyChoice } from "@/components/model-picker";
+import { Icon } from "@/components/icons";
+import { Menu, MenuItem } from "@/components/menu";
+import { AnswerProblem, ModelPicker, problemText, useModelChoice, type KeyChoice } from "@/components/model-picker";
+import { day } from "@/lib/dates";
 import { readPdf } from "@/lib/read-pdf";
 import { reach } from "@/lib/use-form-action";
 import { addDocument, deleteDocument } from "./actions";
@@ -33,6 +37,7 @@ export function Documents({
   const [indexing, setIndexing] = useState<string>(); // the document that's being indexed
   const [left, setLeft] = useState<Record<string, number>>({}); // newer than `waiting`, which came with the page
   const [problem, setProblem] = useState<Error>();
+  const dialog = useOpen(); // the form for one more PDF. For the first one it's right on the page.
 
   // Every job gets a number. Stop, or leaving the page, raises the number, and then the old job ends itself.
   const job = useRef(0);
@@ -65,6 +70,7 @@ export function Documents({
     event.preventDefault();
     const form = event.currentTarget;
     const file = new FormData(form).get("file") as File;
+    dialog.close();
     run(async (isStopped) => {
       setStatus("Opening the PDF…");
       const { pages, pieces } = await readPdf(file, (page, of) => {
@@ -106,16 +112,43 @@ export function Documents({
 
   const waitingIn = (doc: Document) => Math.min(left[doc.id] ?? doc.waiting, doc.waiting);
 
+  const addForm = lastKeyId && <AddForm keys={keys} lastKeyId={lastKeyId} lastModel={lastModel} isBusy={!!status} onSubmit={add} problem={problem} />;
+
   return (
     <>
-      {documents.some((doc) => waitingIn(doc) < doc.pieces) && (
-        <form action={newChat} className="-mt-2">
-          <input type="hidden" name="project" value={projectId} />
-          <button type="submit" className={`${button} btn-primary`}>Ask your documents</button>
-        </form>
-      )}
-      {lastKeyId ? (
-        <AddForm keys={keys} lastKeyId={lastKeyId} lastModel={lastModel} isBusy={!!status} onSubmit={add} problem={problem} />
+      <div className="-mt-2 flex flex-wrap gap-3 empty:hidden">
+        {documents.some((doc) => waitingIn(doc) < doc.pieces) && (
+          <form action={newChat}>
+            <input type="hidden" name="project" value={projectId} />
+            <button type="submit" className={`${button} btn-primary`}>Ask your documents</button>
+          </form>
+        )}
+        {addForm && documents.length > 0 && !status && (
+          <button
+            type="button"
+            onClick={() => {
+              setProblem(undefined);
+              dialog.open();
+            }}
+            className={`${button} btn-quiet gap-2`}
+          >
+            <Icon name="add" />
+            Add another PDF
+          </button>
+        )}
+      </div>
+      {addForm ? (
+        documents.length ? (
+          <>
+            {problem && <p role="alert" className="text-sm break-words text-danger">{problemText(problem)}</p>}
+            {dialog.isOpen && <Dialog title="Add a PDF" onClose={dialog.close}>{addForm}</Dialog>}
+          </>
+        ) : (
+          <section className="card flex flex-col gap-4 p-5">
+            <h2 className="title text-2xl">Add a PDF</h2>
+            {addForm}
+          </section>
+        )
       ) : (
         <p className="leading-7">
           To add documents you need an AI key from Google Gemini, OpenAI or a compatible server.{" "}
@@ -123,7 +156,7 @@ export function Documents({
         </p>
       )}
 
-      <div className="-my-4 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="-my-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <p role="status" className="text-sm text-soft">{status}</p>
         {status && <button type="button" onClick={stop} className={`${button} btn-quiet`}>Stop</button>}
       </div>
@@ -133,11 +166,11 @@ export function Documents({
           {documents.map((doc) => {
             const waiting = waitingIn(doc);
             return (
-              <li key={doc.id} className="card flex flex-wrap items-center justify-between gap-4 p-5">
+              <li key={doc.id} className="card flex items-start justify-between gap-4 p-5">
                 <div className="flex min-w-0 flex-col gap-1">
                   <h2 className="font-semibold break-words">{doc.name}</h2>
                   <p className="text-sm break-words text-soft">
-                    {doc.pages} {doc.pages === 1 ? "page" : "pages"} · {doc.model} · {doc.created_at.slice(0, 10)}
+                    {doc.pages} {doc.pages === 1 ? "page" : "pages"} · {doc.model} · {day(doc.created_at)}
                   </p>
                   {waiting ? (
                     <label className="flex flex-wrap items-center gap-x-3 text-sm">
@@ -150,7 +183,7 @@ export function Documents({
                     </p>
                   )}
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="-mr-2 flex min-h-11 items-center gap-4">
                   {waiting > 0 && !status && (
                     <button
                       type="button"
@@ -161,15 +194,13 @@ export function Documents({
                       Continue
                     </button>
                   )}
-                  {indexing !== doc.id && <DeleteDocumentButton id={doc.id} name={doc.name} />}
+                  {indexing !== doc.id && <DocumentMenu id={doc.id} name={doc.name} />}
                 </div>
               </li>
             );
           })}
         </ul>
-      ) : (
-        <p className="text-soft">No documents yet.</p>
-      )}
+      ) : null}
     </>
   );
 }
@@ -195,15 +226,14 @@ function AddForm({
     <form
       method="post" // if it's sent before this code has loaded, nothing must end up in the page's address
       onSubmit={(event) => onSubmit(event, choice)}
-      className="card flex flex-col gap-3 p-5"
+      className="flex flex-col gap-4"
     >
-      <h2 className="font-semibold">Add a PDF</h2>
       <p className="text-sm leading-6 text-soft">
         The file stays on your device: your browser reads it, and only its text is saved. The text is split into pieces, and the AI
         provider you choose turns each piece into numbers that say what it&apos;s about. That&apos;s called an embedding, and it needs
         an embedding model.
       </p>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-1.5 font-medium">
         PDF file
         <input type="file" name="file" accept="application/pdf,.pdf" required className={input} />
       </label>
@@ -214,18 +244,18 @@ function AddForm({
   );
 }
 
-function DeleteDocumentButton({ id, name }: { id: string; name: string }) {
+function DocumentMenu({ id, name }: { id: string; name: string }) {
+  const deleting = useOpen();
   return (
-    <form
-      action={deleteDocument}
-      onSubmit={(e) => {
-        if (!confirm(`Delete "${name}"? Answers you already have keep the passages they name. This can't be undone.`)) e.preventDefault();
-      }}
-    >
-      <input type="hidden" name="id" value={id} />
-      <button type="submit" aria-label={`Delete ${name}`} className="text-sm text-danger underline-offset-4 hover:underline">
-        Delete
-      </button>
-    </form>
+    <>
+      <Menu label={`More for ${name}`}>
+        <MenuItem icon="delete" isDanger onClick={deleting.open}>Delete document</MenuItem>
+      </Menu>
+      {deleting.isOpen && (
+        <ConfirmDialog title={`Delete "${name}"?`} action={deleteDocument} values={{ id }} onClose={deleting.close}>
+          <p>Answers you already have keep the passages they name. This can&apos;t be undone.</p>
+        </ConfirmDialog>
+      )}
+    </>
   );
 }

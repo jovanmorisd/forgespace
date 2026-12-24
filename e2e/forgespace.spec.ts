@@ -25,6 +25,19 @@ async function signIn(page: Page) {
   await expect(page.getByRole("heading", { name: "Welcome, Test User" })).toBeVisible();
 }
 
+// Opens the round button at the top right, checks whose account it is, and leaves the list open.
+async function openProfile(page: Page, email: string) {
+  await page.getByRole("button", { name: "Your profile" }).click();
+  await expect(page.getByText(email, { exact: true })).toBeVisible();
+}
+
+async function expectSignedIn(page: Page, email: string) {
+  await expect(page).toHaveURL("/dashboard");
+  await openProfile(page, email);
+  await page.keyboard.press("Escape");
+  await expect(page.getByText(email, { exact: true })).toBeHidden();
+}
+
 async function fillIn(page: Page, email: string, password: string, button: string) {
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
@@ -45,11 +58,12 @@ async function createAccount(page: Page, password: string) {
   await expect(page.getByRole("status")).toContainText(`We've sent an email to ${email}`);
   await page.goto((await readEmail(page, email)).link);
   await page.getByRole("button", { name: "Yes, that was me" }).click();
-  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  await expectSignedIn(page, email);
   return email;
 }
 
 async function signOut(page: Page) {
+  await page.getByRole("button", { name: "Your profile" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");
 }
@@ -66,9 +80,9 @@ async function connectKey(page: Page) {
 // Creates a project, opens it, and returns its address.
 async function createProject(page: Page, name: string) {
   await page.goto("/dashboard");
-  await page.getByLabel("Name").fill(name);
-  await page.getByRole("button", { name: "Create project" }).click();
-  await page.getByRole("link", { name }).click();
+  await page.getByRole("button", { name: "New project" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill(name);
+  await page.getByRole("button", { name: "Create project" }).click(); // opens the new project
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
   return page.url();
 }
@@ -176,7 +190,7 @@ test("create an account with email and password, and sign in again", async ({ pa
   expect(second.link).not.toBe(first.link);
 
   await page.goto(second.link);
-  await expect(page.getByText("Signed in as")).toHaveCount(0); // opening the link alone does nothing
+  await expect(page.getByRole("button", { name: "Your profile" })).toHaveCount(0); // opening the link alone does nothing
   await page.getByRole("button", { name: "Yes, that was me" }).click();
   await expect(page.getByRole("heading", { name: "Welcome", exact: true })).toBeVisible();
 
@@ -190,7 +204,7 @@ test("create an account with email and password, and sign in again", async ({ pa
 
   await page.goto("/sign-in");
   await fillIn(page, email.toUpperCase(), password, "Sign in");
-  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  await expectSignedIn(page, email);
 });
 
 test("a forgotten password can be replaced, and only with a link from the email", async ({ page }) => {
@@ -198,7 +212,7 @@ test("a forgotten password can be replaced, and only with a link from the email"
   await signOut(page);
   await page.goto("/sign-in");
   await fillIn(page, email, "the old password", "Sign in");
-  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  await expectSignedIn(page, email);
   await page.goto("/new-password"); // signed in, but not with a link
   await expect(page).toHaveURL("/forgot-password");
 
@@ -214,14 +228,14 @@ test("a forgotten password can be replaced, and only with a link from the email"
   await expect(page.getByText("That's already your password.")).toBeVisible();
   await page.getByLabel("New password").fill("a brand new password");
   await page.getByRole("button", { name: "Save new password" }).click();
-  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  await expectSignedIn(page, email);
   await signOut(page);
 
   await page.goto("/sign-in");
   await fillIn(page, email, "the old password", "Sign in");
   await expect(page.getByText("Wrong email or password.")).toBeVisible();
   await fillIn(page, email, "a brand new password", "Sign in");
-  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  await expectSignedIn(page, email);
 });
 
 test("strangers can't find out who has an account", async ({ page, browser }) => {
@@ -320,6 +334,50 @@ test("an AI answer can't put pictures or code on the page", async ({ page }) => 
   expect(addresses.filter((address) => address.includes("attacker"))).toEqual([]);
 });
 
+test("the name you choose stays, also after signing in again", async ({ page }) => {
+  const email = await createAccount(page, "three random words");
+  await openProfile(page, email);
+  await page.getByRole("button", { name: "Edit my details" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("  Asha  ");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome, Asha", exact: true })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await signOut(page);
+  await page.goto("/sign-in");
+  await fillIn(page, email, "three random words", "Sign in");
+  await expect(page.getByRole("heading", { name: "Welcome, Asha", exact: true })).toBeVisible();
+});
+
+test("a project is changed and deleted with its three dots", async ({ page }) => {
+  await signIn(page);
+  await createProject(page, "Old name");
+  const dots = (name: string) => page.getByRole("button", { name: `More for ${name}` });
+
+  await dots("Old name").click();
+  await page.getByRole("button", { name: "Edit name and description" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("New name");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "New name", level: 1 })).toBeVisible();
+
+  // Both pages have these three dots, and Next.js keeps the page you left hidden in the background. So wait for the new one.
+  await page.getByRole("link", { name: "Projects" }).click();
+  await expect(page.getByRole("heading", { name: "Your projects" })).toBeVisible();
+  await dots("New name").click();
+  await page.getByRole("button", { name: "Delete project" }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(dots("New name")).toBeFocused(); // keyboard users go on where they were
+  await page.getByRole("link", { name: "New name" }).click();
+  await expect(page.getByRole("heading", { name: "New name", level: 1 })).toBeVisible();
+
+  await dots("New name").click();
+  await page.getByRole("button", { name: "Delete project" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page).toHaveURL("/dashboard");
+  await expect(page.getByText("No projects yet.")).toBeVisible();
+});
+
 test("someone else's project looks like it doesn't exist", async ({ page, browser }) => {
   await signIn(page);
   const project = await createProject(page, "Secret idea");
@@ -335,8 +393,13 @@ test("someone else's project looks like it doesn't exist", async ({ page, browse
 
 test("deleting your account signs you out for good", async ({ page }) => {
   await signIn(page);
-  await page.getByLabel("Type DELETE to confirm").fill("DELETE");
+  await openProfile(page, "test@example.invalid");
   await page.getByRole("button", { name: "Delete my account" }).click();
+  const dialog = page.getByRole("dialog", { name: "Delete my account?" });
+  await dialog.getByRole("button", { name: "Delete my account" }).click(); // without typing anything
+  await expect(dialog.getByText("Type DELETE in capital letters to confirm.")).toBeVisible();
+  await dialog.getByLabel("Type DELETE to confirm").fill("DELETE");
+  await dialog.getByRole("button", { name: "Delete my account" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   await page.goto("/dashboard");

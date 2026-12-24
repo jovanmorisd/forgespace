@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { Icon } from "./icons";
 
 const pages = [
-  { href: "/dashboard", name: "Projects", also: "/dashboard/projects/" },
-  { href: "/dashboard/chat", name: "Chat", also: "/dashboard/chat/" },
-  { href: "/dashboard/keys", name: "AI keys" },
-  { href: "/dashboard/usage", name: "Usage" },
-];
+  { href: "/dashboard", name: "Projects", icon: "projects", also: "/dashboard/projects/" },
+  { href: "/dashboard/chat", name: "Chat", icon: "chat", also: "/dashboard/chat/" },
+  { href: "/dashboard/keys", name: "AI keys", icon: "keys" },
+  { href: "/dashboard/usage", name: "Usage", icon: "usage" },
+] as const;
 
 // The menu of the signed-in pages, with the page you're on marked.
 export function Nav() {
@@ -27,14 +28,15 @@ function MarkedLinks() {
 
 function Links({ path = "" }: { path?: string }) {
   return (
-    <nav className="flex gap-1">
-      {pages.map(({ href, name, also }) => (
+    <nav aria-label="ForgeSpace" className="tabs">
+      {pages.map(({ href, name, icon, ...page }) => (
         <Link
           key={href}
           href={href}
-          aria-current={path === href ? "page" : !!also && path.startsWith(also)}
-          className="flex min-h-11 items-center rounded-xl px-3 font-medium text-soft hover:text-foreground aria-[current=page]:bg-surface aria-[current=page]:text-foreground aria-[current=true]:bg-surface aria-[current=true]:text-foreground sm:px-4"
+          aria-current={path === href ? "page" : "also" in page && path.startsWith(page.also)}
+          className="flex min-h-11 items-center justify-center gap-2 px-4 max-sm:flex-1 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1 max-sm:py-1.5 max-sm:text-xs"
         >
+          <Icon name={icon} />
           {name}
         </Link>
       ))}

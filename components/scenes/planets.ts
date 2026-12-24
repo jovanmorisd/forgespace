@@ -14,12 +14,15 @@ import {
   Object3D,
   Path,
   PerspectiveCamera,
+  PointLight,
   RepeatWrapping,
   Scene,
   Shape,
   SphereGeometry,
   SplineCurve,
   SpotLight,
+  Sprite,
+  SpriteMaterial,
   TorusGeometry,
   TubeGeometry,
   Vector2,
@@ -55,12 +58,12 @@ export function createShow(renderer: WebGLRenderer): Show {
     [7.5, 2.2, 0, 6, 0, 1.6, 1.6, 1.6],
     [9, 9, 0, -4, 0, 0.42, 0.43, 0.45],
   ]);
-  const nightRoom = createRoom(renderer, [0.05, 0.043, 0.036], [
-    ...windowsOf(4.2, 3.9, 3.3),
-    [3, 5.4, 6, 1.6, 2, 0.8, 0.8, 0.82],
-    [2, 4.6, 2.5, 2.2, -5.5, 1.5, 1.2, 0.85],
-    [7.5, 2.2, 0, 6, 0, 0.7, 0.7, 0.66],
-    [9, 9, 0, -4, 0, 0.12, 0.1, 0.08],
+  const nightRoom = createRoom(renderer, [0.3, 0.27, 0.24], [
+    ...windowsOf(5, 4.7, 4.1),
+    [3, 5.4, 6, 1.6, 2, 1.5, 1.45, 1.4],
+    [2, 4.6, 2.5, 2.2, -5.5, 2.2, 1.8, 1.3],
+    [7.5, 2.2, 0, 6, 0, 1.5, 1.45, 1.35],
+    [9, 9, 0, -4, 0, 0.3, 0.32, 0.42],
   ]);
 
   const smudges = createSmudges();
@@ -94,12 +97,20 @@ export function createShow(renderer: WebGLRenderer): Show {
   const inside = new Group();
   inside.rotation.z = 0.41; // tilted like the Earth
   frame.add(inside);
+  // In dark mode the golden sun is a lamp that lights the rings from inside.
+  const gold = metal(0.95, 0.68, 0.3, 0.22);
+  gold.emissive.set("#ff8a1c");
+  const lamp = new PointLight("#ffc57a", 0, 6, 1.6);
+  const glow = new Sprite(new SpriteMaterial({ color: "#ffa640", alphaMap: createFade(), opacity: 0.45, depthWrite: false }));
+  glow.scale.setScalar(2.3);
   const outerRing = thing(createRing(1.66, 1.79, 0.035), oldBrass);
   outerRing.rotation.x = Math.PI / 2 - 0.41;
   inside.add(
     thing(new CylinderGeometry(0.018, 0.018, 3.75, 24), steel),
-    thing(new IcosahedronGeometry(0.44, 24), metal(0.95, 0.68, 0.3, 0.22)),
+    thing(new IcosahedronGeometry(0.44, 24), gold),
     outerRing,
+    lamp,
+    glow,
   );
   const arms = planets.map(({ distance, size, color }, i) => {
     const orbit = thing(createRing(distance - 0.011, distance + 0.011, 0.012), i % 2 ? steel : brass);
@@ -150,6 +161,9 @@ export function createShow(renderer: WebGLRenderer): Show {
       sun.intensity = isDay ? 2.6 : 3.2;
       sky.intensity = isDay ? 1.3 : 0;
       back.intensity = isDay ? 0 : 90;
+      lamp.intensity = isDay ? 0 : 14;
+      glow.visible = !isDay;
+      gold.emissiveIntensity = isDay ? 0 : 0.4;
       renderer.toneMappingExposure = isDay ? 0.95 : 1.05;
     },
 

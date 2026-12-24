@@ -37,7 +37,7 @@ async function LoadedBoard({ params }: Pick<Props, "params">) {
   const rows = tasks.data as Task[];
 
   return (
-    <div className="flex flex-col gap-8 py-12">
+    <div className="flex flex-col gap-8 py-10">
       <section className="flex flex-col gap-2">
         <Link href={`/dashboard/projects/${id.data}`} className="self-start text-sm link underline">← Back to the plan</Link>
         <h1 className="title text-4xl break-words">{project.data.name}</h1>

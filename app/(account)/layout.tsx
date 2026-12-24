@@ -4,6 +4,7 @@ import { StillScene } from "@/components/still-scene";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 // The frame around all pages for getting into your account: the form on one side, the paper city on the other.
+// The pages for "doesn't exist" and "something went wrong" use it too.
 export default function AccountLayout({ children }: { children: ReactNode }) {
   return (
     <main className="grid flex-1 lg:grid-cols-2">

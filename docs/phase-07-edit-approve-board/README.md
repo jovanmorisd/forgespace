@@ -11,7 +11,7 @@ plans that everybody shares.
 | Saved plan | `app/dashboard/projects/[id]/saved-plan.tsx` | Approve, Edit, Delete |
 | Its actions | `app/dashboard/projects/[id]/actions.ts` | `savePlan`, `approvePlan`, `deletePlan` |
 | Board | `app/dashboard/projects/[id]/board/` | Three columns: To do, Doing, Done |
-| Project editing | `app/dashboard/forms.tsx` (`EditProjectForm`) | Change a project's name and description |
+| Project editing | `app/dashboard/forms.tsx` (since Phase 13: `ProjectMenu`) | Change a project's name and description |
 | Limits in code | `lib/saved-keys.ts` (`overLimit`) | Asks the database before every AI request |
 | Database | `supabase/migrations/20261226000000_board_and_limits.sql` | `tasks`, `approve_plan()`, all limits |
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { explainAuthError, hasFreshEmailLink } from "./accounts";
+import { explainAuthError, hasFreshEmailLink, nameOf } from "./accounts";
 
 describe("explainAuthError", () => {
   it.each([
@@ -29,5 +29,17 @@ describe("hasFreshEmailLink", () => {
     expect(hasFreshEmailLink([{ method: "password", timestamp: minutesAgo(1) }], now)).toBe(false);
     expect(hasFreshEmailLink([{ method: "oauth", timestamp: minutesAgo(1) }], now)).toBe(false);
     for (const amr of [undefined, null, [], ["otp"], "otp", [{ method: "otp" }]]) expect(hasFreshEmailLink(amr, now)).toBe(false);
+  });
+});
+
+describe("nameOf", () => {
+  it("prefers the name someone typed over the one from Google", () => {
+    expect(nameOf({ user_metadata: { full_name: "Google Name", display_name: "Asha" } })).toBe("Asha");
+    expect(nameOf({ user_metadata: { full_name: "Google Name" } })).toBe("Google Name");
+  });
+
+  it("ignores everything that isn't a name", () => {
+    expect(nameOf({})).toBeUndefined();
+    expect(nameOf({ user_metadata: { display_name: { not: "text" }, full_name: "  " } })).toBeUndefined();
   });
 });

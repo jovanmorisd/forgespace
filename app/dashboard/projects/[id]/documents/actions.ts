@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
-import { explainDbError, logDbError } from "@/lib/log";
+import { explainDbError } from "@/lib/log";
 import { requireUser } from "@/lib/supabase/server";
 import { documentId, documentInput } from "@/lib/validation";
 
@@ -28,13 +28,14 @@ export async function addDocument(document: unknown): Promise<ActionResult> {
   return { ok: true, message: "Saved.", id };
 }
 
-export async function deleteDocument(formData: FormData) {
+export async function deleteDocument(formData: FormData): Promise<ActionResult> {
   const id = documentId.safeParse(formData.get("id"));
-  if (!id.success) return;
+  if (!id.success) return { ok: false, message: id.error.issues[0].message };
 
   const { supabase } = await requireUser();
   // RLS makes this a no-op for documents outside the caller's workspaces. Its pieces go with it.
   const { error } = await supabase.from("documents").delete().eq("id", id.data);
-  if (error) logDbError("deleteDocument", error);
+  if (error) return { ok: false, message: explainDbError("deleteDocument", error, "Couldn't delete this document. Please try again.") };
   refresh();
+  return { ok: true, message: "Deleted." };
 }

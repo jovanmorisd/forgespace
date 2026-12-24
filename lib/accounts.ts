@@ -4,6 +4,13 @@ export const SHORTEST_PASSWORD = 10; // the same number is set in Supabase, for 
 
 const somethingWentWrong = "Something went wrong on our side. Please try again in a moment.";
 
+// What to call someone. "display_name" is what they typed themselves. Google's "full_name" is written again every time
+// they sign in with Google, so their own name needs a place of its own. Accounts with a password start without a name.
+// Only for showing: people can change user_metadata as they like, so it must never decide what someone may do.
+export function nameOf({ user_metadata: details }: { user_metadata?: Record<string, unknown> }) {
+  return [details?.display_name, details?.full_name].find((name): name is string => typeof name === "string" && !!name.trim());
+}
+
 // Supabase says what went wrong with a code. This turns it into words for the person at the screen.
 export function explainAuthError(code?: string) {
   switch (code) {

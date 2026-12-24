@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
 import { encrypt } from "@/lib/crypto";
 import { listModels, type ModelKind } from "@/lib/list-models";
-import { explainDbError, logDbError } from "@/lib/log";
+import { explainDbError } from "@/lib/log";
 import { overLimit, unlockKey } from "@/lib/saved-keys";
 import { getWorkspaceId, requireUser } from "@/lib/supabase/server";
 import { testKey } from "@/lib/test-key";
@@ -52,8 +52,8 @@ export async function addKey(formData: FormData): Promise<ActionResult> {
   return { ok: true, message: `Saved. ${check.message}` };
 }
 
-export async function testSavedKey(_prev: ActionResult | undefined, formData: FormData): Promise<ActionResult> {
-  const id = keyId.safeParse(formData.get("id"));
+export async function testSavedKey(savedId: string): Promise<ActionResult> {
+  const id = keyId.safeParse(savedId);
   if (!id.success) return { ok: false, message: "This key isn't saved anymore. Refresh the page." };
 
   const { supabase } = await requireUser();
@@ -61,15 +61,16 @@ export async function testSavedKey(_prev: ActionResult | undefined, formData: Fo
   return saved.ok ? testKey(saved.provider, saved.key, saved.baseUrl) : { ok: false, message: saved.message };
 }
 
-export async function deleteKey(formData: FormData) {
+export async function deleteKey(formData: FormData): Promise<ActionResult> {
   const id = keyId.safeParse(formData.get("id"));
-  if (!id.success) return;
+  if (!id.success) return { ok: false, message: "This key isn't saved anymore. Refresh the page." };
 
   const { supabase } = await requireUser();
   // RLS makes this a no-op for keys outside the caller's workspaces.
   const { error } = await supabase.from("api_keys").delete().eq("id", id.data);
-  if (error) logDbError("deleteKey", error);
+  if (error) return { ok: false, message: explainDbError("deleteKey", error, "Couldn't delete this key. Please try again.") };
   refresh();
+  return { ok: true, message: "Deleted." };
 }
 
 export async function loadModels(id: string, kind: ModelKind): Promise<{ models: string[]; problem?: string }> {

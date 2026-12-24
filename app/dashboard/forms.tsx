@@ -1,98 +1,78 @@
 "use client";
 
-import { useActionState } from "react";
+import { ConfirmDialog, Dialog, useOpen } from "@/components/dialog";
 import { button, input } from "@/components/form-styles";
+import { Icon } from "@/components/icons";
+import { Menu, MenuItem } from "@/components/menu";
 import { ResultMessage } from "@/components/result-message";
 import { useFormAction } from "@/lib/use-form-action";
-import { createProject, deleteAccount, deleteProject, updateProject } from "./actions";
+import { createProject, deleteProject, updateProject } from "./actions";
 
-export function NewProjectForm() {
-  const { result, pending, formProps } = useFormAction(createProject);
+type Project = { id: string; name: string; description: string };
 
-  return (
-    <form {...formProps} className="card flex flex-col gap-3 p-5">
-      <h2 className="font-semibold">New project</h2>
-      <ProjectFields />
-      <ResultMessage result={result} />
-      <div>
-        <button type="submit" disabled={pending} className={`${button} btn-primary`}>
-          {pending ? "Creating…" : "Create project"}
-        </button>
-      </div>
-    </form>
-  );
-}
-
-export function EditProjectForm({ id, name, description }: { id: string; name: string; description: string }) {
-  const { result, pending, formProps } = useFormAction(updateProject);
-
-  return (
-    <details>
-      <summary className="cursor-pointer text-sm text-soft">Edit name and description</summary>
-      <form {...formProps} className="card mt-3 flex flex-col gap-3 p-5">
-        <input type="hidden" name="id" value={id} />
-        <ProjectFields name={name} description={description} />
-        <ResultMessage result={result} />
-        <div>
-          <button type="submit" disabled={pending} className={`${button} btn-primary`}>
-            {pending ? "Saving…" : "Save"}
-          </button>
-        </div>
-      </form>
-    </details>
-  );
-}
-
-function ProjectFields({ name, description }: { name?: string; description?: string }) {
+export function NewProjectButton() {
+  const dialog = useOpen();
   return (
     <>
-      <label className="flex flex-col gap-1 text-sm">
-        Name
-        <input name="name" defaultValue={name} required maxLength={100} className={input} placeholder="e.g. Recipe sharing app" />
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        <span>Description <span className="text-soft">(optional)</span></span>
-        <textarea name="description" defaultValue={description} maxLength={2000} rows={4} className={input} placeholder="What's the idea?" />
-      </label>
+      <button type="button" onClick={dialog.open} className={`${button} btn-primary gap-2`}>
+        <Icon name="add" />
+        New project
+      </button>
+      {dialog.isOpen && <ProjectDialog onClose={dialog.close} />}
     </>
   );
 }
 
-export function DeleteProjectButton({ id, name }: { id: string; name: string }) {
+// The three dots of a project: change it or delete it.
+export function ProjectMenu({ project }: { project: Project }) {
+  const editing = useOpen();
+  const deleting = useOpen();
   return (
-    <form
-      action={deleteProject}
-      onSubmit={(e) => {
-        if (!confirm(`Delete "${name}" with its plans, board, documents and the questions about them? This can't be undone.`)) e.preventDefault();
-      }}
-    >
-      <input type="hidden" name="id" value={id} />
-      <button type="submit" className="text-sm text-danger underline-offset-4 hover:underline">
-        Delete
-      </button>
-    </form>
+    <>
+      <Menu label={`More for ${project.name}`}>
+        <MenuItem icon="edit" onClick={editing.open}>Edit name and description</MenuItem>
+        <MenuItem icon="delete" isDanger onClick={deleting.open}>Delete project</MenuItem>
+      </Menu>
+      {editing.isOpen && <ProjectDialog project={project} onClose={editing.close} />}
+      {deleting.isOpen && (
+        <ConfirmDialog title={`Delete "${project.name}"?`} action={deleteProject} values={{ id: project.id }} onClose={deleting.close}>
+          <p>Its plans, board, documents and the questions about them go with it. This can&apos;t be undone.</p>
+        </ConfirmDialog>
+      )}
+    </>
   );
 }
 
-export function DeleteAccountForm() {
-  const [result, action, pending] = useActionState(deleteAccount, undefined);
+// For a new project, or to change one.
+function ProjectDialog({ project, onClose }: { project?: Project; onClose: () => void }) {
+  const { result, pending, formProps } = useFormAction(project ? updateProject : createProject, onClose);
+  const [label, busy] = project ? ["Save", "Saving…"] : ["Create project", "Creating…"];
 
   return (
-    <form action={action} className="flex max-w-xl flex-col gap-3 rounded-2xl border border-danger/50 p-5">
-      <h2 className="font-semibold text-danger">Delete my account</h2>
-      <p className="text-sm text-soft">
-        Permanently deletes your account, your workspace, and all your projects, plans, tasks, documents, chats and AI keys. This can&apos;t be undone.
-      </p>
-      <label className="flex flex-col gap-1 text-sm">
-        Type DELETE to confirm
-        <input name="confirm" autoComplete="off" className={input} />
-      </label>
-      <ResultMessage result={result} />
-      <div>
-        <button type="submit" disabled={pending} className={`${button} press bg-[#b91c1c] text-white shadow-[0_3px_0_#7f1212]`}>
-          {pending ? "Deleting…" : "Delete my account"}
-        </button>
-      </div>
-    </form>
+    <Dialog title={project ? "Edit project" : "New project"} onClose={onClose}>
+      <form {...formProps} className="flex flex-col gap-4">
+        {project && <input type="hidden" name="id" value={project.id} />}
+        <label className="flex flex-col gap-1.5 font-medium">
+          Name
+          <input name="name" defaultValue={project?.name} required maxLength={100} autoComplete="off" className={input} placeholder="e.g. Recipe sharing app" />
+        </label>
+        <label className="flex flex-col gap-1.5 font-medium">
+          <span>Description <span className="font-normal text-soft">(optional)</span></span>
+          <textarea
+            name="description"
+            defaultValue={project?.description}
+            maxLength={2000}
+            rows={5}
+            className={input}
+            placeholder="What's the idea? Who is it for? The more you write, the better the AI's plan."
+          />
+        </label>
+        <ResultMessage result={result} />
+        <div className="flex flex-wrap justify-end gap-3">
+          <button type="button" onClick={onClose} className={`${button} btn-quiet`}>Cancel</button>
+          <button type="submit" disabled={pending} className={`${button} btn-primary`}>{pending ? busy : label}</button>
+        </div>
+      </form>
+    </Dialog>
   );
 }

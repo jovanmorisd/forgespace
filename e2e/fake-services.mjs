@@ -23,12 +23,16 @@ const reply = (response, status, body) => {
 const encode = (part) => Buffer.from(JSON.stringify(part)).toString("base64url");
 const challenges = new Map(); // one-time code → what the browser has to prove, and who is signing in
 const accounts = new Map(); // email → { id, email, password, isConfirmed }, for people who don't use Google
+const signedIn = new Map(); // id → how and with which email they signed in, to renew their session
+const ownNames = new Map(); // id → the name they typed under "Edit my details"
 const emails = new Map(); // email → the newest email we "sent" there: what it's for, and the codes in its link
 
 // method: how they signed in. Supabase notes it in the login token as "amr".
 function sessionFor(id, method = "oauth", email) {
   const now = Math.floor(Date.now() / 1000);
+  signedIn.set(id, [method, email]);
   const person = email ? { email, user_metadata: {} } : { email: "test@example.invalid", user_metadata: { full_name: "Test User" } };
+  if (ownNames.has(id)) person.user_metadata.display_name = ownNames.get(id);
   const user = { id, aud: "authenticated", role: "authenticated", ...person };
   const claims = { sub: id, email: user.email, role: user.role, iat: now, exp: now + 3600, amr: [{ method, timestamp: now }], user_metadata: user.user_metadata };
   const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode(claims)}.${encode("not really signed")}`;
@@ -110,6 +114,14 @@ async function handleSignIn(url, method, body, claims, response) {
     if (!isSameBrowser) return reply(response, 400, { message: "wrong code" });
     if (known.account) known.account.isConfirmed = true;
     return reply(response, 200, sessionFor(known.id, known.method, known.account?.email));
+  }
+  if (url.pathname === "/auth/v1/token" && url.searchParams.get("grant_type") === "refresh_token") {
+    const id = body.refresh_token;
+    return signedIn.has(id) ? reply(response, 200, sessionFor(id, ...signedIn.get(id))) : reply(response, 400, { error_code: "refresh_token_not_found" });
+  }
+  if (url.pathname === "/auth/v1/user" && method === "PUT" && claims && body.data) {
+    ownNames.set(claims.sub, body.data.display_name);
+    return reply(response, 200, { id: claims.sub, email: claims.email });
   }
   if (url.pathname === "/auth/v1/user" && method === "GET" && claims) return reply(response, 200, { id: claims.sub, email: claims.email });
   if (url.pathname === "/auth/v1/logout") return reply(response, 204);

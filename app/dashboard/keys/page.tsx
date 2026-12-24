@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { day } from "@/lib/dates";
 import { logDbError } from "@/lib/log";
 import { providers, type Provider } from "@/lib/providers";
 import { requireUser } from "@/lib/supabase/server";
-import { AddKeyForm, SavedKeyButtons } from "./forms";
+import { AddKey, SavedKey } from "./forms";
 
 export const metadata: Metadata = { title: "AI keys · ForgeSpace" };
 
-type SavedKey = { id: string; provider: Provider; base_url: string | null; last_four: string; created_at: string };
+type KeyRow = { id: string; provider: Provider; base_url: string | null; last_four: string; created_at: string };
 
 export default function Keys() {
   return (
-    <div className="flex flex-col gap-10 py-12">
+    <div className="flex flex-col gap-10 py-10">
       <section className="flex flex-col gap-2">
         <h1 className="title text-4xl">AI keys</h1>
         <p className="max-w-2xl leading-7 text-soft">
@@ -26,7 +27,6 @@ export default function Keys() {
           <Suspense fallback={<p className="text-soft">Loading your keys…</p>}>
             <SavedKeys />
           </Suspense>
-          <AddKeyForm />
         </section>
 
         <FreeKeys />
@@ -47,28 +47,33 @@ async function SavedKeys() {
     logDbError("keys: list", error);
     return <p role="alert" className="text-danger">Couldn&apos;t load your keys. Please refresh the page.</p>;
   }
-  const keys = data as SavedKey[];
-  if (!keys.length) return <p className="text-soft">No keys yet. Connect your first one below.</p>;
+  const keys = data as KeyRow[];
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {keys.map((key) => (
-        <li key={key.id} className="card flex flex-col gap-2 p-5">
-          <h3 className="font-semibold">{providers[key.provider]}</h3>
-          {key.base_url && <p className="text-sm break-all text-soft">{key.base_url}</p>}
-          <p className="text-sm text-soft">
-            {key.last_four && `Ends in ${key.last_four} · `}Added {key.created_at.slice(0, 10)}
-          </p>
-          <SavedKeyButtons id={key.id} name={providers[key.provider]} />
-        </li>
-      ))}
-    </ul>
+    <>
+      {keys.length ? (
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {keys.map((key) => (
+            <li key={key.id} className="card flex flex-col gap-2 p-5">
+              <SavedKey id={key.id} name={providers[key.provider]} />
+              {key.base_url && <p className="text-sm break-all text-soft">{key.base_url}</p>}
+              <p className="mt-auto text-sm text-soft">
+                {key.last_four && `Ends in ${key.last_four} · `}Added {day(key.created_at)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-soft">No keys yet. Connect your first one below.</p>
+      )}
+      <AddKey isFirst={!keys.length} />
+    </>
   );
 }
 
 function FreeKeys() {
   return (
-    <section className="flex flex-col gap-3 leading-7 text-soft [&_a]:text-link [&_a]:underline [&_a]:underline-offset-4 [&_code]:text-sm [&_code]:break-all [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-foreground">
+    <section className="flex flex-col gap-3 leading-7 text-soft [&_a]:text-link [&_a]:underline [&_a]:underline-offset-4 [&_code]:text-sm [&_code]:wrap-anywhere [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-foreground">
       <h2 className="title text-2xl text-foreground">No key yet? Start with a free one</h2>
       <ul className="flex flex-col gap-2">
         <li>

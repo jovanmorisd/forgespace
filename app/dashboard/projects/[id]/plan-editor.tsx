@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { Dialog, useOpen } from "@/components/dialog";
 import { button, input } from "@/components/form-styles";
 import { ResultMessage } from "@/components/result-message";
 import type { ActionResult } from "@/lib/action-result";
@@ -18,6 +19,7 @@ export function PlanEditor({ projectId, plan: saved, onCancel }: { projectId: st
   const [plan, setPlan] = useState(saved);
   const [result, setResult] = useState<ActionResult>();
   const [isSaving, startSaving] = useTransition();
+  const leaving = useOpen();
   const change = (changes: Partial<Plan>) => setPlan({ ...plan, ...changes });
   const changeDesign = (changes: Partial<Plan["design"]>) => change({ design: { ...plan.design, ...changes } });
 
@@ -100,15 +102,22 @@ export function PlanEditor({ projectId, plan: saved, onCancel }: { projectId: st
           </button>
           <button
             type="button"
-            onClick={() => {
-              if (plan === saved || confirm("Throw away your changes?")) onCancel();
-            }}
+            onClick={plan === saved ? onCancel : leaving.open}
             className={`${button} btn-quiet`}
           >
             Cancel
           </button>
         </div>
       </div>
+      {leaving.isOpen && (
+        <Dialog title="Throw away your changes?" onClose={leaving.close}>
+          <p className="text-soft">The saved plan stays as it was.</p>
+          <div className="flex flex-wrap justify-end gap-3">
+            <button type="button" onClick={leaving.close} className={`${button} btn-quiet`}>Go on editing</button>
+            <button type="button" onClick={onCancel} className={`${button} btn-danger`}>Throw away</button>
+          </div>
+        </Dialog>
+      )}
     </form>
   );
 }
