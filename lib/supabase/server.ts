@@ -43,9 +43,9 @@ export async function currentUser() {
   return data?.claims ? { supabase, claims: data.claims } : null;
 }
 
-// Every signed-in page and Server Action starts here. Visitors who aren't signed in are sent to the home page.
+// Every signed-in page and Server Action starts here. Visitors who aren't signed in are sent to the sign-in page.
 export async function requireUser() {
-  return (await currentUser()) ?? redirect("/");
+  return (await currentUser()) ?? redirect("/sign-in");
 }
 
 // RLS only returns the caller's own memberships, so this is always their workspace.

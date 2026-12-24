@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatInput, deleteConfirmation, documentInput, keyInput, planId, planInput, projectId, projectInput } from "./validation";
+import { chatInput, deleteConfirmation, documentInput, emailLink, keyInput, planId, planInput, projectId, projectInput, signInInput, signUpInput } from "./validation";
 
 describe("projectInput", () => {
   it("accepts a normal project and trims spaces", () => {
@@ -140,6 +140,43 @@ describe("documentInput", () => {
       { pieces: [{ page: 0, content: "x" }] }, { pieces: [{ page: 1, content: "" }] }, { pieces: [{ page: 1, content: "x".repeat(2001) }] },
     ]) {
       expect(documentInput.safeParse({ ...good, ...change }).success).toBe(false);
+    }
+  });
+});
+
+describe("accounts", () => {
+  const good = { email: " Name@Example.com ", password: "correct horse" };
+
+  it("tidies up the address, and never touches the password", () => {
+    expect(signUpInput.parse({ ...good, password: " spaces count " })).toEqual({ email: "name@example.com", password: " spaces count " });
+  });
+
+  it("refuses addresses that aren't one", () => {
+    for (const email of [null, "", "name", "name@", "a b@example.com", `${"x".repeat(250)}@example.com`]) {
+      expect(signInInput.safeParse({ ...good, email }).success, String(email)).toBe(false);
+    }
+  });
+
+  it("wants 10 characters for a new password, and at most 72 bytes", () => {
+    const isGood = (password: unknown) => signUpInput.safeParse({ ...good, password }).success;
+    expect(isGood("x".repeat(9))).toBe(false);
+    expect(isGood("x".repeat(10))).toBe(true);
+    expect(isGood("x".repeat(72))).toBe(true);
+    expect(isGood("x".repeat(73))).toBe(false);
+    expect(isGood("😀".repeat(19))).toBe(false);
+    expect(isGood(null)).toBe(false);
+  });
+
+  it("still lets people in who have an old, short password", () => {
+    expect(signInInput.safeParse({ ...good, password: "short" }).success).toBe(true);
+    expect(signInInput.safeParse({ ...good, password: "" }).success).toBe(false);
+  });
+
+  it("only takes links that look like ours", () => {
+    const token_hash = `pkce_${"a1".repeat(28)}`;
+    expect(emailLink.safeParse({ token_hash, type: "recovery" }).success).toBe(true);
+    for (const change of [{ type: "invite" }, { type: undefined }, { token_hash: "" }, { token_hash: "<script>alert(1)</script>" }, { token_hash: ["a"] }]) {
+      expect(emailLink.safeParse({ token_hash, type: "email", ...change }).success).toBe(false);
     }
   });
 });

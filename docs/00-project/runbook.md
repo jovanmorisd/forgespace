@@ -9,6 +9,7 @@ A runbook is a list you write while everything is calm, for the day when it isn'
 | Nobody can sign in, every page says "Couldn't load…" | [1. The database is asleep](#1-the-database-is-asleep) |
 | The site broke right after a push | [2. Go back to the last good version](#2-go-back-to-the-last-good-version) |
 | Someone abuses the site, or a free limit is almost used up | [3. Someone uses far too much](#3-someone-uses-far-too-much) |
+| Emails don't arrive, or robots make accounts | [8. Trouble with emails or accounts](#8-trouble-with-emails-or-accounts) |
 | A flood of visits that aren't real people | [4. The site is under attack](#4-the-site-is-under-attack) |
 | A secret was pasted in the wrong place | [5. A secret leaked](#5-a-secret-leaked) |
 | Something is really wrong and you need time to think | [6. Emergency stop](#6-emergency-stop) |
@@ -77,6 +78,7 @@ A secret that was on GitHub, in a chat or in a screenshot counts as leaked, even
 |---|---|
 | **Google Client Secret** | Google Cloud → **Clients → ForgeSpace web** → add a new secret → paste it into Supabase (dev **and** prod) → test signing in → delete the old secret |
 | **`KEY_ENCRYPTION_SECRET`** (live) | See below: this one locks everyone's AI keys |
+| **Gmail app password** | [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) → delete it, make a new one → paste it into Supabase (dev **and** prod) → **Emails → SMTP Settings** |
 | **Supabase secret key or database password** | We don't use them. Make new ones in Supabase → **Project Settings** |
 | **Your own AI key** | Delete it on the provider's website, then connect a new one in ForgeSpace |
 | **Publishable key, project URL** | Not secret. Nothing to do |
@@ -95,6 +97,14 @@ Supabase → **forgespace-prod** → **Project Settings → General → Pause pr
 
 Open the alert on GitHub, then ask Claude Code: *"Dependabot reports a problem with package X. Does it affect ForgeSpace? Update it with the smallest change and run all
 tests."* Not every alert matters: a hole in a tool that only runs on your computer is less urgent than one in the live site.
+
+## 8. Trouble with emails or accounts
+
+- **No email arrives for anyone:** Supabase → **forgespace-prod** → **Logs → Auth**. "Username and Password not accepted" means that the app password is gone. That happens
+  by itself when you change the password of the Gmail account. Make a new one, as in section 5.
+- **"We can't send more emails right now":** the 20 of this hour are used up. Look at **Authentication → Users**. A few new people: wait. Many strange addresses: robots.
+- **Robots make accounts:** **Authentication → Sign In / Providers → Email** → switch it **off**. People with a password can't sign in until you switch it on again, but nothing
+  is lost, and Google keeps working. Then ask Claude Code to add **Turnstile**, the free check against robots.
 
 ## Once a month (5 minutes)
 

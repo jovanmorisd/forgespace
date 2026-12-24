@@ -12,7 +12,8 @@ and written here.
 | 3D | **three.js** | Draws the two scenes on the home page with the visitor's graphics chip. Nothing runs on our server, so it costs nothing (ADR-028). |
 | Font | **Archivo** (Google Fonts, open licence) | One file with every width and weight. Next.js delivers it from our own address. |
 | Database | **Supabase Postgres** | A real SQL database. Free plan, 2 projects (one for development, one for real users). |
-| Login | **Supabase Auth** (Google) | Google sign-in without writing auth code; the database knows who is logged in. |
+| Login | **Supabase Auth** (Google, or email and password) | It checks passwords and makes the links; the database knows who is logged in. |
+| Emails | **Gmail** through Supabase | Free, 500 a day. Only for confirming an address and for a new password (ADR-030). |
 | Vector search | **pgvector** (inside Supabase) | Stores embeddings in the same database, so there's no extra service. |
 | Reading PDFs | **PDF.js** (`pdfjs-dist`, by Mozilla) | The PDF reader inside Firefox. Runs in the user's browser, so we never receive the file (ADR-021). |
 | AI calls | **Vercel AI SDK** + provider packages | One way of calling OpenAI, Anthropic and Google Gemini with the user's key, plus `@ai-sdk/openai-compatible` for any OpenAI-compatible URL (Groq, OpenRouter, FreeLLMAPI, Ollama). |

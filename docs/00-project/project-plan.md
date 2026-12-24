@@ -4,7 +4,7 @@ _Last updated: 2026-12-24_
 
 ## What ForgeSpace is
 
-A free, public web app where anyone signs in with Google, describes a software idea, and gets a
+A free, public web app where anyone signs in (with Google, or email and password), describes a software idea, and gets a
 structured project plan (requirements, tasks, technical design). They can then upload documents and ask
 questions about them, with every answer citing its sources.
 
@@ -69,6 +69,7 @@ free) an AI API key.
 | # | Phase | You can… when it's done | Status |
 |---|---|---|---|
 | 11 | The 3D redesign | See a live 3D home page and one style on every page, in light and dark | 🔨 Built and tested; next: the owner looks at it, then it goes live |
+| 12 | Sign in with email and password | Create an account without Google, sign in, and choose a new password when you forgot it | 🔨 Built and tested with a pretend Supabase; next: the owner sets up the emails (dev, then prod), then it goes live |
 
 ## After the MVP (version 1 backlog, in order)
 

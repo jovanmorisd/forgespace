@@ -231,3 +231,12 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
 - **Why:** The same grey was written in about 40 places. Now a new look means changing one list, and no page can forget the dark mode. The app needs so few different parts that a library
   (shadcn/ui was planned once) would be more to learn than it saves.
 - **Trade-off:** If we need menus, dialogs or date pickers one day, we have to build them accessibly or add a library then.
+
+### ADR-030: Email and password through Supabase, with a free Gmail account as the sender
+- **Date:** 2026-12-24 · **Status:** Accepted (the owner asked for it; the email setup is still open)
+- **Decision:** People can also sign up with email and password. Supabase stores the passwords and makes the links. A separate Gmail account sends the emails, at most 20 an hour.
+  Links open a page of ours that asks for a click. A new password needs a fresh link, even if you're signed in. This reverses the "only Google" rule from Phase 10.
+- **Why:** Not everybody has or wants a Google account. Phase 10 closed this door because nothing used it and robots could have made thousands of accounts. Now each account needs a real
+  mailbox, and the limit for emails is a limit for new accounts too. Supabase's own sender only writes to our team. Services made for sending emails want a domain, and we don't have one.
+- **Trade-off:** One more account and one more secret to look after. A robot can use up the 20 emails, and then only Google works for new people for an hour. Emails from a Gmail address look
+  less official and may land in spam. A free check against robots (Turnstile) can come later. It needs code from another company on our page.

@@ -9,8 +9,9 @@
 flowchart LR
     U[User's browser] -->|HTTPS| N[Next.js app on Vercel<br/>pages + API routes]
     N -->|SQL, guarded by RLS| DB[(Supabase Postgres<br/>+ pgvector)]
-    N -->|Google sign-in| A[Supabase Auth]
+    N -->|sign-in| A[Supabase Auth]
     A --> G[Google]
+    A -->|emails with links| M[Gmail]
     N -->|user's own key| P[AI providers<br/>OpenAI / Anthropic / Gemini]
     N -->|user's URL + key,<br/>SSRF-guarded| C[Any OpenAI-compatible server<br/>Groq / OpenRouter / FreeLLMAPI / Ollama]
 ```
@@ -97,7 +98,8 @@ erDiagram
 
 ## Security layers
 
-1. **Google sign-in** (Supabase Auth): we never handle passwords.
+1. **Sign-in** (Supabase Auth): Google, or email and password. A password passes through our server on its way to Supabase, which keeps
+   only a hash. We never save or log it. A new password needs a fresh link from an email (ADR-030).
 2. **RLS** on every table: the database enforces data isolation.
 3. **Encrypted keys**: AES-256-GCM, tied to workspace, provider and address. The master secret lives only in Vercel
    environment variables.

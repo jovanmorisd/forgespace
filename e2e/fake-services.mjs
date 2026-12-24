@@ -22,11 +22,15 @@ const reply = (response, status, body) => {
 
 const encode = (part) => Buffer.from(JSON.stringify(part)).toString("base64url");
 const challenges = new Map(); // one-time code → what the browser has to prove, and who is signing in
+const accounts = new Map(); // email → { id, email, password, isConfirmed }, for people who don't use Google
+const emails = new Map(); // email → the newest email we "sent" there: what it's for, and the codes in its link
 
-function sessionFor(id) {
+// method: how they signed in. Supabase notes it in the login token as "amr".
+function sessionFor(id, method = "oauth", email) {
   const now = Math.floor(Date.now() / 1000);
-  const user = { id, aud: "authenticated", role: "authenticated", email: "test@example.invalid", user_metadata: { full_name: "Test User" } };
-  const claims = { sub: id, email: user.email, role: user.role, iat: now, exp: now + 3600, user_metadata: user.user_metadata };
+  const person = email ? { email, user_metadata: {} } : { email: "test@example.invalid", user_metadata: { full_name: "Test User" } };
+  const user = { id, aud: "authenticated", role: "authenticated", ...person };
+  const claims = { sub: id, email: user.email, role: user.role, iat: now, exp: now + 3600, amr: [{ method, timestamp: now }], user_metadata: user.user_metadata };
   const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode(claims)}.${encode("not really signed")}`;
   return { access_token: token, refresh_token: id, token_type: "bearer", expires_in: 3600, expires_at: now + 3600, user };
 }
@@ -39,7 +43,58 @@ function claimsOf(request) {
   }
 }
 
-async function handleSignIn(url, body, claims, response) {
+// A link in our own email texts carries a token. A link in Supabase's standard texts ends with a code, like Google's.
+function sendEmail(account, type, challenge) {
+  const [token_hash, code] = [`pkce_${randomUUID().replaceAll("-", "")}`, randomUUID()];
+  challenges.set(code, { id: account.id, challenge, method: type === "recovery" ? "recovery" : "email/signup", account });
+  emails.set(account.email, { type, token_hash, code });
+}
+
+async function handleEmailSignIn(url, method, body, claims, response) {
+  const refuse = (status, error_code) => reply(response, status, { code: status, error_code, msg: error_code });
+  const account = accounts.get(body.email);
+
+  switch (`${method} ${url.pathname}`) {
+    case "POST /auth/v1/signup": {
+      if (account?.isConfirmed) return reply(response, 200, { id: randomUUID(), email: body.email, identities: [] }); // looks like a new one
+      const created = account ?? { id: randomUUID(), email: body.email, password: body.password, isConfirmed: false };
+      if (!account) await db.query("insert into auth.users (id, email) values ($1, $2)", [created.id, created.email]);
+      accounts.set(created.email, created);
+      sendEmail(created, "email", body.code_challenge);
+      return reply(response, 200, { id: created.id, email: created.email, identities: [{}] });
+    }
+    case "POST /auth/v1/token":
+      if (!account || account.password !== body.password) return refuse(400, "invalid_credentials");
+      if (!account.isConfirmed) return refuse(400, "email_not_confirmed");
+      return reply(response, 200, sessionFor(account.id, "password", account.email));
+    case "POST /auth/v1/resend":
+      if (account && !account.isConfirmed) sendEmail(account, "email", body.code_challenge);
+      return reply(response, 200, {});
+    case "POST /auth/v1/recover":
+      if (account) sendEmail(account, "recovery", body.code_challenge);
+      return reply(response, 200, {});
+    case "POST /auth/v1/verify": {
+      const [address, email] = [...emails].find(([, sent]) => sent.token_hash === body.token_hash && sent.type === body.type) ?? [];
+      if (!email) return refuse(403, "otp_expired");
+      emails.delete(address);
+      const owner = accounts.get(address);
+      owner.isConfirmed = true;
+      return reply(response, 200, sessionFor(owner.id, "otp", address));
+    }
+    case "PUT /auth/v1/user": {
+      const owner = claims && accounts.get(claims.email);
+      if (!owner) return refuse(401, "session_not_found");
+      if (owner.password === body.password) return refuse(422, "same_password");
+      owner.password = body.password;
+      return reply(response, 200, { id: owner.id, email: owner.email });
+    }
+    case "GET /auth/v1/test-mailbox": // only for the tests: read the newest email
+      return reply(response, 200, emails.get(url.searchParams.get("email")) ?? null);
+  }
+  reply(response, 401, { message: "not signed in" });
+}
+
+async function handleSignIn(url, method, body, claims, response) {
   if (url.pathname === "/auth/v1/authorize") {
     // Google would ask who you are here. We make a new user every time, so tests never get in each other's way.
     const [id, code] = [randomUUID(), randomUUID()];
@@ -52,11 +107,13 @@ async function handleSignIn(url, body, claims, response) {
     const known = challenges.get(body.auth_code);
     challenges.delete(body.auth_code);
     const isSameBrowser = known?.challenge === createHash("sha256").update(body.code_verifier).digest("base64url");
-    return isSameBrowser ? reply(response, 200, sessionFor(known.id)) : reply(response, 400, { message: "wrong code" });
+    if (!isSameBrowser) return reply(response, 400, { message: "wrong code" });
+    if (known.account) known.account.isConfirmed = true;
+    return reply(response, 200, sessionFor(known.id, known.method, known.account?.email));
   }
-  if (url.pathname === "/auth/v1/user" && claims) return reply(response, 200, { id: claims.sub, email: claims.email });
+  if (url.pathname === "/auth/v1/user" && method === "GET" && claims) return reply(response, 200, { id: claims.sub, email: claims.email });
   if (url.pathname === "/auth/v1/logout") return reply(response, 204);
-  reply(response, 401, { message: "not signed in" });
+  return handleEmailSignIn(url, method, body, claims, response);
 }
 
 // ─── Reading and writing tables ───────────────────────────────────────────
@@ -122,7 +179,7 @@ http
     if (url.pathname === "/ready") return reply(response, 200);
     const body = await readBody(request);
     const claims = claimsOf(request);
-    if (url.pathname.startsWith("/auth/")) return handleSignIn(url, body, claims, response);
+    if (url.pathname.startsWith("/auth/")) return handleSignIn(url, request.method, body, claims, response);
 
     const [, rpc, table] = url.pathname.match(/^\/rest\/v1\/(?:rpc\/(\w+)|(\w+))$/) ?? [];
     try {

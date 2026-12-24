@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test as base, type Page } from "@playwright/test";
 
 // Every test also fails when a page threw an error, or when the browser had to block something (see next.config.ts).
@@ -19,9 +20,38 @@ const test = base.extend<{ noSurprises: void }>({
 // ─── Steps that several tests need ────────────────────────────────────────
 
 async function signIn(page: Page) {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Sign in with Google" }).click();
+  await page.goto("/sign-in");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
   await expect(page.getByRole("heading", { name: "Welcome, Test User" })).toBeVisible();
+}
+
+async function fillIn(page: Page, email: string, password: string, button: string) {
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: button }).click();
+}
+
+// The newest email our pretend Supabase sent to this address. "link" is what our own email texts link to.
+async function readEmail(page: Page, email: string) {
+  const sent = await (await page.request.get(`http://127.0.0.1:54321/auth/v1/test-mailbox?email=${email}`)).json();
+  return sent && { code: sent.code as string, link: `/auth/confirm?token_hash=${sent.token_hash}&type=${sent.type}` };
+}
+
+// Creates an account with email and password, and ends on the dashboard.
+async function createAccount(page: Page, password: string) {
+  const email = `${randomUUID()}@example.invalid`;
+  await page.goto("/sign-up");
+  await fillIn(page, email, password, "Create account");
+  await expect(page.getByRole("status")).toContainText(`We've sent an email to ${email}`);
+  await page.goto((await readEmail(page, email)).link);
+  await page.getByRole("button", { name: "Yes, that was me" }).click();
+  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  return email;
+}
+
+async function signOut(page: Page) {
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL("/");
 }
 
 async function connectKey(page: Page) {
@@ -64,8 +94,10 @@ function makePdf(pages: string[]) {
 // ─── Without signing in ───────────────────────────────────────────────────
 
 test("signed-out visitors reach only the public pages", async ({ page, request }) => {
-  await page.goto("/dashboard");
-  await expect(page).toHaveURL("/");
+  for (const address of ["/dashboard", "/dashboard/keys?a=1", "/new-password"]) {
+    await page.goto(address);
+    await expect(page, address).toHaveURL("/sign-in");
+  }
 
   await page.goto("/there-is-nothing-here");
   await expect(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible();
@@ -108,14 +140,124 @@ test.describe("before our JavaScript has loaded", () => {
   test.use({ javaScriptEnabled: false });
 
   test("signing in works, and the login cookies are locked", async ({ page, context }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Sign in with Google" }).click();
+    await page.goto("/sign-in");
+    await fillIn(page, "nobody@example.invalid", "wrong password", "Sign in");
+    await expect(page.getByRole("alert").filter({ hasText: "Wrong email or password." })).toBeVisible();
+    await expect(page.getByLabel("Email", { exact: true })).toHaveValue("nobody@example.invalid");
+
+    await page.getByRole("button", { name: "Continue with Google" }).click();
     await expect(page).toHaveURL("/dashboard");
 
     const cookies = (await context.cookies()).filter((cookie) => cookie.name.startsWith("sb-"));
     expect(cookies.length).toBeGreaterThan(0);
     for (const cookie of cookies) expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax" });
   });
+});
+
+// ─── Accounts with email and password ─────────────────────────────────────
+
+test("create an account with email and password, and sign in again", async ({ page }) => {
+  const password = "three random words";
+  const email = `${randomUUID()}@example.invalid`;
+  await page.goto("/");
+  await page.getByRole("link", { name: "Create a free account" }).click();
+  await fillIn(page, email, password, "Create account");
+  await expect(page.getByRole("status")).toContainText(`We've sent an email to ${email}`);
+  const first = await readEmail(page, email);
+
+  // Not confirmed yet: the right password gets a new email, a wrong one learns nothing.
+  await page.goto("/sign-in");
+  await fillIn(page, email, "a wrong password", "Sign in");
+  await expect(page.getByText("Wrong email or password.")).toBeVisible();
+  expect(await readEmail(page, email)).toEqual(first);
+  await fillIn(page, email, password, "Sign in");
+  await expect(page.getByText("Please confirm your email first")).toBeVisible();
+  const second = await readEmail(page, email);
+  expect(second.link).not.toBe(first.link);
+
+  await page.goto(second.link);
+  await expect(page.getByText("Signed in as")).toHaveCount(0); // opening the link alone does nothing
+  await page.getByRole("button", { name: "Yes, that was me" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome", exact: true })).toBeVisible();
+
+  await page.goto("/sign-in");
+  await expect(page).toHaveURL("/dashboard"); // already signed in
+  await signOut(page);
+
+  await page.goto(second.link);
+  await page.getByRole("button", { name: "Yes, that was me" }).click();
+  await expect(page.getByText("This link is too old, or it was already used.")).toBeVisible();
+
+  await page.goto("/sign-in");
+  await fillIn(page, email.toUpperCase(), password, "Sign in");
+  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+});
+
+test("a forgotten password can be replaced, and only with a link from the email", async ({ page }) => {
+  const email = await createAccount(page, "the old password");
+  await signOut(page);
+  await page.goto("/sign-in");
+  await fillIn(page, email, "the old password", "Sign in");
+  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  await page.goto("/new-password"); // signed in, but not with a link
+  await expect(page).toHaveURL("/forgot-password");
+
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByRole("button", { name: "Send me a link" }).click();
+  await expect(page.getByRole("status")).toHaveText(`If ${email} has an account here, an email with a link is on its way.`);
+
+  await page.goto((await readEmail(page, email)).link);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText(`For ${email}.`)).toBeVisible();
+  await page.getByLabel("New password").fill("the old password");
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByText("That's already your password.")).toBeVisible();
+  await page.getByLabel("New password").fill("a brand new password");
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  await signOut(page);
+
+  await page.goto("/sign-in");
+  await fillIn(page, email, "the old password", "Sign in");
+  await expect(page.getByText("Wrong email or password.")).toBeVisible();
+  await fillIn(page, email, "a brand new password", "Sign in");
+  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+});
+
+test("strangers can't find out who has an account", async ({ page, browser }) => {
+  const email = await createAccount(page, "three random words");
+  const stranger = await (await browser.newContext()).newPage();
+  const nobody = `${randomUUID()}@example.invalid`;
+
+  for (const [address, button] of [["/sign-up", "Create account"], ["/forgot-password", "Send me a link"]]) {
+    const answers = [];
+    for (const typed of [email, nobody]) {
+      await stranger.goto(address);
+      await stranger.getByLabel("Email", { exact: true }).fill(typed);
+      if (address === "/sign-up") await stranger.getByLabel("Password", { exact: true }).fill("some other password");
+      await stranger.getByRole("button", { name: button }).click();
+      answers.push((await stranger.getByRole("status").innerText()).replace(typed, "…"));
+    }
+    expect(answers[0], address).toBe(answers[1]);
+  }
+  expect(await readEmail(page, email)).toMatchObject({ link: expect.stringContaining("type=recovery") }); // and no second sign-up
+});
+
+test("the links in Supabase's standard emails work too", async ({ page }) => {
+  const email = await createAccount(page, "three random words");
+  await signOut(page);
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByRole("button", { name: "Send me a link" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+
+  const { code } = await readEmail(page, email);
+  await page.goto(`/auth/callback?code=${code}`);
+  await expect(page).toHaveURL("/new-password");
+  await expect(page.getByText(`For ${email}.`)).toBeVisible();
+
+  await page.goto(`/auth/callback?code=${code}`); // used up
+  await expect(page.getByRole("heading", { name: "Sign-in didn't work" })).toBeVisible();
 });
 
 // ─── The main things people do ────────────────────────────────────────────
@@ -195,7 +337,8 @@ test("deleting your account signs you out for good", async ({ page }) => {
   await signIn(page);
   await page.getByLabel("Type DELETE to confirm").fill("DELETE");
   await page.getByRole("button", { name: "Delete my account" }).click();
-  await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
-  await page.goto("/dashboard");
   await expect(page).toHaveURL("/");
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL("/sign-in");
 });

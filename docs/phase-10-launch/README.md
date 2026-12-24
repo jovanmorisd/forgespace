@@ -27,7 +27,7 @@ New packages, only for testing: `@playwright/test`, `@electric-sql/pglite`, `@el
 | 3 | No security headers at all | If a hole is ever found, nothing would soften it | Fixed |
 | 4 | Login cookies could be read by JavaScript | Same | Fixed |
 | 5 | Stop on a plan didn't reach the AI provider on the live site | You'd pay for words you never see | Fixed (for chat it worked) |
-| 6 | Supabase also accepts sign-ups with e-mail and password | Someone could make thousands of accounts without Google | Switched off in both databases (Step B) |
+| 6 | Supabase also accepts sign-ups with e-mail and password | Someone could make thousands of accounts without Google | Switched off in both databases (Step B). Since [Phase 12](../phase-12-email-sign-in/README.md) it's on again, with a confirmation email and limits |
 | 7 | The database would fall asleep after a quiet week | Nobody can sign in | Checked every 4 hours |
 | 8 | The home page promised that every AI answer knows your project | Not true | Text corrected |
 

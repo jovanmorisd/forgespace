@@ -7,7 +7,7 @@ const contact = "https://github.com/jovanmorisd/forgespace/issues";
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="23 December 2026">
+    <LegalPage title="Privacy Policy" updated="24 December 2026">
       <p>
         ForgeSpace is a free, non-commercial project run by an independent developer. This page explains what
         we store about you, why, and how to remove it. We update it before any new feature starts storing new
@@ -17,8 +17,12 @@ export default function Privacy() {
       <h2>What we store</h2>
       <ul>
         <li>
-          <strong>Your Google account basics</strong>: name, email address, profile picture link and Google account
-          ID, received when you sign in with Google. We never see your Google password.
+          <strong>If you sign in with Google, your account basics</strong>: name, email address, profile picture link and
+          Google account ID. We never see your Google password.
+        </li>
+        <li>
+          <strong>If you sign in with a password</strong>: your email address, and a scrambled form of the password (a
+          &quot;hash&quot;). It&apos;s enough to check the password, but nobody can read it, not even us.
         </li>
         <li>
           <strong>Sign-in cookies</strong>: needed to keep you signed in. We use no advertising or tracking cookies.
@@ -61,13 +65,14 @@ export default function Privacy() {
 
       <h2>How we use it</h2>
       <p>
-        Only to sign you in and run the features you use. We don&apos;t sell your data, show ads, or share your
+        Only to sign you in and run the features you use. We send emails only when you need one to get into your account: to
+        confirm your address, or to choose a new password. We don&apos;t sell your data, show ads, or share your
         data with anyone except the services that run ForgeSpace (below).
       </p>
 
       <h2>Services that process your data</h2>
       <ul>
-        <li><strong>Google</strong>: sign-in.</li>
+        <li><strong>Google</strong>: sign-in with Google, and sending our emails through Gmail.</li>
         <li><strong>Supabase</strong>: our database and login service; stores your account data.</li>
         <li>
           <strong>Vercel</strong>: hosts the website. Like any web host, it sees technical details of each visit, such as your IP

@@ -2,6 +2,16 @@
 
 Newest first. One entry per phase or per notable change.
 
+## 2026-12-24: Phase 12, sign in with email and password 🔨 (not live yet)
+- New pages: sign in, create account, forgot password, new password. Google works as before (ADR-030).
+- An account only opens after a link from an email **and** a click on our page. A new password needs such a link too.
+- The same answer for addresses with and without an account.
+- Private pages now send you to the sign-in page, not to the home page.
+- The Privacy page says what we store for password accounts, and that Gmail sends our emails.
+- Borders of input fields are easier to see on every page.
+- No new packages, no migration. **Needs setup in Supabase before the push** (dev and prod): see `docs/phase-12-email-sign-in/README.md`.
+- Tests: 146 → 160, browser tests: 10 → 14.
+
 ## 2026-12-24: Phase 11, the 3D redesign 🔨 (not live yet)
 - New home page with two live 3D scenes: a paper city that grows out of a drawing, and a brass planet machine (ADR-028). Both in light and dark.
 - One style on every page: named colours, cards and buttons like thick paper, the font Archivo (ADR-029). The menu stays at the top and marks where you are.

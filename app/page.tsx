@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { signInWithGoogle } from "@/app/auth/actions";
 import { button } from "@/components/form-styles";
 import { Scene } from "@/components/scene";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -76,7 +75,11 @@ export default function Home() {
         </div>
         <header className={`${wide} flex items-center justify-between py-5`}>
           <span className="title text-xl">ForgeSpace</span>
-          <ThemeToggle />
+          <div className="flex items-center gap-3">
+            {/* Without prefetch: visitors who only look around shouldn't use up free-plan function calls (see proxy.ts). */}
+            <Link href="/sign-in" prefetch={false} className={`${button} btn-quiet`}>Sign in</Link>
+            <ThemeToggle />
+          </div>
         </header>
         <div className={`${wide} mt-auto pt-[44svh] pb-14 landscape:my-auto landscape:py-10`}>
           <div className="flex flex-col items-start gap-6 landscape:max-w-[46%]">
@@ -85,11 +88,7 @@ export default function Home() {
               Describe your software idea. ForgeSpace writes the requirements, the design and the tasks with you, and answers questions about your own
               PDFs.
             </p>
-            <form action={signInWithGoogle}>
-              <button type="submit" className={`${button} btn-primary min-h-13 px-7 text-lg`}>
-                Sign in with Google
-              </button>
-            </form>
+            <Link href="/sign-up" prefetch={false} className={`${button} btn-primary min-h-13 px-7 text-lg`}>Create a free account</Link>
             <p className="text-soft">Free. You bring your own AI key, and free keys work too.</p>
           </div>
         </div>
@@ -230,11 +229,9 @@ export default function Home() {
       <section className="bg-[#12378c] text-white">
         <div className={`${wide} flex flex-col items-start gap-8 py-20 lg:py-28`}>
           <h2 className="title max-w-3xl text-5xl sm:text-7xl">What do you want to build?</h2>
-          <form action={signInWithGoogle}>
-            <button type="submit" className={`${button} press min-h-13 bg-white px-7 text-lg text-[#12378c] shadow-[0_3px_0_#9db4ea]`}>
-              Start your first project
-            </button>
-          </form>
+          <Link href="/sign-up" prefetch={false} className={`${button} press min-h-13 bg-white px-7 text-lg text-[#12378c] shadow-[0_3px_0_#9db4ea]`}>
+            Start your first project
+          </Link>
         </div>
       </section>
 

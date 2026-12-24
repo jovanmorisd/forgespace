@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SHORTEST_PASSWORD } from "./accounts";
 import { MAX_PIECES } from "./split-text";
 
 // Rules for anything a user types. The database has matching limits as a second line of defense.
@@ -10,6 +11,26 @@ export const projectInput = z.object({
     .max(100, "Project names can be at most 100 characters."),
   description: z.string().trim().max(2000, "Descriptions can be at most 2000 characters.").default(""),
 });
+
+const exampleEmail = "Enter your email address, like name@example.com.";
+export const emailAddress = z.string(exampleEmail).trim().toLowerCase().max(254, exampleEmail).pipe(z.email(exampleEmail));
+
+// Signing in only needs some password: if the rules for new ones change one day, old ones must still work.
+export const signInInput = z.object({
+  email: emailAddress,
+  password: z.string("Enter your password.").min(1, "Enter your password.").max(1000, "That password is too long."),
+});
+
+export const newPassword = z
+  .string("Choose a password.")
+  .min(SHORTEST_PASSWORD, `Choose a password with at least ${SHORTEST_PASSWORD} characters.`)
+  // Supabase can't use more than 72 bytes. A letter is one byte, an emoji four.
+  .refine((password) => new TextEncoder().encode(password).length <= 72, "That password is too long. The limit is 72 characters.");
+
+export const signUpInput = z.object({ email: emailAddress, password: newPassword });
+
+// What a link in our emails carries: a one-time code, and what it's for.
+export const emailLink = z.object({ token_hash: z.string().regex(/^[\w-]{20,200}$/), type: z.enum(["email", "recovery"]) });
 
 export const projectId = z.uuid("That project doesn't exist.");
 

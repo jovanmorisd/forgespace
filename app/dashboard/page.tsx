@@ -29,8 +29,8 @@ async function Account() {
   if (error) logDbError("dashboard: list projects", error);
   const projects = rows as Project[] | null;
 
-  // Name comes from Google. Display only: never use user_metadata to decide permissions.
-  const name = (claims.user_metadata?.full_name as string | undefined) ?? claims.email;
+  // Google tells us a name, an account with a password has none. Display only: never use user_metadata to decide permissions.
+  const name = claims.user_metadata?.full_name as string | undefined;
 
   return (
     <div className="flex flex-col gap-10 py-12">
@@ -39,7 +39,7 @@ async function Account() {
           <StillScene name="city" className="w-full" />
         </div>
         <div className="break-words md:max-w-[52%]">
-          <h1 className="title text-4xl sm:text-5xl">Welcome, {name}</h1>
+          <h1 className="title text-4xl sm:text-5xl">{name ? `Welcome, ${name}` : "Welcome"}</h1>
           <p className="mt-2 text-soft">Signed in as {claims.email}</p>
         </div>
         <form action={signOut}>
