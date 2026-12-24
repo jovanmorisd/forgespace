@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { button } from "@/components/form-styles";
 import { describeCall, type CallStats } from "@/lib/call-stats";
 import { logDbError } from "@/lib/log";
 import { planShape } from "@/lib/plan";
@@ -22,7 +23,7 @@ const dateAndTime = (date: string) => `${new Date(date).toISOString().slice(0, 1
 
 export default function ProjectPage(props: Props) {
   return (
-    <Suspense fallback={<p className="py-12 text-zinc-500">Loading this project…</p>}>
+    <Suspense fallback={<p className="py-12 text-soft">Loading this project…</p>}>
       <Project {...props} />
     </Suspense>
   );
@@ -57,7 +58,7 @@ async function Project({ params, searchParams }: Props) {
   const error = project.error ?? versions.error ?? shown.error ?? tasks.error ?? lastCall.error;
   if (error) logDbError("project: open", error);
   if (error || !keys) {
-    return <p role="alert" className="py-12 text-red-600 dark:text-red-400">Couldn&apos;t load this project. Please refresh the page.</p>;
+    return <p role="alert" className="py-12 text-danger">Couldn&apos;t load this project. Please refresh the page.</p>;
   }
   const plan = shown.data as unknown as PlanRow | null;
   if (!project.data || (chosen.data && !plan)) notFound();
@@ -66,7 +67,7 @@ async function Project({ params, searchParams }: Props) {
 
   const saved = plan && (
     <article className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1 text-sm break-words text-zinc-500">
+      <div className="flex flex-col gap-1 text-sm break-words text-soft">
         {plan.notes && <p>You asked to consider: {plan.notes}</p>}
         {plan.model_calls ? (
           <>
@@ -89,18 +90,18 @@ async function Project({ params, searchParams }: Props) {
   return (
     <div className="flex flex-col gap-10 py-12">
       <section className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight break-words">{project.data.name}</h1>
-        <p className="leading-7 break-words whitespace-pre-line text-zinc-600 dark:text-zinc-400">
+        <h1 className="title text-4xl break-words">{project.data.name}</h1>
+        <p className="max-w-3xl leading-7 break-words whitespace-pre-line text-soft">
           {project.data.description || "No description yet. Add one, so the AI knows your idea."}
         </p>
         <EditProjectForm id={id.data} name={project.data.name} description={project.data.description} />
-        <nav aria-label="This project" className="flex flex-wrap gap-x-6 gap-y-2 font-medium underline underline-offset-4">
+        <nav aria-label="This project" className="flex flex-wrap gap-3 pt-2">
           {tasks.data!.length > 0 && (
-            <Link href={`/dashboard/projects/${id.data}/board`}>
+            <Link href={`/dashboard/projects/${id.data}/board`} className={`${button} btn-quiet`}>
               Open the board ({tasks.data!.filter((task) => task.status === "done").length} of {tasks.data!.length} done)
             </Link>
           )}
-          <Link href={`/dashboard/projects/${id.data}/documents`}>Documents</Link>
+          <Link href={`/dashboard/projects/${id.data}/documents`} className={`${button} btn-quiet`}>Documents</Link>
         </nav>
       </section>
 
@@ -119,7 +120,7 @@ async function Project({ params, searchParams }: Props) {
         <>
           <p className="leading-7">
             To make a plan you need an AI key.{" "}
-            <Link href="/dashboard/keys" className="underline underline-offset-4">Connect one first</Link>, free ones work too.
+            <Link href="/dashboard/keys" className="link underline">Connect one first</Link>, free ones work too.
           </p>
           {saved}
         </>
@@ -127,16 +128,16 @@ async function Project({ params, searchParams }: Props) {
 
       {planVersions.length > 1 && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">All plans for this project</h2>
+          <h2 className="title text-2xl">All plans for this project</h2>
           <ul className="flex flex-col gap-1">
             {planVersions.map((version) => (
               <li key={version.id} className="break-words">
                 {version.id === plan?.id ? (
                   <span aria-current="page">{dateAndTime(version.created_at)}</span>
                 ) : (
-                  <Link href={`?plan=${version.id}`} className="underline underline-offset-4">{dateAndTime(version.created_at)}</Link>
+                  <Link href={`?plan=${version.id}`} className="link underline">{dateAndTime(version.created_at)}</Link>
                 )}
-                <span className="text-sm text-zinc-500">
+                <span className="text-sm text-soft">
                   {" "}· {version.model_calls?.model ?? "edited by you"}
                   {version.id === planOnBoard && " · on your board"}
                   {version.id === plan?.id && " · shown above"}

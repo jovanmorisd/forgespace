@@ -1,3 +1,3 @@
-// Tailwind classes shared by every form.
-export const input = "w-full rounded-xl border border-black/15 bg-transparent px-3 py-2 dark:border-white/20";
-export const button = "h-11 rounded-full px-5 font-medium disabled:opacity-60";
+// Tailwind classes shared by every form. Add btn-primary or btn-quiet (app/globals.css) to a button.
+export const input = "w-full rounded-lg border border-line bg-background px-3 py-2.5 text-base text-foreground placeholder:text-soft";
+export const button = "inline-flex min-h-11 items-center justify-center rounded-xl px-5 font-semibold disabled:opacity-60";

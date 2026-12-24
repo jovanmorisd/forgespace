@@ -92,10 +92,10 @@ export function PlanEditor({ projectId, plan: saved, onCancel }: { projectId: st
         </Rows>
       </Section>
 
-      <div className="sticky bottom-0 flex flex-col gap-3 border-t border-black/10 bg-background py-4 dark:border-white/15">
+      <div className="sticky bottom-0 flex flex-col gap-3 border-t border-line bg-background py-4">
         <ResultMessage result={result} />
         <div className="flex gap-3">
-          <button type="submit" disabled={isSaving} className={`${button} bg-foreground text-background`}>
+          <button type="submit" disabled={isSaving} className={`${button} btn-primary`}>
             {isSaving ? "Saving…" : "Save as new version"}
           </button>
           <button
@@ -103,7 +103,7 @@ export function PlanEditor({ projectId, plan: saved, onCancel }: { projectId: st
             onClick={() => {
               if (plan === saved || confirm("Throw away your changes?")) onCancel();
             }}
-            className={`${button} border border-black/15 dark:border-white/20`}
+            className={`${button} btn-quiet`}
           >
             Cancel
           </button>
@@ -116,7 +116,7 @@ export function PlanEditor({ projectId, plan: saved, onCancel }: { projectId: st
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold">{title}</h2>
+      <h2 className="title text-2xl">{title}</h2>
       {children}
     </section>
   );
@@ -137,18 +137,18 @@ function Rows<T extends { title: string }>({
   children: (row: T, change: (changes: Partial<T>) => void, number: number) => ReactNode;
 }) {
   const move = (from: number, to: number) => onChange(rows.toSpliced(from, 1).toSpliced(to, 0, rows[from]));
-  const small = "rounded-full px-3 py-1 text-sm underline-offset-4 enabled:hover:underline disabled:opacity-30";
+  const small = "rounded-lg px-3 py-1.5 text-sm underline-offset-4 enabled:hover:underline disabled:opacity-30";
   return (
     <>
       {rows.length > 0 && (
         <ol className="flex flex-col gap-4">
           {rows.map((row, index) => (
-            <li key={index} className="flex flex-col gap-3 rounded-2xl border border-black/10 p-4 dark:border-white/15">
+            <li key={index} className="card flex flex-col gap-3 p-4">
               {children(row, (changes) => onChange(rows.with(index, { ...row, ...changes })), index + 1)}
               <div role="group" aria-label={`${name} ${index + 1}: ${row.title}`} className="flex flex-wrap justify-end">
                 <button type="button" disabled={index === 0} onClick={() => move(index, index - 1)} className={small}>Up</button>
                 <button type="button" disabled={index === rows.length - 1} onClick={() => move(index, index + 1)} className={small}>Down</button>
-                <button type="button" onClick={() => onChange(rows.toSpliced(index, 1))} className={`${small} text-red-600 dark:text-red-400`}>
+                <button type="button" onClick={() => onChange(rows.toSpliced(index, 1))} className={`${small} text-danger`}>
                   Remove {name}
                 </button>
               </div>
@@ -156,7 +156,7 @@ function Rows<T extends { title: string }>({
           ))}
         </ol>
       )}
-      <button type="button" onClick={() => onChange([...rows, blank])} className="self-start text-sm underline underline-offset-4">
+      <button type="button" onClick={() => onChange([...rows, blank])} className="self-start text-sm link underline">
         Add a {name}
       </button>
     </>

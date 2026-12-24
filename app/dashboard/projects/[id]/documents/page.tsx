@@ -15,7 +15,7 @@ type Row = Omit<Document, "waiting"> & { api_key_id: string | null; document_chu
 
 export default function DocumentsPage({ params }: Props) {
   return (
-    <Suspense fallback={<p className="py-12 text-zinc-500">Loading your documents…</p>}>
+    <Suspense fallback={<p className="py-12 text-soft">Loading your documents…</p>}>
       <LoadedDocuments params={params} />
     </Suspense>
   );
@@ -39,7 +39,7 @@ async function LoadedDocuments({ params }: Pick<Props, "params">) {
   const error = project.error ?? documents.error;
   if (error) logDbError("documents: open", error);
   if (error || !allKeys) {
-    return <p role="alert" className="py-12 text-red-600 dark:text-red-400">Couldn&apos;t load your documents. Please refresh the page.</p>;
+    return <p role="alert" className="py-12 text-danger">Couldn&apos;t load your documents. Please refresh the page.</p>;
   }
   if (!project.data) notFound();
   const rows = documents.data as unknown as Row[];
@@ -49,9 +49,9 @@ async function LoadedDocuments({ params }: Pick<Props, "params">) {
   return (
     <div className="flex flex-col gap-8 py-12">
       <section className="flex flex-col gap-2">
-        <Link href={`/dashboard/projects/${id.data}`} className="self-start text-sm underline underline-offset-4">← Back to the plan</Link>
-        <h1 className="text-3xl font-semibold tracking-tight break-words">Documents for {project.data.name}</h1>
-        <p className="max-w-2xl leading-7 text-zinc-600 dark:text-zinc-400">
+        <Link href={`/dashboard/projects/${id.data}`} className="self-start text-sm link underline">← Back to the plan</Link>
+        <h1 className="title text-4xl break-words">Documents for {project.data.name}</h1>
+        <p className="max-w-2xl leading-7 text-soft">
           Add PDFs your project needs, like a manual or a syllabus. Then ask questions about them: answers name the page they come from.
         </p>
       </section>

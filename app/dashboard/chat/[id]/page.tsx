@@ -18,7 +18,7 @@ type MessageRow = { id: number; role: "user" | "assistant"; content: string; sou
 
 export default function ChatPage(props: Props) {
   return (
-    <Suspense fallback={<p className="py-12 text-zinc-500">Loading this chat…</p>}>
+    <Suspense fallback={<p className="py-12 text-soft">Loading this chat…</p>}>
       <LoadedChat {...props} />
     </Suspense>
   );
@@ -46,13 +46,13 @@ async function LoadedChat({ params, searchParams }: Props) {
   const error = chat.error ?? newestChat.error ?? newProject.error ?? messages.error;
   if (error) logDbError("chat: open", error);
   if (error || !keys) {
-    return <p role="alert" className="py-12 text-red-600 dark:text-red-400">Couldn&apos;t load this chat. Please refresh the page.</p>;
+    return <p role="alert" className="py-12 text-danger">Couldn&apos;t load this chat. Please refresh the page.</p>;
   }
 
   if (!keys.length) {
     return (
       <p className="py-12 leading-7">
-        To chat you need an AI key. <Link href="/dashboard/keys" className="underline underline-offset-4">Connect one first</Link>, free ones work too.
+        To chat you need an AI key. <Link href="/dashboard/keys" className="link underline">Connect one first</Link>, free ones work too.
       </p>
     );
   }

@@ -58,33 +58,33 @@ export function Conversation({
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-8 pt-10">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 pt-10">
       {project && (
-        <Link href={`/dashboard/projects/${project.id}/documents`} className="self-start text-sm break-words underline underline-offset-4">
+        <Link href={`/dashboard/projects/${project.id}/documents`} className="self-start text-sm break-words link underline">
           ← Documents of {project.name}
         </Link>
       )}
       <div role="log" aria-busy={isBusy} className="flex flex-col gap-8">
-        {messages.length === 0 && <h1 className="text-3xl font-semibold tracking-tight">{project ? "Ask your documents" : "New chat"}</h1>}
+        {messages.length === 0 && <h1 className="title text-4xl">{project ? "Ask your documents" : "New chat"}</h1>}
         {messages.length === 0 && project && (
-          <p className="-mt-4 max-w-2xl leading-7 text-zinc-600 dark:text-zinc-400">
+          <p className="-mt-4 max-w-2xl leading-7 text-soft">
             Answers name the page they come from. Click a number like [1] to read that passage and check the answer yourself, because AI
             makes mistakes. For each question, the model sees only the few passages that fit best, not the whole document.
           </p>
         )}
         {messages.map((message, index) => (
-          <article key={message.id} className="flex min-w-0 flex-col gap-2">
-            <h2 className="text-sm font-semibold text-zinc-500">{message.role === "user" ? "You" : "Answer"}</h2>
+          <article key={message.id} className={`flex min-w-0 flex-col gap-2 ${message.role === "user" ? "card max-w-[85%] self-end px-5 py-4" : ""}`}>
+            <h2 className="text-sm font-semibold text-soft">{message.role === "user" ? "You" : "Answer"}</h2>
             {message.role === "user" ? (
               <p className="leading-7 break-words whitespace-pre-wrap">{textOf(message)}</p>
             ) : (
               <Answer message={message} isStreaming={isBusy && index === messages.length - 1} />
             )}
-            {message.metadata && <p className="text-sm break-words text-zinc-500">{describeCall(message.metadata)}</p>}
+            {message.metadata && <p className="text-sm break-words text-soft">{describeCall(message.metadata)}</p>}
           </article>
         ))}
         {isBusy && !textOf(messages.at(-1)?.role === "assistant" ? messages.at(-1) : undefined) && (
-          <p className="text-zinc-500">{project ? "Searching and thinking…" : "Thinking…"}</p>
+          <p className="text-soft">{project ? "Searching and thinking…" : "Thinking…"}</p>
         )}
       </div>
 
@@ -94,7 +94,7 @@ export function Conversation({
           e.preventDefault();
           send();
         }}
-        className="sticky bottom-0 mt-auto flex flex-col gap-3 border-t border-black/10 bg-background py-4 dark:border-white/15"
+        className="sticky bottom-0 mt-auto flex flex-col gap-3 border-t border-line bg-background py-4"
       >
         <ModelPicker keys={keys} choice={choice} />
         <AnswerProblem error={error} choice={choice} />
@@ -117,9 +117,9 @@ export function Conversation({
             />
           </label>
           {isBusy ? (
-            <button type="button" onClick={stop} className={`${button} border border-black/15 dark:border-white/20`}>Stop</button>
+            <button type="button" onClick={stop} className={`${button} btn-quiet`}>Stop</button>
           ) : (
-            <button type="submit" disabled={!text.trim()} className={`${button} bg-foreground text-background`}>Send</button>
+            <button type="submit" disabled={!text.trim()} className={`${button} btn-primary`}>Send</button>
           )}
         </div>
       </form>
@@ -139,15 +139,15 @@ function Answer({ message, isStreaming }: { message: Message; isStreaming: boole
     <>
       <FormattedAnswer text={text} isStreaming={isStreaming} linkTo={(number) => (cited.some((source) => source.number === number) ? idOf(number) : undefined)} />
       {cited.map((source) => (
-        <details key={source.number} id={idOf(source.number)} className="scroll-mt-6 rounded-xl border border-black/10 px-4 py-2 text-sm dark:border-white/15">
+        <details key={source.number} id={idOf(source.number)} className="card scroll-mt-24 px-4 py-3 text-sm">
           <summary className="cursor-pointer break-words">
             [{source.number}] {source.name}, page {source.page}
           </summary>
-          <p className="mt-2 leading-6 break-words whitespace-pre-wrap text-zinc-600 dark:text-zinc-400">{source.text}</p>
+          <p className="mt-2 leading-6 break-words whitespace-pre-wrap text-soft">{source.text}</p>
         </details>
       ))}
       {!cited.length && !isStreaming && text && (
-        <p className="text-sm text-zinc-500">This answer names no page, so you can&apos;t check it here.</p>
+        <p className="text-sm text-soft">This answer names no page, so you can&apos;t check it here.</p>
       )}
     </>
   );

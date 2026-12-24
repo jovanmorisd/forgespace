@@ -15,12 +15,12 @@ export default function Chats() {
   return (
     <div className="flex flex-col gap-8 py-12">
       <section className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight">Chat</h1>
+        <h1 className="title text-4xl">Chat</h1>
         <form action={newChat}>
-          <button type="submit" className={`${button} bg-foreground text-background`}>New chat</button>
+          <button type="submit" className={`${button} btn-primary`}>New chat</button>
         </form>
       </section>
-      <Suspense fallback={<p className="text-zinc-500">Loading your chats…</p>}>
+      <Suspense fallback={<p className="text-soft">Loading your chats…</p>}>
         <ChatList />
       </Suspense>
     </div>
@@ -37,20 +37,20 @@ async function ChatList() {
 
   if (error) {
     logDbError("chats: list", error);
-    return <p role="alert" className="text-red-600 dark:text-red-400">Couldn&apos;t load your chats. Please refresh the page.</p>;
+    return <p role="alert" className="text-danger">Couldn&apos;t load your chats. Please refresh the page.</p>;
   }
   const chats = data as unknown as ChatRow[];
-  if (!chats.length) return <p className="text-zinc-600 dark:text-zinc-400">No chats yet. Start your first one with the button above.</p>;
+  if (!chats.length) return <p className="text-soft">No chats yet. Start your first one with the button above.</p>;
 
   return (
     <ul className="flex flex-col gap-3">
       {chats.map((chat) => (
-        <li key={chat.id} className="flex items-center justify-between gap-4 rounded-2xl border border-black/10 p-5 dark:border-white/15">
+        <li key={chat.id} className="card flex items-center justify-between gap-4 p-5">
           <div className="min-w-0">
-            <Link href={`/dashboard/chat/${chat.id}`} className="font-semibold break-words underline-offset-4 hover:underline">
+            <Link href={`/dashboard/chat/${chat.id}`} className="link text-lg font-semibold break-words">
               {chat.title}
             </Link>
-            <p className="text-sm break-words text-zinc-500">
+            <p className="text-sm break-words text-soft">
               {chat.projects && `Documents of ${chat.projects.name} · `}{chat.model} · {chat.updated_at.slice(0, 10)}
             </p>
           </div>

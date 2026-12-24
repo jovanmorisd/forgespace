@@ -49,7 +49,7 @@ export function Planner({
 
   return (
     <>
-      <details open={!children} className="rounded-2xl border border-black/10 p-5 dark:border-white/15">
+      <details open={!children} className="card p-5">
         <summary className="cursor-pointer font-semibold">{children ? "Make another plan" : "Make a plan"}</summary>
         <form
           method="post" // if it's sent before this code has loaded, the notes must not end up in the page's address
@@ -59,12 +59,12 @@ export function Planner({
           }}
           className="mt-4 flex flex-col gap-3"
         >
-          <p className="text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+          <p className="text-sm leading-6 text-soft">
             The AI reads this project&apos;s name and description. The more you wrote there, the better the plan.
             {children && " It starts from scratch, and your earlier plans stay."}
           </p>
           <label className="flex flex-col gap-1 text-sm">
-            <span>Anything else to consider? <span className="text-zinc-500">(optional)</span></span>
+            <span>Anything else to consider? <span className="text-soft">(optional)</span></span>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -78,11 +78,11 @@ export function Planner({
           <AnswerProblem error={error} choice={choice} />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {isBusy ? (
-              <button type="button" onClick={stop} className={`${button} border border-black/15 dark:border-white/20`}>Stop</button>
+              <button type="button" onClick={stop} className={`${button} btn-quiet`}>Stop</button>
             ) : (
-              <button type="submit" className={`${button} bg-foreground text-background`}>Make a plan</button>
+              <button type="submit" className={`${button} btn-primary`}>Make a plan</button>
             )}
-            <p role="status" className="text-sm text-zinc-500">
+            <p role="status" className="text-sm text-soft">
               {/* Leaving stops it: useChat ends the request when its page closes. */}
               {isBusy && `${plan ? "Writing your plan" : "Thinking"}… Stay on this page until it's done.`}
             </p>
@@ -93,7 +93,7 @@ export function Planner({
       {plan ? (
         <section aria-busy={isBusy} className="flex flex-col gap-6">
           {!isBusy && !isSaved && (
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-soft">
               This plan wasn&apos;t saved.{children && " Refresh the page to go back to your saved one."}
             </p>
           )}

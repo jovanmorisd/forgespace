@@ -11,7 +11,7 @@ export function DeleteChatButton({ id, title }: { id: string; title: string }) {
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className="text-sm text-red-600 underline-offset-4 hover:underline dark:text-red-400">
+      <button type="submit" className="text-sm text-danger underline-offset-4 hover:underline">
         Delete
       </button>
     </form>

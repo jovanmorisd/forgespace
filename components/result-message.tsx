@@ -6,7 +6,7 @@ export function ResultMessage({ result }: { result?: ActionResult }) {
   return (
     <p
       role={result.ok ? "status" : "alert"}
-      className={`text-sm break-words ${result.ok ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
+      className={`text-sm break-words ${result.ok ? "text-ok" : "text-danger"}`}
     >
       {result.message}
     </p>

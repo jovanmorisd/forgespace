@@ -49,12 +49,12 @@ export function SavedPlan({
             }}
           >
             {thisPlan}
-            <button type="submit" disabled={pending} className={`${button} bg-foreground text-background`}>
+            <button type="submit" disabled={pending} className={`${button} btn-primary`}>
               {pending ? "Filling your board…" : "Approve and put on the board"}
             </button>
           </form>
         )}
-        <button type="button" onClick={() => setIsEditing(true)} className={`${button} border border-black/15 dark:border-white/20`}>
+        <button type="button" onClick={() => setIsEditing(true)} className={`${button} btn-quiet`}>
           Edit
         </button>
       </div>
@@ -69,7 +69,7 @@ export function SavedPlan({
         }}
       >
         {thisPlan}
-        <button type="submit" className="text-sm text-red-600 underline-offset-4 hover:underline dark:text-red-400">
+        <button type="submit" className="text-sm text-danger underline-offset-4 hover:underline">
           Delete this plan
         </button>
       </form>

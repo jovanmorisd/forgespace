@@ -13,13 +13,13 @@ export default function Usage() {
   return (
     <div className="flex flex-col gap-8 py-12">
       <section className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Usage</h1>
-        <p className="max-w-2xl leading-7 text-zinc-600 dark:text-zinc-400">
+        <h1 className="title text-4xl">Usage</h1>
+        <p className="max-w-2xl leading-7 text-soft">
           Your last 100 AI calls. Tokens are the word pieces a provider counts and bills. Your questions and answers
           aren&apos;t part of this log.
         </p>
       </section>
-      <Suspense fallback={<p className="text-zinc-500">Loading your usage…</p>}>
+      <Suspense fallback={<p className="text-soft">Loading your usage…</p>}>
         <Calls />
       </Suspense>
     </div>
@@ -36,17 +36,17 @@ async function Calls() {
 
   if (error) {
     logDbError("usage: list", error);
-    return <p role="alert" className="text-red-600 dark:text-red-400">Couldn&apos;t load your usage. Please refresh the page.</p>;
+    return <p role="alert" className="text-danger">Couldn&apos;t load your usage. Please refresh the page.</p>;
   }
   const calls = data as CallRow[];
-  if (!calls.length) return <p className="text-zinc-600 dark:text-zinc-400">No AI calls yet. They appear here once you make a plan or start a chat.</p>;
+  if (!calls.length) return <p className="text-soft">No AI calls yet. They appear here once you make a plan or start a chat.</p>;
 
   const result = (call: CallRow) =>
     call.status === "ok" ? "OK" : call.status === "stopped" ? "Stopped" : `Failed${call.error_code ? ` (${call.error_code})` : ""}`;
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm whitespace-nowrap [&_td]:border-t [&_td]:border-black/10 [&_td]:py-2 [&_td]:pr-4 dark:[&_td]:border-white/15 [&_th]:py-2 [&_th]:pr-4 [&_th]:font-medium [&_th]:text-zinc-500">
+    <div className="card overflow-x-auto px-5 py-2">
+      <table className="w-full text-left text-sm whitespace-nowrap [&_td]:border-t [&_td]:border-line [&_td]:py-3 [&_td]:pr-6 [&_th]:py-3 [&_th]:pr-6 [&_th]:font-medium [&_th]:text-soft">
         <thead>
           <tr>
             <th scope="col">When (UTC)</th>
@@ -63,7 +63,7 @@ async function Calls() {
           {calls.map((call) => (
             <tr key={call.id}>
               <td>{call.created_at.slice(0, 16).replace("T", " ")}</td>
-              <td>{call.model}<span className="block text-zinc-500">{providers[call.provider]}</span></td>
+              <td>{call.model}<span className="block text-soft">{providers[call.provider]}</span></td>
               <td>{result(call)}</td>
               <td>{call.input_tokens ?? "–"}</td>
               <td>{call.output_tokens ?? "–"}</td>

@@ -38,9 +38,9 @@ export function Board({ tasks: saved }: { tasks: Task[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      {problem && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{problem}</p>}
+      {problem && <p role="alert" className="text-sm text-danger">{problem}</p>}
       <p role="status" className="sr-only">{news}</p>
-      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-3">
         {statuses.map((status) => {
           const inColumn = tasks.filter((task) => task.status === status);
           return (
@@ -51,10 +51,10 @@ export function Board({ tasks: saved }: { tasks: Task[] }) {
                 e.preventDefault();
                 move(Number(e.dataTransfer.getData("text/plain")), status);
               }}
-              className="flex min-h-32 flex-col gap-3 rounded-2xl bg-black/5 p-3 dark:bg-white/5"
+              className="flex min-h-32 flex-col gap-3 rounded-2xl bg-edge/50 p-4"
             >
               <h2 className="px-1 font-semibold">
-                {columns[status]} <span className="font-normal text-zinc-500">{inColumn.length}</span>
+                {columns[status]} <span className="font-normal text-soft">{inColumn.length}</span>
               </h2>
               <ul className="flex flex-col gap-3">
                 {inColumn.map((task) => (
@@ -68,12 +68,12 @@ export function Board({ tasks: saved }: { tasks: Task[] }) {
                     ref={(card) => {
                       if (lastMoved.current === task.id && document.activeElement === document.body) card?.focus({ preventScroll: true });
                     }}
-                    className="flex cursor-grab flex-col gap-2 rounded-xl border border-black/10 bg-background p-3 break-words dark:border-white/15"
+                    className="card flex cursor-grab flex-col gap-2 bg-background p-4 break-words"
                   >
-                    <p className="text-xs text-zinc-500">{task.step} · {task.size}</p>
+                    <p className="text-sm text-soft">{task.step} · {task.size}</p>
                     <h3 className="font-medium">{task.title}</h3>
-                    {task.detail && <p className="text-sm leading-6 text-zinc-600 dark:text-zinc-400">{task.detail}</p>}
-                    <p className="flex flex-wrap gap-x-3 text-sm text-zinc-500">
+                    {task.detail && <p className="text-sm leading-6 text-soft">{task.detail}</p>}
+                    <p className="-my-2 flex flex-wrap items-center gap-x-4 text-sm text-soft">
                       Move to
                       {statuses.filter((other) => other !== status).map((other) => (
                         <button
@@ -81,7 +81,7 @@ export function Board({ tasks: saved }: { tasks: Task[] }) {
                           type="button"
                           onClick={() => move(task.id, other)}
                           aria-label={`Move "${task.title}" to ${columns[other]}`}
-                          className="text-foreground underline underline-offset-4"
+                          className="link min-h-11 font-semibold"
                         >
                           {columns[other]}
                         </button>

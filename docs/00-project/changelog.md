@@ -2,6 +2,14 @@
 
 Newest first. One entry per phase or per notable change.
 
+## 2026-12-24: Phase 11, the 3D redesign 🔨 (not live yet)
+- New home page with two live 3D scenes: a paper city that grows out of a drawing, and a brass planet machine (ADR-028). Both in light and dark.
+- One style on every page: named colours, cards and buttons like thick paper, the font Archivo (ADR-029). The menu stays at the top and marks where you are.
+- The home page shows a short example plan, a board to try, an example answer, what happens to your data, and answers to common questions.
+- Without a graphics chip, with "less motion" or without JavaScript you get a still picture. Signing in works in all cases.
+- Chats and plans have shorter lines, so they're easier to read on big screens. The chat form needs less room on phones.
+- New packages: `three` 0.187.0, and `@types/three` for development. No migration, no new secrets. Browser tests: 9 → 10.
+
 ## 2026-12-24: Phase 10, safety review & launch ✅
 - Limits hold with many requests at the same moment: before, 20 at once got 60 projects past a limit of 50. Tasks count toward the 10 MB.
 - Only Google can create accounts: sign-up with e-mail is switched off in both databases.

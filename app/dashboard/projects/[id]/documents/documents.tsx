@@ -111,7 +111,7 @@ export function Documents({
       {documents.some((doc) => waitingIn(doc) < doc.pieces) && (
         <form action={newChat} className="-mt-2">
           <input type="hidden" name="project" value={projectId} />
-          <button type="submit" className={`${button} bg-foreground text-background`}>Ask your documents</button>
+          <button type="submit" className={`${button} btn-primary`}>Ask your documents</button>
         </form>
       )}
       {lastKeyId ? (
@@ -119,13 +119,13 @@ export function Documents({
       ) : (
         <p className="leading-7">
           To add documents you need an AI key from Google Gemini, OpenAI or a compatible server.{" "}
-          <Link href="/dashboard/keys" className="underline underline-offset-4">Connect one first</Link>. Gemini has a free one.
+          <Link href="/dashboard/keys" className="link underline">Connect one first</Link>. Gemini has a free one.
         </p>
       )}
 
       <div className="-my-4 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
-        <p role="status" className="text-sm text-zinc-500">{status}</p>
-        {status && <button type="button" onClick={stop} className={`${button} border border-black/15 dark:border-white/20`}>Stop</button>}
+        <p role="status" className="text-sm text-soft">{status}</p>
+        {status && <button type="button" onClick={stop} className={`${button} btn-quiet`}>Stop</button>}
       </div>
 
       {documents.length ? (
@@ -133,10 +133,10 @@ export function Documents({
           {documents.map((doc) => {
             const waiting = waitingIn(doc);
             return (
-              <li key={doc.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/10 p-5 dark:border-white/15">
+              <li key={doc.id} className="card flex flex-wrap items-center justify-between gap-4 p-5">
                 <div className="flex min-w-0 flex-col gap-1">
                   <h2 className="font-semibold break-words">{doc.name}</h2>
-                  <p className="text-sm break-words text-zinc-500">
+                  <p className="text-sm break-words text-soft">
                     {doc.pages} {doc.pages === 1 ? "page" : "pages"} · {doc.model} · {doc.created_at.slice(0, 10)}
                   </p>
                   {waiting ? (
@@ -145,7 +145,7 @@ export function Documents({
                       {doc.pieces - waiting} of {doc.pieces} pieces indexed
                     </label>
                   ) : (
-                    <p className="text-sm text-green-700 dark:text-green-400">
+                    <p className="text-sm text-ok">
                       Ready: {doc.pieces === 1 ? "1 piece" : `all ${doc.pieces} pieces`} indexed
                     </p>
                   )}
@@ -156,7 +156,7 @@ export function Documents({
                       type="button"
                       onClick={() => run((isStopped) => index(doc.id, isStopped))}
                       aria-label={`Continue indexing ${doc.name}`}
-                      className="text-sm font-medium underline underline-offset-4"
+                      className="text-sm font-medium link underline"
                     >
                       Continue
                     </button>
@@ -168,7 +168,7 @@ export function Documents({
           })}
         </ul>
       ) : (
-        <p className="text-zinc-600 dark:text-zinc-400">No documents yet.</p>
+        <p className="text-soft">No documents yet.</p>
       )}
     </>
   );
@@ -195,10 +195,10 @@ function AddForm({
     <form
       method="post" // if it's sent before this code has loaded, nothing must end up in the page's address
       onSubmit={(event) => onSubmit(event, choice)}
-      className="flex flex-col gap-3 rounded-2xl border border-black/10 p-5 dark:border-white/15"
+      className="card flex flex-col gap-3 p-5"
     >
       <h2 className="font-semibold">Add a PDF</h2>
-      <p className="text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+      <p className="text-sm leading-6 text-soft">
         The file stays on your device: your browser reads it, and only its text is saved. The text is split into pieces, and the AI
         provider you choose turns each piece into numbers that say what it&apos;s about. That&apos;s called an embedding, and it needs
         an embedding model.
@@ -209,7 +209,7 @@ function AddForm({
       </label>
       <ModelPicker keys={keys} choice={choice} />
       <AnswerProblem error={problem} choice={choice} />
-      <button type="submit" disabled={isBusy} className={`${button} self-start bg-foreground text-background`}>Add document</button>
+      <button type="submit" disabled={isBusy} className={`${button} self-start btn-primary`}>Add document</button>
     </form>
   );
 }
@@ -223,7 +223,7 @@ function DeleteDocumentButton({ id, name }: { id: string; name: string }) {
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button type="submit" aria-label={`Delete ${name}`} className="text-sm text-red-600 underline-offset-4 hover:underline dark:text-red-400">
+      <button type="submit" aria-label={`Delete ${name}`} className="text-sm text-danger underline-offset-4 hover:underline">
         Delete
       </button>
     </form>

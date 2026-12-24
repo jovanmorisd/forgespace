@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { logDbError } from "@/lib/log";
 import { requireUser } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
+import { button } from "@/components/form-styles";
+import { StillScene } from "@/components/still-scene";
 import { DeleteAccountForm, DeleteProjectButton, NewProjectForm } from "./forms";
 
 type Project = { id: string; name: string; description: string; created_at: string };
@@ -10,7 +12,7 @@ type Project = { id: string; name: string; description: string; created_at: stri
 export default function Dashboard() {
   // Reading the login cookie happens per request, so this part streams in after the page frame.
   return (
-    <Suspense fallback={<p className="py-20 text-zinc-500">Loading your account…</p>}>
+    <Suspense fallback={<p className="py-20 text-soft">Loading your account…</p>}>
       <Account />
     </Suspense>
   );
@@ -32,47 +34,47 @@ async function Account() {
 
   return (
     <div className="flex flex-col gap-10 py-12">
-      <section className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Welcome, {name}</h1>
-          <p className="mt-2 text-zinc-600 dark:text-zinc-400">Signed in as {claims.email}</p>
+      <section className="card relative isolate flex flex-col gap-6 overflow-hidden p-6 sm:min-h-60 sm:justify-between sm:p-8">
+        <div className="absolute top-1/2 -right-14 -z-10 w-[27rem] -translate-y-1/2 max-md:hidden">
+          <StillScene name="city" className="w-full" />
+        </div>
+        <div className="break-words md:max-w-[52%]">
+          <h1 className="title text-4xl sm:text-5xl">Welcome, {name}</h1>
+          <p className="mt-2 text-soft">Signed in as {claims.email}</p>
         </div>
         <form action={signOut}>
-          <button
-            type="submit"
-            className="h-11 rounded-full border border-black/10 px-5 font-medium hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
-          >
-            Sign out
-          </button>
+          <button type="submit" className={`${button} btn-quiet`}>Sign out</button>
         </form>
       </section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold">Your projects</h2>
-        {error ? (
-          <p role="alert" className="text-red-600 dark:text-red-400">Couldn&apos;t load your projects. Please refresh the page.</p>
-        ) : projects?.length ? (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {projects.map((project) => (
-              <li key={project.id} className="flex flex-col gap-2 rounded-2xl border border-black/10 p-5 dark:border-white/15">
-                <h3 className="font-semibold break-words">
-                  <Link href={`/dashboard/projects/${project.id}`} className="underline underline-offset-4">{project.name}</Link>
-                </h3>
-                {project.description && (
-                  <p className="text-sm leading-6 break-words whitespace-pre-line text-zinc-600 dark:text-zinc-400">
-                    {project.description}
-                  </p>
-                )}
-                <div className="mt-auto flex items-center justify-between pt-2 text-sm text-zinc-500">
-                  <span>Created {new Date(project.created_at).toISOString().slice(0, 10)}</span>
-                  <DeleteProjectButton id={project.id} name={project.name} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-zinc-600 dark:text-zinc-400">No projects yet. Create your first one below.</p>
-        )}
+      <section className="grid items-start gap-8 lg:grid-cols-[3fr_2fr]">
+        <div className="flex flex-col gap-4">
+          <h2 className="title text-2xl">Your projects</h2>
+          {error ? (
+            <p role="alert" className="text-danger">Couldn&apos;t load your projects. Please refresh the page.</p>
+          ) : projects?.length ? (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {projects.map((project) => (
+                <li key={project.id} className="card flex flex-col gap-2 p-5">
+                  <h3 className="font-semibold break-words">
+                    <Link href={`/dashboard/projects/${project.id}`} className="link text-lg">{project.name}</Link>
+                  </h3>
+                  {project.description && (
+                    <p className="text-sm leading-6 break-words whitespace-pre-line text-soft">
+                      {project.description}
+                    </p>
+                  )}
+                  <div className="mt-auto flex items-center justify-between pt-2 text-sm text-soft">
+                    <span>Created {new Date(project.created_at).toISOString().slice(0, 10)}</span>
+                    <DeleteProjectButton id={project.id} name={project.name} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-soft">No projects yet. Create your first one here.</p>
+          )}
+        </div>
         <NewProjectForm />
       </section>
 

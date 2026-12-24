@@ -17,6 +17,7 @@ Starting point (2026-12-21): new to JavaScript and React.
 | 8 | Embeddings & vectors, chunking, files in the browser, web workers, slow work in small steps | ⬜ |
 | 9 | RAG, similarity search, citations you can check, prompt injection, refactoring shared code | ⬜ |
 | 10 | Threat model, defense in depth, cookies & CSP, race conditions and locks, browser tests, rollback & monitoring | ⬜ |
+| 11 | How 3D works, drawing only when needed, loading code late, CSS variables, cleaning up, accessibility | ⬜ |
 
 ## Notes and questions
 

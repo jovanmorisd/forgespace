@@ -10,6 +10,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: "list",
+  expect: { timeout: 10_000 }, // six browsers at once open a 3D home page, which can keep a laptop busy for a few seconds
   use: {
     baseURL: `http://localhost:${port}`,
     channel: process.platform === "win32" ? "msedge" : "chrome",

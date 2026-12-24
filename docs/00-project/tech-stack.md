@@ -8,7 +8,9 @@ and written here.
 | Language | **TypeScript** | JavaScript plus "types": the editor catches many mistakes before you run the code. |
 | Web framework | **Next.js** (App Router) | The pages (what you see) and the server code (the API) live in one project, so there's only one thing to learn and deploy. |
 | UI library | **React** (comes with Next.js) | Builds screens out of reusable pieces called components. |
-| Styling | **Tailwind CSS** + **shadcn/ui** | Ready-made, accessible buttons, forms and dialogs, so time goes into features instead of CSS. |
+| Styling | **Tailwind CSS** | Small ready-made classes. Our own colours, cards and buttons have names in `app/globals.css` (ADR-029). |
+| 3D | **three.js** | Draws the two scenes on the home page with the visitor's graphics chip. Nothing runs on our server, so it costs nothing (ADR-028). |
+| Font | **Archivo** (Google Fonts, open licence) | One file with every width and weight. Next.js delivers it from our own address. |
 | Database | **Supabase Postgres** | A real SQL database. Free plan, 2 projects (one for development, one for real users). |
 | Login | **Supabase Auth** (Google) | Google sign-in without writing auth code; the database knows who is logged in. |
 | Vector search | **pgvector** (inside Supabase) | Stores embeddings in the same database, so there's no extra service. |
@@ -40,6 +42,7 @@ and written here.
 | pdfjs-dist | 6.5.438 | Phase 8 |
 | @playwright/test (dev) | 1.66.0 | Phase 10 |
 | @electric-sql/pglite, pglite-pgvector (dev) | 0.6.3, 0.1.3 | Phase 10 |
+| three, @types/three (dev) | 0.187.0 | Phase 11 |
 
 New packages are installed only when that version has been public for at least a week, so a bad release has had time to be noticed.
 

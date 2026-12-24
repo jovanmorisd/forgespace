@@ -16,7 +16,7 @@ export function AddKeyForm() {
       {...formProps}
       onReset={() => setIsCustom(false)}
       autoComplete="off"
-      className="flex flex-col gap-3 rounded-2xl border border-black/10 p-5 dark:border-white/15"
+      className="card flex flex-col gap-3 p-5"
     >
       <h2 className="font-semibold">Connect a key</h2>
       <label className="flex flex-col gap-1 text-sm">
@@ -50,7 +50,7 @@ export function AddKeyForm() {
       </label>
       <ResultMessage result={result} />
       <div>
-        <button type="submit" disabled={pending} className={`${button} bg-foreground text-background`}>
+        <button type="submit" disabled={pending} className={`${button} btn-primary`}>
           {pending ? "Testing and saving…" : "Test and save"}
         </button>
       </div>
@@ -66,7 +66,7 @@ export function SavedKeyButtons({ id, name }: { id: string; name: string }) {
       <div className="flex gap-4 text-sm">
         <form action={action}>
           <input type="hidden" name="id" value={id} />
-          <button type="submit" disabled={pending} className="underline-offset-4 hover:underline disabled:opacity-60">
+          <button type="submit" disabled={pending} className="link disabled:opacity-60">
             {pending ? "Testing…" : "Test"}
           </button>
         </form>
@@ -78,7 +78,7 @@ export function SavedKeyButtons({ id, name }: { id: string; name: string }) {
           }}
         >
           <input type="hidden" name="id" value={id} />
-          <button type="submit" className="text-red-600 underline-offset-4 hover:underline dark:text-red-400">
+          <button type="submit" className="text-danger underline-offset-4 hover:underline">
             Delete
           </button>
         </form>

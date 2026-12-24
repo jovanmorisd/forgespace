@@ -81,6 +81,15 @@ test("signed-out visitors reach only the public pages", async ({ page, request }
   }
 });
 
+test("the home page shows its 3D scene, or a picture of it, and you can try the board", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("canvas, section img:visible").first()).toBeVisible(); // without a graphics chip you get the picture
+
+  await page.getByRole("button", { name: 'Move "Show one recipe" to Done' }).click();
+  await expect(page.getByText('"Show one recipe" is now in Done.')).toBeAttached();
+  await expect(page.getByRole("button", { name: 'Move "Show one recipe" to To do' })).toBeFocused();
+});
+
 test("every page tells the browser what it may do", async ({ request }) => {
   for (const address of ["/", "/dashboard", "/api/chat", "/there-is-nothing-here"]) {
     const headers = (await request.get(address)).headers();

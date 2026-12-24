@@ -64,6 +64,12 @@ free) an AI API key.
 
 **MVP = phases 1–10.**
 
+## After the launch
+
+| # | Phase | You can… when it's done | Status |
+|---|---|---|---|
+| 11 | The 3D redesign | See a live 3D home page and one style on every page, in light and dark | 🔨 Built and tested; next: the owner looks at it, then it goes live |
+
 ## After the MVP (version 1 backlog, in order)
 
 1. GitHub workspace: connect a repo (read-only), ask questions about the code, link tasks to issues.

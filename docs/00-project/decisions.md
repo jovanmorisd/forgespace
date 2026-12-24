@@ -216,3 +216,18 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
 - **Decision:** A Vercel schedule calls a private function every four hours, and it asks the database for the time.
 - **Why:** Supabase pauses free projects after about a week with hardly any use, and then nobody can sign in. The free plan allows it, and it needs no extra service or secret.
 - **Trade-off:** Supabase doesn't promise that this always works; only the paid plan does. The runbook says how to resume a paused project. Vercel's schedules are still marked as beta.
+
+### ADR-028: Live 3D on the home page only, with three.js and no outside files
+- **Date:** 2026-12-24 · **Status:** Accepted by the owner (chosen from three working previews)
+- **Decision:** Two scenes, built by our own code: shapes, light and all pictures on the surfaces. three.js is loaded only when a scene is nearly on screen, after the text.
+  A scene draws only when something changes. Where 3D doesn't work, people see a picture of it.
+- **Why:** The owner disliked the plain look. A video would be bigger, blurry on large screens, and need one file per mode. Finished 3D models would need licences, downloads and
+  looser security rules. Everything runs on the visitor's graphics chip, so it costs us nothing.
+- **Trade-off:** 143 KB more on the home page, and about 700 lines of code that need some 3D knowledge to change. The still pictures must be taken again when a scene changes.
+
+### ADR-029: Colours are named after their job, once for light and once for dark
+- **Date:** 2026-12-24 · **Status:** Accepted
+- **Decision:** `app/globals.css` holds all colours and the shared looks (`card`, `btn-primary`, `link`, `title`). Pages use only these names. No ready-made component library.
+- **Why:** The same grey was written in about 40 places. Now a new look means changing one list, and no page can forget the dark mode. The app needs so few different parts that a library
+  (shadcn/ui was planned once) would be more to learn than it saves.
+- **Trade-off:** If we need menus, dialogs or date pickers one day, we have to build them accessibly or add a library then.

@@ -3,27 +3,126 @@
 /* dark: classes follow the data-theme attribute on <html>, set by the script in layout.tsx */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/* Every colour of the app has a name here, once for light and once for dark. Pages use only the names. */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --surface: #f3f6fb; /* cards and fields */
+  --edge: #d3dbe9; /* the side of a card: it makes cards look like thick paper */
+  --foreground: #101a33;
+  --soft: #4a5671; /* less important text */
+  --line: #101a3326;
+  --accent: #1b4fd0; /* buttons */
+  --accent-edge: #113a9e;
+  --link: #1b4fd0;
+  --gold: #855707;
+  --danger: #b91c1c;
+  --ok: #166534;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #0a1122;
+  --surface: #131d36;
+  --edge: #222f52;
+  --foreground: #eef3ff;
+  --soft: #a9b7d6;
+  --line: #ffffff26;
+  --accent: #2f66f5;
+  --accent-edge: #1c45b8;
+  --link: #9db9ff;
+  --gold: #f2bd63;
+  --danger: #ff9d96;
+  --ok: #86efac;
   color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-edge: var(--edge);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-link: var(--link);
+  --color-gold: var(--gold);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* A headline: heavy and a little wider than normal text. */
+@utility title {
+  font-weight: 720;
+  font-stretch: 112%;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+/* A sheet of thick paper. */
+@utility card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: 0 4px 0 var(--edge);
+}
+
+/* The main button of a page, and all others. You see their side, and pressing pushes them down. */
+@utility btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 3px 0 var(--accent-edge);
+  @apply press;
+}
+@utility btn-quiet {
+  background: var(--background);
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 0 var(--edge);
+  @apply press;
+}
+@utility press {
+  transition: transform 120ms, box-shadow 120ms, filter 120ms;
+  &:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 transparent;
+  }
+}
+
+@utility link {
+  color: var(--link);
+  text-underline-offset: 4px;
+  &:hover {
+    text-decoration-line: underline;
+  }
+}
+
+/* Paper that lies on the desk and gets up while you scroll to it. Browsers that can't do this just show it. */
+@utility rise {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    transform: perspective(1400px) translateY(4rem) rotateX(38deg) scale(0.94);
+  }
 }

@@ -6,7 +6,7 @@
 docs/
 ├── README.md                 ← you are here
 ├── 00-project/               ← the whole project, kept up to date
-│   ├── project-plan.md       ← what we're building, the 10 phases, status
+│   ├── project-plan.md       ← what we're building, the phases, status
 │   ├── tech-stack.md         ← every tool we use and why
 │   ├── architecture.md       ← how the pieces connect (diagrams)
 │   ├── decisions.md          ← every big decision, why, and what we gave up
@@ -22,7 +22,8 @@ docs/
 ├── phase-07-edit-approve-board/
 ├── phase-08-knowledge-hub-upload/
 ├── phase-09-knowledge-hub-ask/
-└── phase-10-launch/
+├── phase-10-launch/
+└── phase-11-redesign/       ← after the MVP: the 3D home page and the new look
 ```
 
 ## What's inside every phase folder

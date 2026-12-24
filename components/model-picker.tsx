@@ -28,8 +28,8 @@ export function useModelChoice(lastKeyId: string, lastModel: string, kind: Model
 
 export function ModelPicker({ keys, choice }: { keys: KeyChoice[]; choice: ReturnType<typeof useModelChoice> }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <label className="flex flex-col gap-1 text-sm">
+    <div className="grid grid-cols-2 gap-3">
+      <label className="flex min-w-0 flex-col gap-1 text-sm">
         Key
         <select
           value={choice.keyId}
@@ -69,5 +69,5 @@ export function AnswerProblem({ error, choice }: { error?: Error; choice: Return
     error instanceof TypeError // what browsers report when the connection breaks
       ? "The connection was lost. Check your internet, then refresh the page to see what was saved."
       : (error?.message ?? choice.list?.problem);
-  return problem && <p role="alert" className="text-sm break-words text-red-600 dark:text-red-400">{problem}</p>;
+  return problem && <p role="alert" className="text-sm break-words text-danger">{problem}</p>;
 }
