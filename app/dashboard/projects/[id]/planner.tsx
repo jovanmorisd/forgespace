@@ -34,7 +34,7 @@ export function Planner({
   const router = useRouter();
   const choice = useModelChoice(lastKeyId, lastModel);
   const [notes, setNotes] = useState("");
-  const dialog = useOpen(); // the form for another plan. For the first plan it's right on the page.
+  const dialog = useOpen();
 
   const { messages, sendMessage, stop, status, error } = useChat<Message>({
     transport,
@@ -90,30 +90,32 @@ export function Planner({
     </form>
   );
 
+  const title = children ? "Make another plan" : "Make a plan";
+  const isEmpty = !children && !plan && !isBusy;
+  const openForm = (look: string) => (
+    <button type="button" onClick={dialog.open} className={`${button} ${look} gap-2`}>
+      <Icon name="add" />
+      {title}
+    </button>
+  );
+
   return (
     <>
-      {children ? (
-        <div className="-mb-6 flex flex-col">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="title text-2xl">Your plan</h2>
-            {!isBusy && (
-              <button type="button" onClick={dialog.open} className={`${button} btn-quiet gap-2`}>
-                <Icon name="add" />
-                Make another plan
-              </button>
-            )}
-          </div>
-          {progress}
-          {error && <AnswerProblem error={error} choice={choice} />}
+      <div className="-mb-6 flex flex-col">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="title text-2xl">Your plan</h2>
+          {!isEmpty && !isBusy && openForm("btn-quiet")}
         </div>
-      ) : (
-        <section className="card flex flex-col gap-4 p-5">
-          <h2 className="title text-2xl">Make a plan</h2>
-          {form}
-          {progress}
-        </section>
+        {progress}
+        {error && <AnswerProblem error={error} choice={choice} />}
+      </div>
+      {isEmpty && (
+        <div className="empty-box">
+          <p>No plan yet. The AI turns your idea into requirements, a design and tasks.</p>
+          {openForm("btn-primary")}
+        </div>
       )}
-      {dialog.isOpen && <Dialog title="Make another plan" onClose={dialog.close}>{form}</Dialog>}
+      {dialog.isOpen && <Dialog title={title} onClose={dialog.close}>{form}</Dialog>}
 
       {plan ? (
         <section aria-busy={isBusy} className="flex flex-col gap-6">

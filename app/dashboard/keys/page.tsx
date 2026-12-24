@@ -51,7 +51,7 @@ async function SavedKeys() {
 
   return (
     <>
-      {keys.length ? (
+      {keys.length > 0 && (
         <ul className="grid gap-4 sm:grid-cols-2">
           {keys.map((key) => (
             <li key={key.id} className="card flex flex-col gap-2 p-5">
@@ -63,8 +63,6 @@ async function SavedKeys() {
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="text-soft">No keys yet. Connect your first one below.</p>
       )}
       <AddKey isFirst={!keys.length} />
     </>

@@ -7,6 +7,7 @@ Newest first. One entry per phase or per notable change.
 - A round profile button at the top right: edit my details, sign out, delete my account. Deleting opens a window where you type DELETE.
 - You can choose the name ForgeSpace greets you with. It stays after the next sign-in with Google.
 - Three dots on projects, plans, documents, chats and keys. New projects, plans, PDFs and keys open in a window (ADR-031).
+- The first plan, PDF and key open in a window too. Where nothing is yet, a dashed box says what will be there.
 - Privacy, Terms, "doesn't exist" and "something went wrong" have the new design. Privacy says that you can choose a name.
 - The planet machine can be seen in dark mode: its sun is a lamp now.
 - Fixed: when deleting something failed, nobody told you. A new project now opens by itself.

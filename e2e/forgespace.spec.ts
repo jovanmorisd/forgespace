@@ -70,6 +70,7 @@ async function signOut(page: Page) {
 
 async function connectKey(page: Page) {
   await page.goto("/dashboard/keys");
+  await page.getByRole("button", { name: "Connect a key" }).click();
   await page.getByLabel("Provider").selectOption("openai-compatible");
   await page.getByLabel("Server address").fill("https://pretend-ai.example/v1");
   await page.getByLabel("API key").fill("pretend-key-123456");
@@ -281,8 +282,10 @@ test("from an idea to a board", async ({ page }) => {
   await connectKey(page);
   await createProject(page, "Recipe app");
 
-  await page.getByRole("combobox", { name: "Model" }).fill("test-planner");
   await page.getByRole("button", { name: "Make a plan" }).click();
+  const form = page.getByRole("dialog", { name: "Make a plan" });
+  await form.getByRole("combobox", { name: "Model" }).fill("test-planner");
+  await form.getByRole("button", { name: "Make a plan" }).click();
   await page.getByRole("button", { name: "Approve and put on the board" }).click();
   await expect(page.getByText("0 of 2 tasks done.")).toBeVisible(); // approving opens the board
 
@@ -298,6 +301,7 @@ test("a question about a PDF is answered with the page", async ({ page }) => {
   const project = await createProject(page, "Coffee machine");
 
   await page.goto(`${project}/documents`);
+  await page.getByRole("button", { name: "Add a PDF" }).click();
   await page.getByLabel("PDF file").setInputFiles({
     name: "manual.pdf",
     mimeType: "application/pdf",

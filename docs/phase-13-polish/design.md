@@ -11,7 +11,7 @@ flowchart TD
     B -- no --> M[A menu<br/>three dots, profile]
 ```
 
-**One exception:** when there's nothing yet, the form stands on the page. The first plan, the first PDF and the first key don't hide behind a button, because there's nothing else to look at.
+**When there's nothing yet**, a box with a dashed edge says what will be here, with the button to add it. So the first plan, PDF or key works exactly like the tenth.
 
 ## The rules
 

@@ -67,7 +67,7 @@ async function Projects() {
             ))}
           </ul>
         ) : (
-          <p className="rounded-2xl border border-dashed border-soft/60 px-6 py-12 text-center text-soft">
+          <p className="empty-box">
             No projects yet. Press &quot;New project&quot;, and your first one appears here.
           </p>
         )}

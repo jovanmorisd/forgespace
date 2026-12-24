@@ -56,9 +56,9 @@ They turned, but nobody could see them. Metal shows its surroundings, and those 
 Anybody can send a request without our window. What the page checks is for comfort, what the server checks is for safety.
 </details>
 
-<details><summary>9. Why does the first plan form stand on the page, and not behind a button?</summary>
+<details><summary>9. There's no plan yet. Why does the page show a dashed box, and not just nothing?</summary>
 
-There's nothing else to see there. A button would only be one more click.
+An empty page looks broken. The box says what will be here, and has the button to start.
 </details>
 
 <details><summary>10. Why not <code>toLocaleDateString()</code>?</summary>

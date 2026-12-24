@@ -12,7 +12,7 @@
 | A profile at the top right | A round button before the light/dark button: your name, **Edit my details**, **Sign out**, **Delete my account** | `app/dashboard/profile.tsx` |
 | Deleting your account in its own window | The window opens, you type DELETE, done | the same file |
 | Three dots for projects | **Edit name and description** and **Delete project**, on every card and on the project's page | `components/menu.tsx`, `app/dashboard/forms.tsx` |
-| Adding things with a click | **New project**, **Make another plan**, **Add another PDF** and **Connect another key** open a window | `components/dialog.tsx` |
+| Adding things with a click | **New project**, **Make a plan**, **Add a PDF** and **Connect a key** open a window | `components/dialog.tsx` |
 
 Found along the way, and fixed too:
 

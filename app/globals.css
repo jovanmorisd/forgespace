@@ -79,6 +79,20 @@ body {
   box-shadow: 0 4px 0 var(--edge);
 }
 
+/* Where something will be once you've added it. */
+@utility empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 3rem 1.5rem;
+  border: 1px dashed color-mix(in srgb, var(--soft) 60%, transparent);
+  border-radius: 1rem;
+  color: var(--soft);
+  text-align: center;
+  text-wrap: balance;
+}
+
 /* The main button of a page, and all others. You see their side, and pressing pushes them down. */
 @utility btn-primary {
   background: var(--accent);

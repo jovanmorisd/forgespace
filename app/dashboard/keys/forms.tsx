@@ -11,7 +11,6 @@ import { providers } from "@/lib/providers";
 import { reach, useFormAction } from "@/lib/use-form-action";
 import { addKey, deleteKey, testSavedKey } from "./actions";
 
-// For the first key the form is right on the page. After that it's behind a button.
 export function AddKey({ isFirst }: { isFirst: boolean }) {
   const [saved, setSaved] = useState<ActionResult>();
   const dialog = useOpen();
@@ -24,24 +23,20 @@ export function AddKey({ isFirst }: { isFirst: boolean }) {
   return (
     <>
       <ResultMessage result={saved} />
-      {isFirst ? (
-        <section className="card flex flex-col gap-4 p-5">
-          <h2 className="font-semibold">Connect a key</h2>
-          <KeyForm whenDone={done} />
-        </section>
-      ) : (
+      <div className={isFirst ? "empty-box" : "contents"}>
+        {isFirst && <p>No keys yet. With a key, the AI can write plans and answer questions.</p>}
         <button
           type="button"
           onClick={() => {
             setSaved(undefined);
             dialog.open();
           }}
-          className={`${button} btn-primary gap-2 self-start`}
+          className={`${button} btn-primary gap-2 ${isFirst ? "" : "self-start"}`}
         >
           <Icon name="add" />
-          Connect another key
+          {isFirst ? "Connect a key" : "Connect another key"}
         </button>
-      )}
+      </div>
       {dialog.isOpen && (
         <Dialog title="Connect a key" onClose={dialog.close}>
           <KeyForm whenDone={done} />

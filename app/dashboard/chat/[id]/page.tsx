@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { button } from "@/components/form-styles";
 import type { CallStats } from "@/lib/call-stats";
 import type { Source } from "@/lib/citations";
 import { logDbError } from "@/lib/log";
@@ -51,9 +52,10 @@ async function LoadedChat({ params, searchParams }: Props) {
 
   if (!keys.length) {
     return (
-      <p className="py-12 leading-7">
-        To chat you need an AI key. <Link href="/dashboard/keys" className="link underline">Connect one first</Link>, free ones work too.
-      </p>
+      <div className="empty-box my-10">
+        <p>To chat you need an AI key. Free ones work too.</p>
+        <Link href="/dashboard/keys" className={`${button} btn-primary`}>Go to AI keys</Link>
+      </div>
     );
   }
 

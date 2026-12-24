@@ -37,7 +37,7 @@ export function Documents({
   const [indexing, setIndexing] = useState<string>(); // the document that's being indexed
   const [left, setLeft] = useState<Record<string, number>>({}); // newer than `waiting`, which came with the page
   const [problem, setProblem] = useState<Error>();
-  const dialog = useOpen(); // the form for one more PDF. For the first one it's right on the page.
+  const dialog = useOpen(); // the form for a new PDF
 
   // Every job gets a number. Stop, or leaving the page, raises the number, and then the old job ends itself.
   const job = useRef(0);
@@ -114,6 +114,20 @@ export function Documents({
 
   const addForm = lastKeyId && <AddForm keys={keys} lastKeyId={lastKeyId} lastModel={lastModel} isBusy={!!status} onSubmit={add} problem={problem} />;
 
+  const openForm = (look: string, label: string) => (
+    <button
+      type="button"
+      onClick={() => {
+        setProblem(undefined);
+        dialog.open();
+      }}
+      className={`${button} ${look} gap-2`}
+    >
+      <Icon name="add" />
+      {label}
+    </button>
+  );
+
   return (
     <>
       <div className="-mt-2 flex flex-wrap gap-3 empty:hidden">
@@ -123,37 +137,24 @@ export function Documents({
             <button type="submit" className={`${button} btn-primary`}>Ask your documents</button>
           </form>
         )}
-        {addForm && documents.length > 0 && !status && (
-          <button
-            type="button"
-            onClick={() => {
-              setProblem(undefined);
-              dialog.open();
-            }}
-            className={`${button} btn-quiet gap-2`}
-          >
-            <Icon name="add" />
-            Add another PDF
-          </button>
-        )}
+        {addForm && documents.length > 0 && !status && openForm("btn-quiet", "Add another PDF")}
       </div>
       {addForm ? (
-        documents.length ? (
-          <>
-            {problem && <p role="alert" className="text-sm break-words text-danger">{problemText(problem)}</p>}
-            {dialog.isOpen && <Dialog title="Add a PDF" onClose={dialog.close}>{addForm}</Dialog>}
-          </>
-        ) : (
-          <section className="card flex flex-col gap-4 p-5">
-            <h2 className="title text-2xl">Add a PDF</h2>
-            {addForm}
-          </section>
-        )
+        <>
+          {problem && <p role="alert" className="text-sm break-words text-danger">{problemText(problem)}</p>}
+          {!documents.length && !status && (
+            <div className="empty-box">
+              <p>No documents yet. Add a PDF, and you can ask questions about it.</p>
+              {openForm("btn-primary", "Add a PDF")}
+            </div>
+          )}
+          {dialog.isOpen && <Dialog title="Add a PDF" onClose={dialog.close}>{addForm}</Dialog>}
+        </>
       ) : (
-        <p className="leading-7">
-          To add documents you need an AI key from Google Gemini, OpenAI or a compatible server.{" "}
-          <Link href="/dashboard/keys" className="link underline">Connect one first</Link>. Gemini has a free one.
-        </p>
+        <div className="empty-box">
+          <p>To add documents you need an AI key from Google Gemini, OpenAI or a compatible server. Gemini has a free one.</p>
+          <Link href="/dashboard/keys" className={`${button} btn-primary`}>Go to AI keys</Link>
+        </div>
       )}
 
       <div className="-my-4 flex flex-wrap items-center gap-x-4 gap-y-2">

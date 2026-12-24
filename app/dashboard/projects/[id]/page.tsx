@@ -119,10 +119,10 @@ async function Project({ params, searchParams }: Props) {
         </Planner>
       ) : (
         <>
-          <p className="leading-7">
-            To make a plan you need an AI key.{" "}
-            <Link href="/dashboard/keys" className="link underline">Connect one first</Link>, free ones work too.
-          </p>
+          <div className="empty-box">
+            <p>To make a plan you need an AI key. Free ones work too.</p>
+            <Link href="/dashboard/keys" className={`${button} btn-primary`}>Go to AI keys</Link>
+          </div>
           {saved}
         </>
       )}
