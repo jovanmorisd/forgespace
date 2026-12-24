@@ -2,7 +2,7 @@
 
 Newest first. One entry per phase or per notable change.
 
-## 2026-12-24: Phase 14, appearance 🔨 (not live yet)
+## 2026-12-24: Phase 14, appearance (live)
 - Living backgrounds on the signed-in pages. **Appearance** in the profile menu offers seven: Forge, Valley, Pond, City, Planets, Blueprint and Plain (ADR-032). All in light and dark.
 - In Valley every project is a cabin, in Pond a fish. Click the water, and the fish come.
 - They move on the projects page and stand still, very faint, everywhere else. "Let it move" switches all movement off.
@@ -11,7 +11,7 @@ Newest first. One entry per phase or per notable change.
 - The planet machine draws about half as often on fast screens. It looks the same and saves battery.
 - No new packages, no migration, no setup. Browser tests: 16 → 17.
 
-## 2026-12-24: Phase 13, polish 🔨 (not live yet)
+## 2026-12-24: Phase 13, polish (live)
 - A rounded menu bar with icons on all signed-in pages. The pill slides to the page you open.
 - A round profile button at the top right: edit my details, sign out, delete my account. Deleting opens a window where you type DELETE.
 - You can choose the name ForgeSpace greets you with. It stays after the next sign-in with Google.
@@ -22,17 +22,17 @@ Newest first. One entry per phase or per notable change.
 - Fixed: when deleting something failed, nobody told you. A new project now opens by itself.
 - No new packages, no migration, no setup. Tests: 160 → 162, browser tests: 14 → 16.
 
-## 2026-12-24: Phase 12, sign in with email and password 🔨 (not live yet)
+## 2026-12-24: Phase 12, sign in with email and password 🔨 (pages live, emails not set up yet)
 - New pages: sign in, create account, forgot password, new password. Google works as before (ADR-030).
 - An account only opens after a link from an email **and** a click on our page. A new password needs such a link too.
 - The same answer for addresses with and without an account.
 - Private pages now send you to the sign-in page, not to the home page.
 - The Privacy page says what we store for password accounts, and that Gmail sends our emails.
 - Borders of input fields are easier to see on every page.
-- No new packages, no migration. **Needs setup in Supabase before the push** (dev and prod): see `docs/phase-12-email-sign-in/README.md`.
+- No new packages, no migration. **Needs setup in Supabase** (dev and prod). Until then the email form says "Please use Google": see `docs/phase-12-email-sign-in/README.md`.
 - Tests: 146 → 160, browser tests: 10 → 14.
 
-## 2026-12-24: Phase 11, the 3D redesign 🔨 (not live yet)
+## 2026-12-24: Phase 11, the 3D redesign (live)
 - New home page with two live 3D scenes: a paper city that grows out of a drawing, and a brass planet machine (ADR-028). Both in light and dark.
 - One style on every page: named colours, cards and buttons like thick paper, the font Archivo (ADR-029). The menu stays at the top and marks where you are.
 - The home page shows a short example plan, a board to try, an example answer, what happens to your data, and answers to common questions.

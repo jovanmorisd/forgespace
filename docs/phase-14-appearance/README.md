@@ -57,8 +57,9 @@ Open http://localhost:3000, sign in, and:
 - [x] The words on every background measured: the contrast is at least 4.5 to 1
 - [x] Speed measured: the page doesn't get slower
 - [ ] Tried on a real phone
-- [ ] Owner: looked at it on localhost
-- [ ] Live after the push
+- [x] Owner: looked at it on localhost
+- [x] Live after the push
+- [ ] Owner: tried it on the live site, signed in
 
 ## Files in this folder
 

@@ -68,10 +68,10 @@ free) an AI API key.
 
 | # | Phase | You can… when it's done | Status |
 |---|---|---|---|
-| 11 | The 3D redesign | See a live 3D home page and one style on every page, in light and dark | 🔨 Built and tested; next: the owner looks at it, then it goes live |
-| 12 | Sign in with email and password | Create an account without Google, sign in, and choose a new password when you forgot it | 🔨 Built and tested with a pretend Supabase; next: the owner sets up the emails (dev, then prod), then it goes live |
-| 13 | Polish | Use one menu bar, a profile button, three dots and windows on every page | 🔨 Built and tested; next: the owner looks at it, then it goes live |
-| 14 | Appearance | Choose the background of your signed-in pages, and switch its movement off | 🔨 Built and tested; next: the owner looks at it, then it goes live |
+| 11 | The 3D redesign | See a live 3D home page and one style on every page, in light and dark | ✅ Done: live |
+| 12 | Sign in with email and password | Create an account without Google, sign in, and choose a new password when you forgot it | 🔨 The new pages are live and work with Google. Email accounts wait for the email setup (Steps A to E of Phase 12) |
+| 13 | Polish | Use one menu bar, a profile button, three dots and windows on every page | 🔨 Live; next: the owner tries it there after signing in |
+| 14 | Appearance | Choose the background of your signed-in pages, and switch its movement off | 🔨 Live; next: the owner tries it there after signing in |
 
 ## After the MVP (version 1 backlog, in order)
 

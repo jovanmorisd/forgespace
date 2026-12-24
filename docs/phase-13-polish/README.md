@@ -61,8 +61,9 @@ Open http://localhost:3000 and:
 
 - [x] `npm run lint`, `npm test` (162 tests), `npm run test:browser` (16 tests) and `npm run build` pass
 - [x] Every page, menu and window looked at in light, dark, on a phone and on a very small screen
-- [ ] Owner: looked at it on localhost
-- [ ] Live after the push
+- [x] Owner: looked at it on localhost
+- [x] Live after the push
+- [ ] Owner: tried it on the live site, signed in
 
 ## Files in this folder
 

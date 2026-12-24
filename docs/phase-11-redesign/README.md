@@ -72,8 +72,9 @@ Open http://localhost:3000 and:
 - [x] Every page looked at in light, dark and phone size
 - [x] Works without 3D, without JavaScript, with "less motion", and with only a keyboard
 - [x] Left and came back 18 times: the scene returns and leaves nothing behind
-- [ ] Owner: looked at it on localhost
-- [ ] Live after the push, and on a real phone
+- [x] Owner: looked at it on localhost
+- [x] Live after the push
+- [ ] On a real phone
 
 ## Files in this folder
 

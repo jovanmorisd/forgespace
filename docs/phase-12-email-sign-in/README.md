@@ -69,10 +69,10 @@ Open http://localhost:3000/sign-up with an address that has **no** account yet:
 2. Sign out (round button at the top right), and sign in with your password.
 3. Sign out, press **Forgot your password?**, and choose a new one.
 
-### Step D: The same for `forgespace-prod`, before the push
+### Step D: The same for `forgespace-prod`
 Step B again. Check the project name at the top! Only the Site URL is different: `https://forgespaceai.vercel.app`.
 
-### Step E: A lock against guessing, after the push (free)
+### Step E: A lock against guessing (free)
 Vercel → forgespace → **Firewall → Configure → New Rule**:
 
 | Field | Value |
@@ -107,7 +107,8 @@ Why: to Supabase, all our visitors look like one visitor, because our server ask
 - [x] Dev database as it is now (email off): the form explains it instead of breaking
 - [ ] Owner: Steps A to C, a real email arrives and its link works
 - [ ] Owner: Step D
-- [ ] Live after the push, then Step E
+- [x] Live after the push. Google works, and the email form waits for Step D
+- [ ] Owner: Step E
 
 ## Files in this folder
 
