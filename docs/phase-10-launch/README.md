@@ -100,7 +100,7 @@ The browser tests use pretend versions of Supabase and an AI provider. They neve
 - [x] Dev: migration, sign-in, PDF upload and questions work
 - [x] Prod: migration, isolation test and Redirect URLs done by the owner
 - [ ] Dev and prod: e-mail sign-up is off (look at the **Email** row once more)
-- [ ] Live: security headers, error pages, sign-in on computer and phone
+- [x] Live: security headers, error pages, sign-in, plan and document questions
 - [ ] Live: `keep-awake` ran
 - [ ] Link shared
 

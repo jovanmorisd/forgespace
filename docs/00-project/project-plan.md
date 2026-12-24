@@ -60,7 +60,7 @@ free) an AI API key.
 | 7 | Project Planner: edit & approve | Edit and approve the plan and move tasks on a board; limits apply | ✅ Done: approving a plan and moving a task work on the live site |
 | 8 | Knowledge Hub: upload | Add a PDF; it gets split into pieces and indexed | ✅ Done: adding a PDF works on the live site |
 | 9 | Knowledge Hub: ask | Ask questions; answers cite the document and page | ✅ Done: asking a document works on the live site |
-| 10 | Safety review & launch | Tests pass, security checklist done, public link shared | Deployed; last checks: sign in on the live site, e-mail sign-up off, share the link |
+| 10 | Safety review & launch | Tests pass, security checklist done, public link shared | Live and working; still open: e-mail sign-up off, first `keep-awake` run, share the link |
 
 **MVP = phases 1–10.**
 
