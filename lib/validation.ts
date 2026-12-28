@@ -40,6 +40,16 @@ export const emailLink = z.object({ token_hash: z.string().regex(/^[\w-]{20,200}
 
 export const projectId = z.uuid("That project doesn't exist.");
 
+const exampleRepo = "Paste the link of a GitHub project, like https://github.com/facebook/react";
+// Keeps only "owner/name" of the link, so nothing else that was typed ends up in an address we open.
+export const repoLink = z
+  .string(exampleRepo)
+  .trim()
+  .max(1000, exampleRepo)
+  .regex(/^(https?:\/\/)?(www\.)?github\.com\/[\w-]{1,100}\/[\w.-]{1,100}([/?#].*)?$/i, exampleRepo)
+  .transform((link) => link.replace(/^.*?github\.com\//i, "").split(/[/?#]/).slice(0, 2).join("/").replace(/\.git$/i, ""))
+  .refine((repo) => !/\/\.{0,2}$/.test(repo), exampleRepo);
+
 const apiKey = z
   .string("Paste your API key.")
   .trim()

@@ -12,11 +12,12 @@ flowchart LR
     N -->|sign-in| A[Supabase Auth]
     A --> G[Google]
     A -->|emails with links| M[Gmail]
+    U -->|public code, only reading| H[GitHub]
     N -->|user's own key| P[AI providers<br/>OpenAI / Anthropic / Gemini]
     N -->|user's URL + key,<br/>SSRF-guarded| C[Any OpenAI-compatible server<br/>Groq / OpenRouter / FreeLLMAPI / Ollama]
 ```
 
-**One app, one database.** Everything runs inside the Next.js app. PDFs are read in the user's browser. Only their text reaches our server. Only the server part of the app ever
+**One app, one database.** Everything runs inside the Next.js app. PDFs are read in the user's browser. Only their text reaches our server. Code from GitHub goes straight to the browser and never through our server (ADR-033). Only the server part of the app ever
 talks to the AI providers or reads keys. The browser never sees a key.
 
 ## How an AI call works (BYOK)

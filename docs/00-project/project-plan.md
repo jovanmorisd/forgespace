@@ -72,10 +72,12 @@ free) an AI API key.
 | 12 | Sign in with email and password | Create an account without Google, sign in, and choose a new password when you forgot it | 🔨 The new pages are live and work with Google. Email accounts wait for the email setup (Steps A to E of Phase 12) |
 | 13 | Polish | Use one menu bar, a profile button, three dots and windows on every page | 🔨 Live; next: the owner tries it there after signing in |
 | 14 | Appearance | Choose the background of your signed-in pages, and switch its movement off | 🔨 Live; next: the owner tries it there after signing in |
+| 15 | See the code | Connect a public GitHub project and look through its files next to your plan | 🔨 Built and tested on localhost; next: the migration on dev, then the owner tries it |
 
 ## After the MVP (version 1 backlog, in order)
 
-1. GitHub workspace: connect a repo (read-only), ask questions about the code, link tasks to issues.
+1. GitHub, in four steps (chosen by the owner on 2026-12-28): see the code (Phase 15), **ask the code** (answers name file and line), **check my plan** (the AI compares
+   tasks with code, shows the proof, and you decide), private projects. Later: link tasks to issues.
 2. Agent Studio: custom agents, tool calling, approval before any action that changes something, run history.
 3. MCP: remote MCP servers only, with an allowlist and protection against internal addresses.
 4. Project Intelligence: progress summaries, auto-updated docs, "export task brief for Claude Code".

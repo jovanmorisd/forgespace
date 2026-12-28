@@ -320,6 +320,59 @@ test("a question about a PDF is answered with the page", async ({ page }) => {
   await expect(page.getByText("[1] manual.pdf, page 2")).toBeVisible();
 });
 
+test("the code of a GitHub project can be read next to the plan", async ({ page }) => {
+  const version = "c0de".repeat(10);
+  const files: Record<string, string> = {
+    "README.md": "# Tool library\n",
+    "app/[id]/page.tsx": "// The page of one tool\nexport default function Tool() {\n  return <img src=x onerror=alert(1)>;\n}\n",
+    "logo.png": "\u0089PNG\0",
+  };
+  const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Expose-Headers": "X-RateLimit-Remaining, X-RateLimit-Reset" };
+  await page.route("https://api.github.com/**", (route) =>
+    route.request().url() === "https://api.github.com/repos/asha/tool-library/git/trees/HEAD?recursive=1"
+      ? route.fulfill({ headers, json: { sha: version, truncated: false, tree: Object.entries(files).map(([path, text]) => ({ path, type: "blob", size: text.length })) } })
+      : route.fulfill({ headers, status: 404, json: {} }),
+  );
+  await page.route("https://raw.githubusercontent.com/**", (route) => {
+    const [, , , asked, ...path] = decodeURIComponent(new URL(route.request().url()).pathname).split("/");
+    return route.fulfill(asked === version ? { headers, body: files[path.join("/")] } : { headers, status: 404 });
+  });
+
+  await signIn(page);
+  await createProject(page, "Tool library");
+  await page.getByRole("link", { name: "Code" }).click();
+  const link = page.getByLabel("Link of your GitHub project");
+  await link.fill("https://example.com/asha/tool-library");
+  await page.getByRole("button", { name: "Show my code" }).click();
+  await expect(page.getByText("Paste the link of a GitHub project")).toBeVisible();
+  await link.fill("https://github.com/asha/typo");
+  await page.getByRole("button", { name: "Show my code" }).click();
+  await expect(page.getByText("GitHub can't find this.")).toBeVisible();
+  await link.fill("https://github.com/asha/tool-library.git");
+  await page.getByRole("button", { name: "Show my code" }).click();
+
+  await expect(page.getByRole("heading", { name: "README.md" })).toBeVisible(); // the first thing you see
+  await page.getByRole("button", { name: "app", exact: true }).click();
+  await page.getByRole("button", { name: "[id]" }).click();
+  await page.getByRole("button", { name: "page.tsx" }).click();
+  const code = page.getByRole("region", { name: "Code" });
+  await expect(code.getByRole("listitem")).toHaveCount(4);
+  await expect(code.getByText("<img src=x onerror=alert(1)>")).toBeVisible(); // shown as text, not as a picture
+  await expect(code.locator("img")).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "app / [id] / page.tsx" })).toBeVisible();
+  await page.getByLabel("Find a file").fill("LOGO");
+  await page.getByRole("button", { name: "logo.png" }).click();
+  await expect(page.getByText("This file isn't text")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "app / [id] / page.tsx" })).toBeVisible();
+
+  await page.getByRole("button", { name: "More for this code" }).click();
+  await page.getByRole("button", { name: "Disconnect" }).click();
+  await expect(link).toBeVisible();
+});
+
 test("an AI answer can't put pictures or code on the page", async ({ page }) => {
   const addresses: string[] = [];
   page.on("request", (request) => addresses.push(request.url()));
@@ -412,7 +465,7 @@ test("someone else's project looks like it doesn't exist", async ({ page, browse
   const stranger = await (await browser.newContext()).newPage();
   await signIn(stranger);
   await expect(stranger.getByText("Secret idea")).toHaveCount(0);
-  for (const address of [project, `${project}/board`, `${project}/documents`]) {
+  for (const address of [project, `${project}/board`, `${project}/documents`, `${project}/code`]) {
     await stranger.goto(address);
     await expect(stranger.getByRole("heading", { name: "This page doesn't exist" }), address).toBeVisible();
   }

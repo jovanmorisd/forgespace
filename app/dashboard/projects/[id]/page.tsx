@@ -103,6 +103,7 @@ async function Project({ params, searchParams }: Props) {
             </Link>
           )}
           <Link href={`/dashboard/projects/${id.data}/documents`} className={`${button} btn-quiet`}>Documents</Link>
+          <Link href={`/dashboard/projects/${id.data}/code`} className={`${button} btn-quiet`}>Code</Link>
         </nav>
       </section>
 

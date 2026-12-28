@@ -73,6 +73,14 @@ begin
   perform public.approve_plan(current_setting('test.alice_plan')::bigint);
   if (select string_agg(status, ',') from public.tasks) <> 'done' then raise exception 'FAIL: approving again lost progress'; end if;
 
+  -- The code of a project is "owner/name" on GitHub and nothing else.
+  update public.projects set repo = 'alice/secret.app';
+  begin
+    update public.projects set repo = 'alice/..';
+    raise exception 'FAIL: anything can be saved as the code of a project';
+  exception when check_violation then null;
+  end;
+
   -- The limits count.
   begin
     insert into public.projects (workspace_id, name) select current_setting('test.alice_ws')::uuid, 'x' from generate_series(1, 50);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatInput, deleteConfirmation, documentInput, emailLink, keyInput, planId, planInput, projectId, projectInput, signInInput, signUpInput } from "./validation";
+import { chatInput, deleteConfirmation, documentInput, emailLink, keyInput, planId, planInput, projectId, projectInput, repoLink, signInInput, signUpInput } from "./validation";
 
 describe("projectInput", () => {
   it("accepts a normal project and trims spaces", () => {
@@ -177,6 +177,29 @@ describe("accounts", () => {
     expect(emailLink.safeParse({ token_hash, type: "recovery" }).success).toBe(true);
     for (const change of [{ type: "invite" }, { type: undefined }, { token_hash: "" }, { token_hash: "<script>alert(1)</script>" }, { token_hash: ["a"] }]) {
       expect(emailLink.safeParse({ token_hash, type: "email", ...change }).success).toBe(false);
+    }
+  });
+});
+
+describe("repoLink", () => {
+  it("keeps only the owner and the name", () => {
+    for (const link of [
+      "https://github.com/me/my.app",
+      " github.com/me/my.app ",
+      "http://www.GitHub.com/me/my.app.git",
+      "https://github.com/me/my.app/tree/main/src?tab=readme#top",
+    ]) {
+      expect(repoLink.parse(link), link).toBe("me/my.app");
+    }
+  });
+
+  it("refuses everything else", () => {
+    for (const link of [
+      "", null, "me/my.app", "https://github.com/me", "https://github.com/me/", "https://github.com/me/..", "https://github.com/me/.git",
+      "https://gitlab.com/me/app", "https://github.com.evil.example/me/app", "https://evil.example/github.com/me/app", "javascript:alert(1)//github.com/me/app",
+      "https://github.com/me/a b",
+    ]) {
+      expect(repoLink.safeParse(link).success, String(link)).toBe(false);
     }
   });
 });

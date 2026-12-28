@@ -21,6 +21,7 @@ Starting point (2026-12-21): new to JavaScript and React.
 | 12 | Hashes & salt, one-time links, not telling strangers who has an account, forms that work without JavaScript, `switch`, regular expressions | ⬜ |
 | 13 | Windows and menus from the browser (`<dialog>`, `popover`), `children`, handing over functions, where a name is saved | ⬜ |
 | 14 | Shaders and patterns made of numbers, `localStorage`, notes on `<html>` (`data-…`), `useSyncExternalStore`, `useEffectEvent` | ⬜ |
+| 15 | Asking another website for data (API), CORS, commits, recursion, `Map` and `Set`, regular expressions that can't freeze, the address as a memory | ⬜ |
 
 ## Notes and questions
 

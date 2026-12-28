@@ -12,6 +12,7 @@ const shapes = {
   edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
   delete: <path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" />,
   test: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  again: <path d="M20 11.5A8 8 0 1 0 17.7 17.6M20 5v6.5h-6.5" />,
   person: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-3.5 3.8-5.5 7.5-5.5s6.7 2 7.5 5.5" />,
   picture: <path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3.5 17l5-5 4 4 3-3 5 5M15.5 8.4v.2" />,
   signOut: <path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M10 12h11M17.5 8.5 21 12l-3.5 3.5" />,

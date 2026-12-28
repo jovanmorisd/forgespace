@@ -41,6 +41,10 @@ const sections = [
             "The name, number of pages and text of the PDFs you add, and for each piece of text a list of numbers that describes what it's about, so it can be searched. The PDF file itself never leaves your device: your browser reads it. Don't add documents with secrets or with personal data of other people.",
           ],
           [
+            "The link of your code",
+            "If you connect a project from GitHub, its owner and its name there. Your code itself is never saved here.",
+          ],
+          [
             "Your chats",
             "Your questions, the answers, and which key and model you used last. Answers about your documents also keep a copy of the passages they name, so you can check them later. All of it is stored in readable form so we can show it to you again.",
           ],
@@ -77,6 +81,10 @@ const sections = [
           [
             "Vercel",
             "Hosts the website. Like any web host, it sees technical details of each visit, such as your IP address and browser. Supabase sees them when you sign in. We don't collect or use them ourselves.",
+          ],
+          [
+            "GitHub",
+            "Only if you connect a project: your browser gets the list of its files and the files you open straight from GitHub, not through us. Like any website, GitHub then sees your IP address and what you open.",
           ],
           [
             "AI providers you choose",
@@ -143,7 +151,7 @@ export default function Privacy() {
     <LegalPage
       address="/privacy"
       title="Privacy Policy"
-      updated="24 December 2026"
+      updated="28 December 2026"
       intro="ForgeSpace is a free, non-commercial project run by an independent developer. This page explains what we store about you, why, and how to remove it. We update it before any new feature starts storing new kinds of data."
       sections={sections}
     />

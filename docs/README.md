@@ -27,7 +27,8 @@ docs/
 ├── phase-11-redesign/        ← after the MVP: the 3D home page and the new look
 ├── phase-12-email-sign-in/   ← sign in with email and password, forgot password
 ├── phase-13-polish/          ← menu bar, profile button, three dots, windows
-└── phase-14-appearance/      ← living backgrounds, and everybody chooses their own
+├── phase-14-appearance/      ← living backgrounds, and everybody chooses their own
+└── phase-15-see-the-code/    ← look through the code of a GitHub project, next to its plan
 ```
 
 ## What's inside every phase folder

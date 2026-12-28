@@ -15,7 +15,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
       {/* Like the menu: it needs the page's address, which is only known when someone visits. */}
       <Suspense fallback={null}><Backdrop /></Suspense>
       <header className="z-10 border-b border-line bg-background/80 backdrop-blur-md md:sticky md:top-0">
-        <div className="mx-auto grid w-full max-w-5xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-8 md:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto grid w-full max-w-5xl wide-page:max-w-7xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-8 md:grid-cols-[1fr_auto_1fr]">
           <Link href="/dashboard" className="title justify-self-start text-xl">ForgeSpace</Link>
           <div className="max-md:order-last max-md:col-span-2"><Nav /></div>
           <div className="flex items-center justify-end gap-2">
@@ -24,7 +24,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
           </div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 sm:px-8">{children}</main>
+      <main className="mx-auto flex w-full max-w-5xl wide-page:max-w-7xl flex-1 flex-col px-4 sm:px-8">{children}</main>
     </>
   );
 }

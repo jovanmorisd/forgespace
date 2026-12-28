@@ -6,6 +6,9 @@
 /* simple: for the two backgrounds without a picture of their own (see lib/look.ts) */
 @custom-variant simple (&:where([data-backdrop=blueprint] *, [data-backdrop=plain] *));
 
+/* wide-page: for a page that needs more room and says so with data-wide, like the one that shows code */
+@custom-variant wide-page (&:where(body:has([data-wide]) *));
+
 /* Every colour of the app has a name here, once for light and once for dark. Pages use only the names. */
 :root {
   --background: #ffffff;
@@ -20,6 +23,7 @@
   --gold: #855707;
   --danger: #b91c1c;
   --ok: #166534;
+  --note: #5d6880; /* a comment in code */
   color-scheme: light;
 }
 
@@ -36,6 +40,7 @@
   --gold: #f2bd63;
   --danger: #ff9d96;
   --ok: #86efac;
+  --note: #8f9dbd;
   color-scheme: dark;
 }
 
@@ -308,6 +313,70 @@ body {
   from {
     opacity: 0;
     transform: translateY(-0.5rem) scale(0.97);
+  }
+}
+
+/* Code with its line numbers and colours (components/code-view.tsx, lib/paint-code.ts). */
+@utility code-view {
+  width: max-content;
+  min-width: 100%;
+  font: 0.84375rem/1.375rem ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  font-variant-ligatures: none;
+  tab-size: 4;
+  & > li {
+    display: grid;
+    grid-template-columns: 3.75rem 1fr;
+    padding-right: 1.5rem;
+    white-space: pre;
+    &::before {
+      content: attr(value); /* not real text, so copying code doesn't copy the numbers */
+      position: sticky;
+      left: 0;
+      padding-right: 1rem;
+      background: var(--background);
+      color: var(--note);
+      text-align: right;
+    }
+  }
+  & .note {
+    color: var(--note);
+    font-style: italic;
+  }
+  & .word {
+    color: var(--link);
+  }
+  & .text {
+    color: var(--ok);
+  }
+  & .number {
+    color: var(--gold);
+  }
+  & .head {
+    font-weight: 700;
+  }
+}
+
+/* One row in a list of files. */
+@utility file-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.6rem;
+  font-size: 0.925rem;
+  text-align: left;
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+  &:hover {
+    background: var(--line);
+  }
+  &[aria-current="true"] {
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
   }
 }
 
