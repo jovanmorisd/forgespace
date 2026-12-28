@@ -4,7 +4,7 @@ Newest first. One entry per phase or per notable change.
 
 ## 2026-12-28: Phase 16, the desktop 🔨 (not live yet)
 - The menu is a **dock** at the bottom, like on a Mac: only icons, and pointing at one makes it grow and says what it is. On a phone the names stand below the icons.
-- ForgeSpace's name, the profile button and light/dark are in the corners of the screen.
+- The bar at the top is gone. ForgeSpace's name stands in the corner in 3D letters, right on the background, also on the home page, Privacy and Terms. The profile button and light/dark are in the dock.
 - The background you chose is there on **every** page, in full colour. Each page lies on it like a window. Only the projects page has no window: it's the desktop (ADR-034).
 - No new packages, no migration. Browser tests: 18 → 19.
 

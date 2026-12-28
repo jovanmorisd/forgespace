@@ -63,7 +63,16 @@ You can't point with a finger. A design that hides words until you point at some
 ```
 There the names stand below the icons all the time.
 
-## 6. See-through, but readable
+## 6. Letters with a side
+
+A shadow doesn't have to be blurry. Several sharp ones, each a little lower, look like the side of a thick letter:
+
+```css
+text-shadow: 0 1px 0 blue, 0 2px 0 blue, 0 3px 0 darkblue, 0 6px 12px #0005;
+/*           right down blur                               the last one is the real shadow */
+```
+
+## 7. See-through, but readable
 
 ```css
 background: color-mix(in srgb, var(--background) 90%, transparent);

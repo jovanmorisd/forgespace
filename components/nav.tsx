@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Icon } from "./icons";
 
 const pages = [
@@ -13,31 +13,41 @@ const pages = [
 ] as const;
 
 // The menu of the signed-in pages: a dock at the bottom, like on a Mac. Only icons, and pointing at one says what it is.
-export function Nav() {
+// `children` stand behind the pages, after a thin line. Each one is a "dock-item" (app/globals.css) with a DockLabel in it.
+export function Nav({ children }: { children: ReactNode }) {
   return (
     // Some addresses (/dashboard/chat/…) are only known when someone visits. Until then, show the menu without a mark.
-    <Suspense fallback={<Dock />}>
-      <MarkedDock />
+    <Suspense fallback={<Dock>{children}</Dock>}>
+      <MarkedDock>{children}</MarkedDock>
     </Suspense>
   );
 }
 
-function MarkedDock() {
-  return <Dock path={usePathname()} />;
+function MarkedDock({ children }: { children: ReactNode }) {
+  return <Dock path={usePathname()}>{children}</Dock>;
 }
 
-function Dock({ path = "" }: { path?: string }) {
+// Only for the eyes: the button or link around it needs an aria-label.
+export function DockLabel({ name, text }: { name: string; text: string }) {
+  return (
+    <span aria-hidden="true">
+      <b>{name}</b>
+      <small>{text}</small>
+    </span>
+  );
+}
+
+function Dock({ path = "", children }: { path?: string; children: ReactNode }) {
   return (
     <nav aria-label="ForgeSpace" className="dock">
       {pages.map(({ href, name, text, icon, color, ...page }) => (
-        <Link key={href} href={href} aria-label={name} aria-current={path === href ? "page" : "also" in page && path.startsWith(page.also)} className={color}>
+        <Link key={href} href={href} aria-label={name} aria-current={path === href ? "page" : "also" in page && path.startsWith(page.also)} className={`dock-item ${color}`}>
           <Icon name={icon} />
-          <span aria-hidden="true">
-            <b>{name}</b>
-            <small>{text}</small>
-          </span>
+          <DockLabel name={name} text={text} />
         </Link>
       ))}
+      <span aria-hidden="true" className="mb-1.5 h-8 self-end border-l border-foreground/25" />
+      {children}
     </nav>
   );
 }

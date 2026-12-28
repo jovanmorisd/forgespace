@@ -2,20 +2,23 @@
 
 ## 1. `app/dashboard/layout.tsx`: the frame around every page
 
-- The top bar has only two things left: the name on the left, and the profile button with light/dark on the right. `justify-between` pushes them into the corners.
+- There's no bar at the top anymore, only the name.
+- `<Nav>` gets two children: the button for light/dark, and the profile button. They're the same parts as before, with another look.
 - `<main>` is now a `window`.
 - `<Nav />` stands at the end, because it's at the bottom.
 
 ## 2. `components/nav.tsx`: the dock
 
-A list of four pages, each with a name, a short explanation, an icon and a colour. `aria-label` gives screen readers the name. The visible name is only for the eyes (`aria-hidden`), or it would be read twice.
+`Nav` shows the four pages, a thin line, and whatever you put into it. The pages are a list, each with a name, a short explanation, an icon and a colour. `aria-label` gives screen readers the name. The visible name is only for the eyes (`aria-hidden`), or it would be read twice.
 
 ## 3. `app/globals.css`
 
 | Name | What it does |
 |---|---|
 | `window` | The sheet a page lies on: round corners, a side, a shadow. Without all that when it contains `data-desktop` |
-| `dock` | The bar, the icons, growing, the name above them, the dot, and the version for touch screens |
+| `dock` | The bar at the bottom |
+| `dock-item` | One icon in it: growing, the name above it, the dot, and the version for touch screens |
+| `wordmark` | The name in 3D letters. Three sharp shadows, each one pixel lower, look like the side of a thick letter |
 | `bottom-bar` | The message field of a chat and the buttons of a form. It covers what's behind it down to the edge, so nothing peeks out next to the dock |
 | `wide-page` | More room for a page that says `data-wide` |
 

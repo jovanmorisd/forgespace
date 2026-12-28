@@ -4,12 +4,12 @@ import { useId, type ReactNode } from "react";
 import { Icon } from "./icons";
 
 // A button that opens a small list right below it. The browser's "popover" keeps it on top of everything, and closes
-// it with Esc or a click somewhere else. `label` is for screen readers.
-export function Menu({ label, trigger, children }: { label: string; trigger?: ReactNode; children: ReactNode }) {
+// it with Esc or a click somewhere else. `label` is for screen readers. `look` is for a button that isn't three dots.
+export function Menu({ label, trigger, look, children }: { label: string; trigger?: ReactNode; look?: string; children: ReactNode }) {
   const id = useId();
   return (
     <>
-      <button type="button" popoverTarget={id} aria-label={label} title={label} className="round-button shrink-0">
+      <button type="button" popoverTarget={id} aria-label={label} title={look ? undefined : label} className={look ?? "round-button shrink-0"}>
         {trigger ?? <Icon name="more" />}
       </button>
       {/* Closes before the click does its work, so the focus is back on the button when a dialog opens. */}

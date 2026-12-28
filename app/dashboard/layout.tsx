@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Backdrop } from "@/components/backdrop";
-import { Nav } from "@/components/nav";
+import { DockLabel, Nav } from "@/components/nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { nameOf } from "@/lib/accounts";
 import { currentUser } from "@/lib/supabase/server";
@@ -14,17 +14,12 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
     <>
       {/* Like the menu: it needs the page's address, which is only known when someone visits. */}
       <Suspense fallback={null}><Backdrop /></Suspense>
-      <header className="z-10 border-b border-line bg-background/80 backdrop-blur-md md:sticky md:top-0">
-        <div className="flex items-center justify-between gap-4 px-4 py-2 sm:px-6">
-          <Link href="/dashboard" className="title text-xl">ForgeSpace</Link>
-          <div className="flex items-center gap-2">
-            <Suspense fallback={<span className="size-11" />}><Profile /></Suspense>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+      <header className="px-4 pt-3.5 sm:px-6"><Link href="/dashboard" className="wordmark">ForgeSpace</Link></header>
       <main className="window flex max-w-5xl wide-page:max-w-[100rem] flex-1 flex-col px-4 sm:px-8">{children}</main>
-      <Nav />
+      <Nav>
+        <ThemeToggle look="dock-item bg-[#44527a]"><DockLabel name="Theme" text="Light or dark" /></ThemeToggle>
+        <Suspense fallback={<span className="dock-item rounded-full bg-accent" />}><Profile /></Suspense>
+      </Nav>
     </>
   );
 }

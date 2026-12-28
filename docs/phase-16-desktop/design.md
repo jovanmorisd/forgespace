@@ -18,7 +18,9 @@ flowchart TB
 | How strong is the background? | Full, on every page | The owner chose it, so he wants to see it |
 | How can I still read? | Every page lies on a window that's 90 % opaque | A faint picture was the old answer. It made every background look the same |
 | Does it move everywhere? | No, on the projects page only | Movement next to a text is tiring. It would be one line to change |
-| A library for the dock? | No, about 100 lines of CSS | It has nothing to calculate that CSS can't do |
+| A bar at the top? | No | It cut a piece off the background. Two things need a place there at most, and both fit into the dock |
+| Does the name scroll along? | Yes | Without a bar behind it, it would lie on top of the text |
+| A library for the dock? | No, about 130 lines of CSS | It has nothing to calculate that CSS can't do |
 
 ## What we gave up
 

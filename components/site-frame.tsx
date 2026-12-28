@@ -7,8 +7,8 @@ export const wide = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 
 export function SiteHeader() {
   return (
-    <header className={`${wide} flex items-center justify-between py-5`}>
-      <Link href="/" className="title text-xl">ForgeSpace</Link>
+    <header className="flex items-center justify-between px-4 py-3.5 sm:px-6">
+      <Link href="/" className="wordmark">ForgeSpace</Link>
       <div className="flex items-center gap-3">
         {/* Without prefetch: visitors who only look around shouldn't use up free-plan function calls (see proxy.ts). */}
         <Link href="/sign-in" prefetch={false} className={`${button} btn-quiet`}>Sign in</Link>

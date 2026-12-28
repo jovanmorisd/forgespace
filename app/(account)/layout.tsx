@@ -10,7 +10,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
     <main className="grid flex-1 lg:grid-cols-2">
       <div className="flex min-w-0 flex-col px-5 py-5 sm:px-8">
         <div className="flex items-center justify-between">
-          <Link href="/" className="title text-xl">ForgeSpace</Link>
+          <Link href="/" className="wordmark">ForgeSpace</Link>
           <ThemeToggle />
         </div>
         <div className="group mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 py-10">{children}</div>
