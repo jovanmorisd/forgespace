@@ -175,7 +175,7 @@ export function Documents({
                   </p>
                   {waiting ? (
                     <label className="flex flex-wrap items-center gap-x-3 text-sm">
-                      <progress value={doc.pieces - waiting} max={doc.pieces} />
+                      <progress value={doc.pieces - waiting} max={doc.pieces} className="h-2 w-40 overflow-hidden rounded-full bg-line [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-accent" />
                       {doc.pieces - waiting} of {doc.pieces} pieces indexed
                     </label>
                   ) : (
