@@ -441,6 +441,7 @@ test("the dock leads to every page, and only the projects page has no window", a
 });
 
 test("the background you choose stays on this device", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" }); // the other tests ask for less motion, see playwright.config.mts
   await createAccount(page, "a good long password");
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-backdrop", "forge");
@@ -451,6 +452,7 @@ test("the background you choose stays on this device", async ({ page }) => {
   await expect(dialog.getByRole("radio", { name: "Forge" })).toBeChecked();
   await dialog.getByText("Valley", { exact: true }).click();
   await expect(html).toHaveAttribute("data-backdrop", "valley");
+  await expect(html).toHaveAttribute("data-moves", "yes");
   await dialog.getByRole("checkbox", { name: "Let it move" }).uncheck();
   await page.keyboard.press("Escape");
 

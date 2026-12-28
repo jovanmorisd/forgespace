@@ -15,6 +15,8 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     channel: process.platform === "win32" ? "msedge" : "chrome",
     trace: "retain-on-failure",
+    // While a menu flies in, Playwright tries again and scrolls the page each time. Then it clicks next to the menu.
+    contextOptions: { reducedMotion: "reduce" },
   },
   webServer: [
     { command: "node e2e/fake-services.mjs", url: "http://127.0.0.1:54321/ready" },
