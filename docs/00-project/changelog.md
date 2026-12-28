@@ -3,7 +3,7 @@
 Newest first. One entry per phase or per notable change.
 
 ## 2026-12-28: Launch video and a small fix
-- A launch video at the top of the README: one minute, with captions and music. It shows the app's real pages with a made-up project.
+- A launch video at the top of the README: one minute, with captions and music. It shows the app's real pages with a made-up project. The video lies in `public/`, because GitHub only downloads it and our own site plays it.
 - The progress bar while a PDF gets indexed has ForgeSpace's blue. It was the browser's green and grey, because Tailwind's reset takes the browser's own look away.
 
 ## 2026-12-24: Phase 14, appearance (live)

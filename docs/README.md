@@ -13,7 +13,7 @@ docs/
 │   ├── changelog.md          ← what changed and when
 │   ├── runbook.md            ← what to do when something goes wrong
 │   └── learning-progress.md  ← your learning checklist
-├── media/                    ← the launch video and its small moving preview, for the project's front page on GitHub
+├── media/                    ← the moving preview of the launch video, for the project's front page on GitHub (the video itself is in `public/`)
 ├── phase-01-setup/           ← written after Phase 1 is built
 ├── phase-02-google-sign-in/
 ├── phase-03-workspaces-projects/

@@ -5,9 +5,9 @@ PDFs with answers that name the page. Free for everyone; users bring their own A
 
 **Live:** https://forgespaceai.vercel.app
 
-[![Moving preview of the launch video: a city grows out of a drawing, the AI writes a plan, a task card moves across the board, a question about a PDF is answered with the page, and the background changes](docs/media/launch-video-preview.webp)](docs/media/launch-video.mp4)
+[![Moving preview of the launch video: a city grows out of a drawing, the AI writes a plan, a task card moves across the board, a question about a PDF is answered with the page, and the background changes](docs/media/launch-video-preview.webp)](https://forgespaceai.vercel.app/launch-video.mp4)
 
-**[▶ Watch the launch video](docs/media/launch-video.mp4)** (one minute, with captions and music)
+**[▶ Watch the launch video](https://forgespaceai.vercel.app/launch-video.mp4)** (one minute, with captions and music)
 
 ## Run it on your computer
 
