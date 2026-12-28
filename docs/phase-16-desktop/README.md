@@ -47,7 +47,7 @@ Open http://localhost:3000, sign in, and:
 - [x] `npm run lint`, `npm test` (172 tests), `npm run test:browser` (19 tests) and `npm run build` pass
 - [x] Looked at with Forge, Valley, Pond, City, Planets and Blueprint, in dark and light, on two screen sizes and a phone's size
 - [x] Text on a window can be read on every background: the contrast is at least 5 to 1, worked out for the brightest and darkest spots
-- [ ] Owner: tried it on localhost
+- [x] Owner: tried it on localhost
 - [ ] Live after the push
 - [ ] Tried on a real phone
 
