@@ -15,10 +15,13 @@ type Project = { id: string; name: string; description: string; created_at: stri
 
 export default function Dashboard() {
   // Reading the login cookie happens per request, so this part streams in after the page frame.
+  // data-desktop: this page has no window around it, see "window" in app/globals.css.
   return (
-    <Suspense fallback={<p className="py-12 text-soft">Loading your projects…</p>}>
-      <Projects />
-    </Suspense>
+    <div data-desktop>
+      <Suspense fallback={<p className="py-12 text-soft">Loading your projects…</p>}>
+        <Projects />
+      </Suspense>
+    </div>
   );
 }
 

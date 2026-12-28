@@ -73,12 +73,20 @@ begin
   perform public.approve_plan(current_setting('test.alice_plan')::bigint);
   if (select string_agg(status, ',') from public.tasks) <> 'done' then raise exception 'FAIL: approving again lost progress'; end if;
 
-  -- The code of a project is "owner/name" on GitHub and nothing else.
-  update public.projects set repo = 'alice/secret.app';
+  -- A repo is "owner/name" on GitHub and nothing else, and it's in a project only once.
+  insert into public.project_repos (project_id, workspace_id, repo)
+  values (current_setting('test.alice_project')::uuid, current_setting('test.alice_ws')::uuid, 'alice/secret.app');
   begin
-    update public.projects set repo = 'alice/..';
-    raise exception 'FAIL: anything can be saved as the code of a project';
+    insert into public.project_repos (project_id, workspace_id, repo)
+    values (current_setting('test.alice_project')::uuid, current_setting('test.alice_ws')::uuid, 'alice/..');
+    raise exception 'FAIL: anything can be saved as a repo';
   exception when check_violation then null;
+  end;
+  begin
+    insert into public.project_repos (project_id, workspace_id, repo)
+    values (current_setting('test.alice_project')::uuid, current_setting('test.alice_ws')::uuid, 'Alice/Secret.App');
+    raise exception 'FAIL: the same repo can be in a project twice';
+  exception when unique_violation then null;
   end;
 
   -- The limits count.
@@ -164,6 +172,7 @@ begin
   if exists (select 1 from public.tasks)      then raise exception 'FAIL: Bob can see Alice''s task'; end if;
   if exists (select 1 from public.documents)  then raise exception 'FAIL: Bob can see Alice''s document'; end if;
   if exists (select 1 from public.document_chunks) then raise exception 'FAIL: Bob can read Alice''s document'; end if;
+  if exists (select 1 from public.project_repos) then raise exception 'FAIL: Bob can see Alice''s repo'; end if;
   if (select count(*) from public.workspaces) <> 1 then raise exception 'FAIL: Bob sees a workspace that is not his'; end if;
 
   update public.projects set name = 'hacked' where workspace_id = current_setting('test.alice_ws')::uuid;
@@ -198,6 +207,10 @@ begin
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL: Bob deleted Alice''s task'; end if;
 
+  delete from public.project_repos where workspace_id = current_setting('test.alice_ws')::uuid;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL: Bob removed Alice''s repo'; end if;
+
   delete from public.documents where workspace_id = current_setting('test.alice_ws')::uuid;
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL: Bob deleted Alice''s document'; end if;
@@ -231,6 +244,19 @@ begin
     insert into public.projects (workspace_id, name) values (current_setting('test.alice_ws')::uuid, 'planted by Bob');
     raise exception 'FAIL: Bob added a project to Alice''s workspace';
   exception when insufficient_privilege then null;  -- blocked by RLS, as it should be
+  end;
+
+  begin
+    insert into public.project_repos (project_id, workspace_id, repo)
+    values (current_setting('test.alice_project')::uuid, current_setting('test.alice_ws')::uuid, 'bob/planted');
+    raise exception 'FAIL: Bob added a repo to Alice''s workspace';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.project_repos (project_id, workspace_id, repo)
+    select current_setting('test.alice_project')::uuid, id, 'bob/planted' from public.workspaces;
+    raise exception 'FAIL: Bob attached a repo to Alice''s project';
+  exception when foreign_key_violation then null;
   end;
 
   begin
@@ -359,6 +385,11 @@ begin
   begin
     perform 1 from public.projects;
     raise exception 'FAIL: signed-out visitors can read projects';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.project_repos;
+    raise exception 'FAIL: signed-out visitors can see repos';
   exception when insufficient_privilege then null;
   end;
   begin

@@ -8,7 +8,7 @@
 | Security | Code is shown as text only. One rule (CSP) got a little looser, for two addresses of GitHub |
 | Speed | 37,813 files: connected in about 4 seconds, the search follows your typing. A normal file opens in about 0.2 seconds |
 | Accessibility | Works with the keyboard, contrast measured. A real screen reader was not tried |
-| Known limit | Only public projects |
+| Known limit | Only public repos |
 | Known limit | Only the main branch |
 | Known limit | A keyword in a normal sentence gets a colour too |
 | Known limit | Tested with Edge on one Windows computer. Real phones, Safari and Firefox are still open |
@@ -24,7 +24,7 @@ GitHub allows 60 requests an hour for each internet connection. On our server, a
 
 <details><summary>2. What do we save, and what not?</summary>
 
-Only owner and name of the project, like `jovanmorisd/forgespace`. Never the code.
+Only owner and name of each repo, like `jovanmorisd/forgespace`. Never the code.
 </details>
 
 <details><summary>3. What is a commit, and why do we use its name for every file?</summary>

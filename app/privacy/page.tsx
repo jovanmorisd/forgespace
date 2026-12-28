@@ -41,8 +41,8 @@ const sections = [
             "The name, number of pages and text of the PDFs you add, and for each piece of text a list of numbers that describes what it's about, so it can be searched. The PDF file itself never leaves your device: your browser reads it. Don't add documents with secrets or with personal data of other people.",
           ],
           [
-            "The link of your code",
-            "If you connect a project from GitHub, its owner and its name there. Your code itself is never saved here.",
+            "The links to your code",
+            "If you import a repo from GitHub, its owner and its name there. Your code itself is never saved here.",
           ],
           [
             "Your chats",
@@ -84,7 +84,7 @@ const sections = [
           ],
           [
             "GitHub",
-            "Only if you connect a project: your browser gets the list of its files and the files you open straight from GitHub, not through us. Like any website, GitHub then sees your IP address and what you open.",
+            "Only if you import a repo: your browser gets the list of its files and the files you open straight from GitHub, not through us. Like any website, GitHub then sees your IP address and what you open.",
           ],
           [
             "AI providers you choose",

@@ -16,7 +16,7 @@ BUILD
 - A "Code" button in every project. Paste the link of a public GitHub project, and see its files.
 - Folders and a search on the left, the open file with line numbers and colours on the right. On a phone below each other.
 - The open file is in the address: refresh and Back work.
-- Read it again, and disconnect.
+- A project can have several repos: import, switch, remove, read again.
 
 HOW
 - The browser asks GitHub, not our server. Save only "owner/name", never the code.

@@ -2,11 +2,17 @@
 
 Newest first. One entry per phase or per notable change.
 
+## 2026-12-28: Phase 16, the desktop 🔨 (not live yet)
+- The menu is a **dock** at the bottom, like on a Mac: only icons, and pointing at one makes it grow and says what it is. On a phone the names stand below the icons.
+- ForgeSpace's name, the profile button and light/dark are in the corners of the screen.
+- The background you chose is there on **every** page, in full colour. Each page lies on it like a window. Only the projects page has no window: it's the desktop (ADR-034).
+- No new packages, no migration. Browser tests: 18 → 19.
+
 ## 2026-12-28: Phase 15, see the code 🔨 (not live yet)
-- Every project has a **Code** page. Paste the link of a public GitHub project, and look through its files with line numbers and colours (ADR-033).
-- Folders, a search, "Read it again" and "Disconnect". The open file is in the address, so refreshing and Back work.
+- Every project has a **Code** page. Import public GitHub repos (one or several), and look through its files with line numbers and colours (ADR-033).
+- Folders, a search, "Read it again", "Import another repo" and "Remove this repo". The open file is in the address, so refreshing and Back work.
 - The browser reads the files straight from GitHub. We save only "owner/name", never the code. Privacy says so.
-- Our security rules (CSP) now allow two addresses of GitHub. No new packages. **One migration**, for dev and prod: `20261230000000_project_code.sql`. Tests: 162 → 172, browser tests: 17 → 18.
+- Our security rules (CSP) now allow two addresses of GitHub. No new packages. **One migration**, for dev and prod: `20261230000000_project_repos.sql`. Tests: 162 → 172, browser tests: 17 → 18.
 
 ## 2026-12-28: Launch video and a small fix
 - A launch video at the top of the README: one minute, with captions and music. It shows the app's real pages with a made-up project. The video lies in `public/`, because GitHub only downloads it and our own site plays it.

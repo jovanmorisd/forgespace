@@ -94,7 +94,7 @@ export function PlanEditor({ projectId, plan: saved, onCancel }: { projectId: st
         </Rows>
       </Section>
 
-      <div className="sticky bottom-0 flex flex-col gap-3 border-t border-line bg-background/90 py-4 backdrop-blur-md">
+      <div className="bottom-bar">
         <ResultMessage result={result} />
         <div className="flex gap-3">
           <button type="submit" disabled={isSaving} className={`${button} btn-primary`}>

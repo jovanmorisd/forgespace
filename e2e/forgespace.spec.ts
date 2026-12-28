@@ -320,7 +320,7 @@ test("a question about a PDF is answered with the page", async ({ page }) => {
   await expect(page.getByText("[1] manual.pdf, page 2")).toBeVisible();
 });
 
-test("the code of a GitHub project can be read next to the plan", async ({ page }) => {
+test("the code of GitHub repos can be read next to the plan", async ({ page }) => {
   const version = "c0de".repeat(10);
   const files: Record<string, string> = {
     "README.md": "# Tool library\n",
@@ -329,7 +329,7 @@ test("the code of a GitHub project can be read next to the plan", async ({ page 
   };
   const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Expose-Headers": "X-RateLimit-Remaining, X-RateLimit-Reset" };
   await page.route("https://api.github.com/**", (route) =>
-    route.request().url() === "https://api.github.com/repos/asha/tool-library/git/trees/HEAD?recursive=1"
+    /^https:\/\/api\.github\.com\/repos\/asha\/tool-(library|robot)\/git\/trees\/HEAD\?recursive=1$/.test(route.request().url())
       ? route.fulfill({ headers, json: { sha: version, truncated: false, tree: Object.entries(files).map(([path, text]) => ({ path, type: "blob", size: text.length })) } })
       : route.fulfill({ headers, status: 404, json: {} }),
   );
@@ -341,15 +341,16 @@ test("the code of a GitHub project can be read next to the plan", async ({ page 
   await signIn(page);
   await createProject(page, "Tool library");
   await page.getByRole("link", { name: "Code" }).click();
-  const link = page.getByLabel("Link of your GitHub project");
-  await link.fill("https://example.com/asha/tool-library");
-  await page.getByRole("button", { name: "Show my code" }).click();
-  await expect(page.getByText("Paste the link of a GitHub project")).toBeVisible();
-  await link.fill("https://github.com/asha/typo");
-  await page.getByRole("button", { name: "Show my code" }).click();
+  const link = page.getByLabel("Link of your GitHub repo");
+  const importRepo = async (address: string) => {
+    await link.fill(address);
+    await page.getByRole("button", { name: "Import", exact: true }).click();
+  };
+  await importRepo("https://example.com/asha/tool-library");
+  await expect(page.getByText("Paste the link of a GitHub repo")).toBeVisible();
+  await importRepo("https://github.com/asha/typo");
   await expect(page.getByText("GitHub can't find this.")).toBeVisible();
-  await link.fill("https://github.com/asha/tool-library.git");
-  await page.getByRole("button", { name: "Show my code" }).click();
+  await importRepo("https://github.com/asha/tool-library.git");
 
   await expect(page.getByRole("heading", { name: "README.md" })).toBeVisible(); // the first thing you see
   await page.getByRole("button", { name: "app", exact: true }).click();
@@ -368,9 +369,25 @@ test("the code of a GitHub project can be read next to the plan", async ({ page 
   await page.goBack();
   await expect(page.getByRole("heading", { name: "app / [id] / page.tsx" })).toBeVisible();
 
-  await page.getByRole("button", { name: "More for this code" }).click();
-  await page.getByRole("button", { name: "Disconnect" }).click();
-  await expect(link).toBeVisible();
+  // A second repo: it opens at once, and you can go back to the first.
+  await page.getByRole("button", { name: "Import another repo" }).click();
+  await importRepo("https://github.com/Asha/Tool-Library");
+  await expect(page.getByText("GitHub can't find this.")).toBeVisible(); // our pretend GitHub is strict about capital letters
+  await importRepo("https://github.com/asha/tool-library");
+  await expect(page.getByText("This repo is already in your project.")).toBeVisible();
+  await importRepo("https://github.com/asha/tool-robot");
+  await expect(page.getByRole("link", { name: "asha/tool-robot" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "README.md" })).toBeVisible();
+  await page.getByRole("button", { name: "asha/tool-library" }).click();
+  await expect(page.getByRole("link", { name: "asha/tool-library" })).toBeVisible();
+
+  for (const [removed, next] of [["asha/tool-library", page.getByRole("link", { name: "asha/tool-robot" })], ["asha/tool-robot", link]] as const) {
+    await page.getByRole("button", { name: "Remove this repo" }).click();
+    const question = page.getByRole("dialog", { name: `Remove ${removed}?` });
+    await question.getByRole("button", { name: "Remove", exact: true }).click();
+    await expect(question).toBeHidden();
+    await expect(next).toBeVisible();
+  }
 });
 
 test("an AI answer can't put pictures or code on the page", async ({ page }) => {
@@ -404,6 +421,19 @@ test("the name you choose stays, also after signing in again", async ({ page }) 
   await page.goto("/sign-in");
   await fillIn(page, email, "three random words", "Sign in");
   await expect(page.getByRole("heading", { name: "Welcome, Asha", exact: true })).toBeVisible();
+});
+
+test("the dock leads to every page, and only the projects page has no window", async ({ page }) => {
+  await signIn(page);
+  const dock = page.getByRole("navigation", { name: "ForgeSpace" });
+  for (const [name, heading, shadow] of [["AI keys", "AI keys", /px/], ["Usage", "Usage", /px/], ["Projects", /^Welcome/, "none"], ["Chat", "Chat", /px/]] as const) {
+    await dock.getByRole("link", { name }).hover();
+    await expect(dock.locator("b", { hasText: name })).toHaveCSS("opacity", "1");
+    await dock.getByRole("link", { name }).click();
+    await expect(dock.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
+    await expect(page.getByRole("main")).toHaveCSS("box-shadow", shadow); // Next.js keeps the last page hidden in the document
+  }
 });
 
 test("the background you choose stays on this device", async ({ page }) => {

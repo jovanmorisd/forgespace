@@ -2,9 +2,12 @@
 
 Read it in this order. Each part needs only the ones before it.
 
-## 1. `supabase/migrations/20261230000000_project_code.sql`
+## 1. `supabase/migrations/20261230000000_project_repos.sql`
 
-One new column in `projects`: `repo`. It holds `jovanmorisd/forgespace`, or nothing. The `check` lets only this shape in. The rules from Phase 3 (you only see and change your own projects) cover the new column too.
+A new table, `project_repos`: one row for each repo, with the project it belongs to and a text like `jovanmorisd/forgespace`. The `check` lets only this shape in. A unique index makes sure that a repo is in a project only once, also when
+somebody types it with capital letters. Row-Level Security: you only see, add and remove your own. When you delete a project, its rows go with it.
+
+The last three lines are for databases that already have the early version, with one column in `projects`. They take the link along.
 
 ## 2. `repoLink` in `lib/validation.ts`
 
@@ -31,13 +34,14 @@ The line numbers are made by CSS. So when you copy code, they don't come along.
 
 | File | What it does |
 |---|---|
-| `page.tsx` | Runs on the server. Loads the project, and shows either `Connect` or `Code` |
-| `connect.tsx` | The form for the link. It asks GitHub first, and saves only when that worked |
-| `actions.ts` | Saves or removes the link. Checks everything again, because anybody can call an action |
+| `page.tsx` | Runs on the server. Loads the project and its repos, and shows `Code`, or only the form if there is no repo yet |
+| `import-form.tsx` | The form for the link, on the page or in a window. It asks GitHub first, and saves only when that worked |
+| `actions.ts` | `importRepo` and `removeRepo`. Checks everything again, because anybody can call an action |
 | `code.tsx` | The page with the list and the open file |
 | `file-list.tsx` | The folders and the search |
 
 **In `code.tsx`:**
+- `Code` knows the repos, the two buttons and which repo you see. `Files` shows one of them. Its `key` is the repo, so switching starts it fresh.
 - `attempt` counts up when you press "Read it again" or "Try again". The effect depends on it, so it runs again.
 - `file` is worked out, not saved: the one in the address, or else the README, or else the first one.
 - `OpenFile` has a `key` made of version and path. Another file means a new `key`, and React starts it fresh. So the text of the old file can never stand under the name of the new one.
@@ -49,7 +53,7 @@ The line numbers are made by CSS. So when you copy code, they don't come along.
 ## 6. Small changes elsewhere
 
 - `next.config.ts`: our pages may now contact two addresses of GitHub (`connect-src`).
-- `app/dashboard/layout.tsx`: code needs more room. A page that says `data-wide` gets it, and the menu bar grows with it.
+- `app/dashboard/layout.tsx`: code needs more room. A page that says `data-wide` gets it.
 - `app/privacy/page.tsx`: what we save, and that GitHub sees your visit.
 
 ## 7. The tests

@@ -32,7 +32,7 @@ describe("listFiles", () => {
       await expect(listFiles("me/app")).rejects.toThrow("didn't answer as expected");
     }
     vi.stubGlobal("fetch", async () => { throw new TypeError("Failed to fetch"); });
-    await expect(listFiles("me/app")).rejects.toThrow("Couldn't reach GitHub");
+    await expect(listFiles("me/app")).rejects.toThrow("GitHub didn't answer. Check");
   });
 });
 

@@ -1,6 +1,6 @@
 # Phase 15: See the code
 
-**Goal:** a project can show its code from GitHub, right next to its plan.
+**Goal:** a project can show its code from GitHub, right next to its plan. Also if it lives in several repos.
 
 This is step 1 of 4. The big idea behind it: ForgeSpace knows your plan. When it can also read your code, it can later tell you whether you really built what you planned.
 
@@ -14,10 +14,11 @@ This is step 1 of 4. The big idea behind it: ForgeSpace knows your plan. When it
 ## What was built
 
 - Every project has a new button: **Code**, next to Documents.
-- Paste the link of a **public** GitHub project. ForgeSpace checks it before it saves it.
+- Paste the link of a **public** GitHub repo and press **Import**. ForgeSpace checks it before it saves it.
+- **Import another repo** and **Remove this repo**: a project can have several, for example one for the website and one for the app.
 - On the left are all folders and files, with a search. On the right is the file you opened, with line numbers and colours.
 - The open file stands in the address of the page. So refreshing, the Back button and a bookmark work.
-- Three dots at the top right: **Read it again** (after you pushed something new) and **Disconnect**.
+- **Read it again** gets the newest version, after you pushed something.
 - It works for most programming languages, and for big projects too: Next.js with its 37,813 files opened in under five seconds.
 
 Good to know:
@@ -36,8 +37,10 @@ No new packages, no new secrets. **One small migration.**
 
 In the Supabase **SQL Editor**, first in `forgespace-dev`, and in `forgespace-prod` **before** you push:
 
-1. Paste and run `supabase/migrations/20261230000000_project_code.sql` (**once**) → "Success. No rows returned".
+1. Paste and run `supabase/migrations/20261230000000_project_repos.sql` (**once**) → "Success. No rows returned".
 2. Paste and run `supabase/tests/rls_isolation.sql` → `ALL ISOLATION TESTS PASSED`.
+
+If you already ran the early version of that file (with room for one repo), run the new one too. It takes your link along.
 
 ## Try it
 
@@ -49,7 +52,8 @@ Open http://localhost:3000, sign in, open a project, press **Code**, and:
 2. Open a few folders and files. Press the Back button of the browser.
 3. Type `crypto` into "Find a file".
 4. Refresh the page. The same file is still open.
-5. Three dots → **Disconnect**. Then try a link that doesn't exist.
+5. **Import another repo** → `https://github.com/pallets/flask`. Switch between the two. Try a link that doesn't exist, too.
+6. **Remove this repo**. On GitHub nothing changes.
 
 ## Troubleshooting
 
@@ -58,7 +62,7 @@ Open http://localhost:3000, sign in, open a project, press **Code**, and:
 | "Couldn't load this page" | The migration is missing on that database | Run it there |
 | "GitHub can't find this" | A typo, or the project is private | Open the link in a private window. If you see nothing there, it's private |
 | "GitHub allows 60 requests an hour" | Many people share your internet connection, or you tried many projects | Wait the minutes it says |
-| Your newest change is missing | The list was read before you pushed | Three dots → Read it again |
+| Your newest change is missing | The list was read before you pushed | Press "Read it again" |
 
 ## Checklist
 
@@ -66,8 +70,7 @@ Open http://localhost:3000, sign in, open a project, press **Code**, and:
 - [x] Tried with real projects: ForgeSpace, Flask (Python), Go's examples and Next.js
 - [x] Looked at in dark, light and on a phone's size
 - [x] The colours of the code can be read: the contrast is at least 5.6 to 1
-- [x] Dev: migration
-- [ ] Dev: isolation test
+- [ ] Dev: the new migration (several repos) and the isolation test
 - [x] Owner: tried it on localhost
 - [ ] Prod: migration and isolation test, **before** the push
 - [ ] Live after the push

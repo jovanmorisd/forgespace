@@ -1,18 +1,18 @@
 import { z } from "zod";
 
-// Reads public projects from GitHub. This runs in the visitor's browser, not on our server: GitHub allows 60 such
+// Reads public repos from GitHub. This runs in the visitor's browser, not on our server: GitHub allows 60 such
 // requests an hour for every internet connection, and on our server all users together would have to share them.
 // Every message of an error thrown here is meant for the user.
 
 const encode = (path: string) => path.split("/").map(encodeURIComponent).join("/");
 
 async function ask(address: string, cache: RequestCache = "default") {
-  const response = await fetch(address, { cache }).catch(() => {
-    throw new Error("Couldn't reach GitHub. Check your internet connection and try again.");
+  const response = await fetch(address, { cache, signal: AbortSignal.timeout(20_000) }).catch(() => {
+    throw new Error("GitHub didn't answer. Check your internet connection and try again.");
   });
   if (response.ok) return response;
-  if (response.status === 404) throw new Error("GitHub can't find this. Check the link. Private projects don't work here yet.");
-  if (response.status === 409) throw new Error("This project is still empty on GitHub.");
+  if (response.status === 404) throw new Error("GitHub can't find this. Check the link. Private repos don't work here yet.");
+  if (response.status === 409) throw new Error("This repo is still empty on GitHub.");
   if (response.headers.get("X-RateLimit-Remaining") === "0") {
     const minutes = Math.max(1, Math.ceil((Number(response.headers.get("X-RateLimit-Reset")) - Date.now() / 1000) / 60));
     throw new Error(`GitHub allows 60 requests an hour, and yours are used up. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`);

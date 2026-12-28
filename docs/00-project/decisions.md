@@ -259,9 +259,17 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
 
 ### ADR-033: The browser reads code from GitHub, and we save only the link
 - **Date:** 2026-12-28 · **Status:** Accepted by the owner (after a preview with his own repo)
-- **Decision:** A project can point at one public GitHub project (`projects.repo`, "owner/name"). The visitor's browser asks GitHub for the list of files and for each file, always in the exact version
+- **Decision:** A project can have several public GitHub repos (table `project_repos`, only "owner/name"). The visitor's browser asks GitHub for the list of files and for each file, always in the exact version
   (commit) of the list. Our server and database never see the code. The colours come from our own small `lib/paint-code.ts`.
 - **Why:** Planning and asking documents is something many apps do. Checking a plan against the real code is what makes ForgeSpace special, and this is its first step. Without signing in, GitHub allows 60
   requests an hour for each internet connection: on our server all users would share them. Saving code would fill the free database and be out of date after the next push.
 - **Trade-off:** Only public projects and only the main branch for now. The Content-Security-Policy (ADR-025) allows `api.github.com` and `raw.githubusercontent.com`, so a script that somehow got into a page
   could contact GitHub too. GitHub sees the visitor's IP address, which the Privacy page says.
+
+### ADR-034: The signed-in pages are windows on a desktop, and the menu is a dock
+- **Date:** 2026-12-28 · **Status:** Accepted by the owner (his idea: "like how it will in macbook")
+- **Decision:** The background you chose fills the screen on every signed-in page. Each page is a window on it, 90 % opaque. The projects page is the desktop itself and has no window. The menu is a dock at
+  the bottom with four icons: the one you point at grows and shows its name. This replaces the menu bar of Phase 13 and the faint backgrounds of ADR-032. All of it is CSS, without a library.
+- **Why:** The owner wanted the look he chose to be everywhere, and the menu out of the way. A window keeps text readable on every background, so the picture itself can stay strong.
+- **Trade-off:** Icons alone are harder to understand than words. So the name appears when you point at an icon or reach it with the Tab key, screen readers always get it, and on a phone, where you can't
+  point, it stands below the icon. The dock needs about 90 pixels at the bottom. The background still moves on the projects page only.

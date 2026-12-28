@@ -4,11 +4,11 @@ const buildings = [
   [2.35, 0.1, 0.9, 1], [0.35, -2.3, 1.6, 0.9], [2.3, -1.9, 1.1, 1.1], [-1.7, -2.2, 1.2, 1], [2.4, 1.7, 1.1, 0.9], [0.6, 2.35, 1.2, 0.8],
 ]; // the middle (x, y), the width and the depth
 
-export function Blueprint({ isQuiet }: { isQuiet: boolean }) {
+export function Blueprint() {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 -z-10 overflow-hidden text-[#1848be] dark:text-[#c9d8ff] ${isQuiet ? "opacity-60" : "bg-[#f4f7fd] dark:bg-[#0b1a44]"}`}
+      className="fixed inset-0 -z-10 overflow-hidden bg-[#f4f7fd] text-[#1848be] dark:bg-[#0b1a44] dark:text-[#c9d8ff]"
     >
       <svg
         viewBox="-6 -6 12 12"

@@ -28,7 +28,8 @@ docs/
 ├── phase-12-email-sign-in/   ← sign in with email and password, forgot password
 ├── phase-13-polish/          ← menu bar, profile button, three dots, windows
 ├── phase-14-appearance/      ← living backgrounds, and everybody chooses their own
-└── phase-15-see-the-code/    ← look through the code of a GitHub project, next to its plan
+├── phase-15-see-the-code/    ← look through the code of GitHub repos, next to the plan
+└── phase-16-desktop/         ← a dock like on a Mac, and every page is a window on your background
 ```
 
 ## What's inside every phase folder

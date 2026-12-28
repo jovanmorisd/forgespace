@@ -22,6 +22,7 @@ Starting point (2026-12-21): new to JavaScript and React.
 | 13 | Windows and menus from the browser (`<dialog>`, `popover`), `children`, handing over functions, where a name is saved | ⬜ |
 | 14 | Shaders and patterns made of numbers, `localStorage`, notes on `<html>` (`data-…`), `useSyncExternalStore`, `useEffectEvent` | ⬜ |
 | 15 | Asking another website for data (API), CORS, commits, recursion, `Map` and `Set`, regular expressions that can't freeze, the address as a memory | ⬜ |
+| 16 | CSS: `position: fixed` and `sticky`, `:has()`, `:hover` and neighbours, transitions, touch screens, see-through colours | ⬜ |
 
 ## Notes and questions
 

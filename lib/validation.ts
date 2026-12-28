@@ -40,7 +40,7 @@ export const emailLink = z.object({ token_hash: z.string().regex(/^[\w-]{20,200}
 
 export const projectId = z.uuid("That project doesn't exist.");
 
-const exampleRepo = "Paste the link of a GitHub project, like https://github.com/facebook/react";
+const exampleRepo = "Paste the link of a GitHub repo, like https://github.com/facebook/react";
 // Keeps only "owner/name" of the link, so nothing else that was typed ends up in an address we open.
 export const repoLink = z
   .string(exampleRepo)
@@ -114,6 +114,8 @@ export const chatInput = z.object({
 });
 
 export const documentId = z.uuid("That document doesn't exist.");
+
+export const repoId = z.uuid("That repo isn't in your project anymore.");
 
 const page = z.int().min(1).max(10_000, "This PDF has too many pages.");
 
