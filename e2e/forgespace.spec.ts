@@ -25,7 +25,7 @@ async function signIn(page: Page) {
   await expect(page.getByRole("heading", { name: "Welcome, Test User" })).toBeVisible();
 }
 
-// Opens the round button in the dock, checks whose account it is, and leaves the list open.
+// Opens the round button at the top right, checks whose account it is, and leaves the list open.
 async function openProfile(page: Page, email: string) {
   await page.getByRole("button", { name: "Your profile" }).click();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
@@ -436,10 +436,8 @@ test("the dock leads to every page, and only the projects page has no window", a
   }
   const html = page.locator("html");
   const before = await html.getAttribute("data-theme");
-  await dock.getByRole("button", { name: "Switch between light and dark mode" }).click();
+  await page.getByRole("button", { name: "Switch between light and dark mode" }).click();
   await expect(html).toHaveAttribute("data-theme", before === "dark" ? "light" : "dark");
-  await dock.getByRole("button", { name: "Your profile" }).click();
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeInViewport({ ratio: 1 }); // the list opens above the dock
 });
 
 test("the background you choose stays on this device", async ({ page }) => {

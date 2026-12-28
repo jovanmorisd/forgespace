@@ -5,7 +5,7 @@ Make the signed-in pages feel like a computer of their own. Read CLAUDE.md, docs
 
 BUILD
 - No bar at the top. The name stands in the corner in 3D letters, right on the background, on the public pages too.
-- Profile and light/dark go into the dock.
+- Profile and light/dark stay in the right corner.
 - The menu becomes a dock at the bottom, like on a MacBook: only icons. The one I point at grows and says what it is.
 - The background I chose is visible on every page, not only on the projects page.
 

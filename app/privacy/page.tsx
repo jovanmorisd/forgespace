@@ -121,7 +121,7 @@ const sections = [
     body: (
       <>
         <p>
-          Open the round profile button in the bar at the bottom and choose <strong>Delete my account</strong>. It immediately and permanently
+          Open the round profile button at the top right of your projects and choose <strong>Delete my account</strong>. It immediately and permanently
           deletes your account, your workspace, and all your projects, plans, tasks, documents, chats, AI keys and usage.
         </p>
         <p>

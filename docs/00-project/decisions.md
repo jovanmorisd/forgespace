@@ -269,7 +269,7 @@ new entry and mark the old one "Replaced". We never delete entries; the history 
 ### ADR-034: The signed-in pages are windows on a desktop, and the menu is a dock
 - **Date:** 2026-12-28 · **Status:** Accepted by the owner (his idea: "like how it will in macbook")
 - **Decision:** The background you chose fills the screen on every signed-in page. Each page is a window on it, 90 % opaque. The projects page is the desktop itself and has no window. The menu is a dock at
-  the bottom with the four pages, light/dark and the profile: the icon you point at grows and shows its name. There is no bar at the top, only the name on the background. This replaces the menu bar of Phase 13 and the faint backgrounds of ADR-032. All of it is CSS, without a library.
+  the bottom with the four pages: the icon you point at grows and shows its name. There is no bar at the top: the name, the profile button and light/dark stand right on the background, in the corners. This replaces the menu bar of Phase 13 and the faint backgrounds of ADR-032. All of it is CSS, without a library.
 - **Why:** The owner wanted the look he chose to be everywhere, and the menu out of the way. A window keeps text readable on every background, so the picture itself can stay strong.
 - **Trade-off:** Icons alone are harder to understand than words. So the name appears when you point at an icon or reach it with the Tab key, screen readers always get it, and on a phone, where you can't
   point, it stands below the icon. The dock needs about 90 pixels at the bottom. The background still moves on the projects page only.

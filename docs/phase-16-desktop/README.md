@@ -6,8 +6,8 @@
 
 | Before | Now |
 |---|---|
-| A bar at the top with the name, the profile button and light/dark | No bar. The **name** stands in the corner, in 3D letters right on your background, also on the home page. Profile and light/dark are in the dock |
-| A menu bar with words at the top | A **dock** at the bottom: four pages, and after a thin line the theme and your profile. Point at one: it grows, its neighbours grow a little, and above it stands what it is |
+| A bar at the top with the name, the profile button and light/dark in the middle | No bar. The **name** stands in the left corner, in 3D letters right on your background, also on the home page. The profile button and light/dark are in the right corner |
+| A menu bar with words at the top | A **dock** at the bottom with four icons. Point at one: it grows, its neighbours grow a little, and above it stands what it is |
 | The background was strong on the projects page and very faint everywhere else | It's strong on **every** page. The text lies on a window, so you can still read it |
 
 Good to know:
@@ -30,7 +30,7 @@ npm run dev
 Open http://localhost:3000, sign in, and:
 1. Move the mouse slowly over the dock.
 2. Open all four pages. Look at the corners and at the background.
-3. Round button in the dock → **Appearance** → try other backgrounds, and open a project each time.
+3. Round button at the top right → **Appearance** → try other backgrounds, and open a project each time.
 4. Open a chat and scroll. The field for your message stays above the dock.
 5. Make the browser window as narrow as a phone.
 

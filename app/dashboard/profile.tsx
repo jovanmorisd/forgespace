@@ -5,13 +5,12 @@ import { forgotPassword, signOut } from "@/app/auth/actions";
 import { Dialog, useOpen } from "@/components/dialog";
 import { button, input } from "@/components/form-styles";
 import { Menu, MenuItem } from "@/components/menu";
-import { DockLabel } from "@/components/nav";
 import { ResultMessage } from "@/components/result-message";
 import { useFormAction } from "@/lib/use-form-action";
 import { deleteAccount, saveDetails } from "./actions";
 import { AppearanceDialog } from "./appearance";
 
-// The round button in the dock: who you are, your details, how the app looks, signing out, and deleting your account.
+// The round button at the top right: who you are, your details, how the app looks, signing out, and deleting your account.
 export function ProfileMenu({ name, email }: { name?: string; email: string }) {
   const details = useOpen();
   const appearance = useOpen();
@@ -20,7 +19,7 @@ export function ProfileMenu({ name, email }: { name?: string; email: string }) {
 
   return (
     <>
-      <Menu label="Your profile" look="dock-item rounded-full bg-accent text-xl font-bold" trigger={<>{letter}<DockLabel name="Profile" text="Your details and the look" /></>}>
+      <Menu label="Your profile" trigger={<span className="grid size-9 place-items-center rounded-full bg-accent font-bold text-white">{letter}</span>}>
         <div className="px-3 pt-2 pb-3 break-words">
           {name && <p className="font-semibold">{name}</p>}
           <p className="text-sm text-soft">{email}</p>

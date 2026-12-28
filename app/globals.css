@@ -294,9 +294,6 @@ body {
   background: color-mix(in srgb, var(--background) 60%, transparent);
   backdrop-filter: blur(18px) saturate(1.5);
   box-shadow: 0 16px 40px #0a112240;
-  @media (hover: none) {
-    gap: 0.25rem;
-  }
 }
 /* One icon in it. The one you point at grows, the ones next to it a little, and above it stands what it is. */
 @utility dock-item {
@@ -369,15 +366,10 @@ body {
       opacity: 1;
       transform: none;
     }
-    &:has(+ :popover-open) > span {
-      opacity: 0; /* its list is open, and stands in the same place */
-    }
   }
   /* You can't point at something with a finger, so there the name stands below. */
   @media (hover: none) {
-    width: min(2.7rem, 11vw);
-    height: min(2.7rem, 11vw);
-    margin: 0 min(0.35rem, 1vw) 0.6rem;
+    margin: 0 0.45rem 0.55rem;
     & > span {
       top: calc(100% + 0.15rem);
       bottom: auto;

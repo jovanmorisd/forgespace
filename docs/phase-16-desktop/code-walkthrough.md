@@ -2,14 +2,14 @@
 
 ## 1. `app/dashboard/layout.tsx`: the frame around every page
 
-- There's no bar at the top anymore, only the name.
-- `<Nav>` gets two children: the button for light/dark, and the profile button. They're the same parts as before, with another look.
+- There's no bar at the top anymore. The name stands in the left corner, the profile button and light/dark in the right one: `justify-between` pushes them apart.
+- The light/dark button has a ground of its own (`bg-background/70`), because a dark leaf or a crack can lie below it.
 - `<main>` is now a `window`.
 - `<Nav />` stands at the end, because it's at the bottom.
 
 ## 2. `components/nav.tsx`: the dock
 
-`Nav` shows the four pages, a thin line, and whatever you put into it. The pages are a list, each with a name, a short explanation, an icon and a colour. `aria-label` gives screen readers the name. The visible name is only for the eyes (`aria-hidden`), or it would be read twice.
+A list of four pages, each with a name, a short explanation, an icon and a colour. `aria-label` gives screen readers the name. The visible name is only for the eyes (`aria-hidden`), or it would be read twice.
 
 ## 3. `app/globals.css`
 
