@@ -59,7 +59,7 @@ async function Projects() {
         ) : projects?.length ? (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
-              <li key={project.id} className="card relative flex min-h-40 flex-col gap-2 p-5 transition-transform hover:-translate-y-0.5">
+              <li key={project.id} className="card relative flex min-h-40 flex-col gap-2 p-5 transition-transform motion-safe:hover:-translate-y-0.5">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="min-w-0 pt-2 text-lg leading-6 font-semibold break-words">
                     {/* after: makes the whole card one big link. The three dots lie above it. */}

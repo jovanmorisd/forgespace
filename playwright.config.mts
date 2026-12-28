@@ -15,7 +15,8 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     channel: process.platform === "win32" ? "msedge" : "chrome",
     trace: "retain-on-failure",
-    // While a menu flies in, Playwright tries again and scrolls the page each time. Then it clicks next to the menu.
+    // While something moves, Playwright tries again, and on every retry it scrolls the page. A menu then moves along with
+    // its button, and the click misses it. With less motion, menus don't fly in and cards don't lift.
     contextOptions: { reducedMotion: "reduce" },
   },
   webServer: [

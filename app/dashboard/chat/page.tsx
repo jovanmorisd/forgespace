@@ -56,7 +56,7 @@ async function ChatList() {
   return (
     <ul className="flex flex-col gap-3">
       {chats.map((chat) => (
-        <li key={chat.id} className="card relative flex items-center justify-between gap-4 p-5 transition-transform hover:-translate-y-0.5">
+        <li key={chat.id} className="card relative flex items-center justify-between gap-4 p-5 transition-transform motion-safe:hover:-translate-y-0.5">
           <div className="min-w-0">
             <Link href={`/dashboard/chat/${chat.id}`} className="text-lg font-semibold break-words after:absolute after:inset-0 after:rounded-2xl">
               {chat.title}

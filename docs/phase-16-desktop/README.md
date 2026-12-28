@@ -14,6 +14,7 @@ Good to know:
 
 - A small dot below an icon shows where you are.
 - On a phone you can't point at something. So there the names stand below the icons.
+- If your system asks for less motion, menus don't fly in and cards don't lift anymore.
 - With the keyboard: press `Tab` until you're in the dock, and the names appear too.
 - The background moves on your projects page. On the other pages it stands still, so you can read in peace.
 - The page with code gets a wider window.
