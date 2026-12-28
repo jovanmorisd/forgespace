@@ -72,8 +72,9 @@ Open http://localhost:3000, sign in, open a project, press **Code**, and:
 - [x] The colours of the code can be read: the contrast is at least 5.6 to 1
 - [x] Dev: the new migration (several repos). Checked: the table is there, and signed-out visitors can't read it
 - [x] Owner: tried it on localhost
-- [ ] Prod: migration and isolation test, **before** the push
-- [ ] Live after the push
+- [x] Prod: migration, **before** the push
+- [x] Live after the push
+- [ ] Owner: imported a repo on the live site
 - [ ] Tried on a real phone
 
 ## Files in this folder

@@ -2,13 +2,13 @@
 
 Newest first. One entry per phase or per notable change.
 
-## 2026-12-28: Phase 16, the desktop 🔨 (not live yet)
+## 2026-12-28: Phase 16, the desktop (live)
 - The menu is a **dock** at the bottom, like on a Mac: only icons, and pointing at one makes it grow and says what it is. On a phone the names stand below the icons.
 - The bar at the top is gone. ForgeSpace's name stands in the corner in 3D letters, right on the background, also on the home page, Privacy and Terms. The profile button and light/dark are in the right corner.
 - The background you chose is there on **every** page, in full colour. Each page lies on it like a window. Only the projects page has no window: it's the desktop (ADR-034).
 - No new packages, no migration. Browser tests: 18 → 19.
 
-## 2026-12-28: Phase 15, see the code 🔨 (not live yet)
+## 2026-12-28: Phase 15, see the code (live)
 - Every project has a **Code** page. Import public GitHub repos (one or several), and look through its files with line numbers and colours (ADR-033).
 - Folders, a search, "Read it again", "Import another repo" and "Remove this repo". The open file is in the address, so refreshing and Back work.
 - The browser reads the files straight from GitHub. We save only "owner/name", never the code. Privacy says so.
