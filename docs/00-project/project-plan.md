@@ -72,7 +72,7 @@ free) an AI API key.
 | 12 | Sign in with email and password | Create an account without Google, sign in, and choose a new password when you forgot it | 🔨 The new pages are live and work with Google. Email accounts wait for the email setup (Steps A to E of Phase 12) |
 | 13 | Polish | Use one menu bar, a profile button, three dots and windows on every page | 🔨 Live; next: the owner tries it there after signing in |
 | 14 | Appearance | Choose the background of your signed-in pages, and switch its movement off | 🔨 Live; next: the owner tries it there after signing in |
-| 15 | See the code | Connect a public GitHub project and look through its files next to your plan | 🔨 Built and tested on localhost; next: the migration on dev, then the owner tries it |
+| 15 | See the code | Connect a public GitHub project and look through its files next to your plan | 🔨 Works on localhost with the dev database; next: the migration on prod, then the push |
 
 ## After the MVP (version 1 backlog, in order)
 
